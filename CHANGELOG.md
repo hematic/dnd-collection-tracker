@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.3.0] - 2026-11-29
+
+### Changed
+- Books now have a module number (such as B2 or EMH-10) that you can search, edit and export, and 120 more catalog books have one filled in. The book detail view shows the module number and product code.
+
 ## [1.2.8] - 2026-11-28
 
 ### Changed
