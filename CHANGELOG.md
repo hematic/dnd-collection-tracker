@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.2.8] - 2026-11-28
+
+### Changed
+- Removed 100 licensed third-party books (Kingdoms of Kalamar, Rokugan, and the 3e/3.5 Ravenloft and Dragonlance lines). On the next restart, existing collections drop their copies unless a book has a PDF, cover, owned flag, note or edit.
+
 ## [1.2.7] - 2026-11-28
 
 ### Changed
