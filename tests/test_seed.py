@@ -335,14 +335,37 @@ class ReseedingTests(unittest.TestCase):
         self.assertEqual(self.rows("SELECT year FROM release WHERE id='book--orig'"), [{"year": 1977}])
         self.assertFalse(self.rows("SELECT id FROM release WHERE id='book--new'"))
 
+    def test_retired_works_are_removed_only_when_untouched(self):
+        kept = {
+            "pdf": "UPDATE release SET pdf_path='a.pdf' WHERE work_id='pdf'",
+            "owned-pdf": "UPDATE release SET owned_pdf=1 WHERE work_id='owned-pdf'",
+            "physical": "UPDATE release SET owned_physical=1 WHERE work_id='physical'",
+            "cover": "UPDATE release SET cover_path='a.jpg' WHERE work_id='cover'",
+            "noted": "UPDATE work SET notes='mine' WHERE id='noted'",
+            "edited": "UPDATE work SET source='user' WHERE id='edited'",
+        }
+        ids = ["untouched", *kept]
+        self.catalog["works"] = [
+            {"id": i, "title": i, "edition": "3.5", "type": "Sourcebook"} for i in ids
+        ]
+        self.reseed()
+        with db.connect() as conn:
+            for statement in kept.values():
+                conn.execute(statement)
+        self.catalog["works"] = []
+        self.catalog["retired"] = ids
+        self.reseed()
+        self.assertEqual({r["id"] for r in self.rows("SELECT id FROM work")} & set(ids), set(kept))
+        self.assertFalse(self.rows("SELECT id FROM release WHERE work_id='untouched'"))
+
     def test_full_public_catalog_seeds_once_without_review_manifests_or_approvals(self):
         fresh = db.DATA_DIR / "fresh"
         with patch.object(db, "DATA_DIR", fresh), patch.object(db, "DB_PATH", fresh / "tracker.db"), \
                 patch.object(db, "COVERS_DIR", fresh / "covers"), patch.object(seed, "CATALOG", db.CATALOG_PATH):
             main._startup()
-            self.assertEqual(len(db.list_books()), 1405)
-            self.assertEqual(len(db.list_books(show_contents=True)), 1445)
-            self.assertEqual(self.rows("SELECT COUNT(*) AS n FROM release"), [{"n": 1581}])
+            self.assertEqual(len(db.list_books()), 1305)
+            self.assertEqual(len(db.list_books(show_contents=True)), 1345)
+            self.assertEqual(self.rows("SELECT COUNT(*) AS n FROM release"), [{"n": 1479}])
             with db.connect(read_only=True) as conn:
                 before = list(conn.iterdump())
                 for table in ("catalog_work_mapping", "catalog_release_mapping", "catalog_metadata_repair",

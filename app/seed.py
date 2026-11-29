@@ -19,6 +19,10 @@ A boxed set may list the books inside it:
 Each becomes its own work (id "<box id>--<slug>", parent_id = the box) with the
 box's edition/year/setting unless overridden, so it can have its own PDF/cover.
 
+"retired" lists ids of works dropped from the catalog. Their rows are removed from
+existing collections only if untouched: no PDF, cover, owned flag, note, user edit,
+user-added release, mapping, or child book.
+
 If "releases" is omitted a single Original release is created from the work's
 year/code. Release ids are "<work id>--<key>". Re-running the seed updates
 catalog fields only; user fields (PDF path, cover, owned flags, notes) are kept.
@@ -94,6 +98,24 @@ def _flatten(works: list[dict]) -> list[dict]:
     return out
 
 
+def _remove_retired(conn: sqlite3.Connection, retired: list[str]) -> None:
+    """Delete untouched copies of works the catalog no longer carries."""
+    for work_id in retired:
+        conn.execute(
+            """DELETE FROM work WHERE id = ? AND source = 'catalog' AND TRIM(COALESCE(notes, '')) = ''
+                 AND primary_release_override = 0
+                 AND NOT EXISTS (SELECT 1 FROM work c WHERE c.parent_id = work.id)
+                 AND NOT EXISTS (SELECT 1 FROM catalog_work_mapping m WHERE m.local_id = work.id)
+                 AND NOT EXISTS (SELECT 1 FROM catalog_work_redirect d WHERE d.work_id = work.id)
+                 AND NOT EXISTS (
+                     SELECT 1 FROM release r WHERE r.work_id = work.id AND (
+                         r.source <> 'catalog' OR r.pdf_path IS NOT NULL OR r.cover_path IS NOT NULL
+                         OR r.owned_physical OR r.owned_pdf OR TRIM(COALESCE(r.notes, '')) <> ''
+                         OR EXISTS (SELECT 1 FROM catalog_release_mapping m WHERE m.local_id = r.id)))""",
+            (work_id,),
+        )
+
+
 def seed(path: Path | None = None) -> tuple[int, int]:
     path = CATALOG if path is None else path
     if not path.exists():
@@ -105,6 +127,7 @@ def seed(path: Path | None = None) -> tuple[int, int]:
             "work", "release", "catalog_deletion", "catalog_work_mapping",
             "catalog_release_mapping", "catalog_metadata_repair", "catalog_copy_repair", "catalog_work_redirect",
         ))
+        _remove_retired(conn, data.get("retired", []))
         return seed_catalog(conn, data["works"], fresh_installation=fresh)
 
 
