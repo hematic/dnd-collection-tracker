@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS work (
     book_type   TEXT NOT NULL,
     first_year  INTEGER,
     setting     TEXT,
+    module      TEXT,               -- e.g. 'B2'; NULL = never set, '' = cleared by user
+    module_aliases TEXT,
     notes       TEXT,
     primary_release_override INTEGER NOT NULL DEFAULT 0,
     source      TEXT NOT NULL DEFAULT 'catalog',  -- 'catalog' | 'user'

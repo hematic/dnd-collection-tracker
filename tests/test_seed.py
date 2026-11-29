@@ -358,6 +358,22 @@ class ReseedingTests(unittest.TestCase):
         self.assertEqual({r["id"] for r in self.rows("SELECT id FROM work")} & set(ids), set(kept))
         self.assertFalse(self.rows("SELECT id FROM release WHERE work_id='untouched'"))
 
+    def test_module_numbers_are_seeded_searchable_and_respect_user_edits(self):
+        book = {"id": "mod", "title": "Desolate Endeavor", "edition": "3.5", "type": "Adventure"}
+        self.catalog["works"] = [book]
+        self.reseed()
+        with db.connect() as conn:
+            conn.execute("UPDATE work SET source='user' WHERE id='mod'")
+        book.update(module="EMH-10", module_aliases=["ZZ9"])
+        self.reseed()  # an edited book still receives a module it never had
+        for query in ("EMH-10", "emh10", "ZZ9"):
+            self.assertEqual([b["work_id"] for b in db.list_books(q=query)], ["mod"], query)
+        self.assertFalse(db.list_books(q="EMH-11"))
+
+        main.update_work("mod", main.WorkUpdate(module=""))
+        self.reseed()
+        self.assertEqual(self.rows("SELECT module FROM work WHERE id='mod'"), [{"module": ""}])
+
     def test_full_public_catalog_seeds_once_without_review_manifests_or_approvals(self):
         fresh = db.DATA_DIR / "fresh"
         with patch.object(db, "DATA_DIR", fresh), patch.object(db, "DB_PATH", fresh / "tracker.db"), \

@@ -35,6 +35,7 @@ function ribbonHTML(kind) {
 function tooltip(b) {
   const parts = [b.title, `${b.edition} · ${b.book_type}`, [b.display_year, b.release_kind, b.label].filter(Boolean).join(' · ')];
   if (b.product_code) parts.push(`Code ${b.product_code}`);
+  if (b.module) parts.push(`Module ${b.module}`);
   const owned = [b.own_hc && 'hardcover', b.own_pdf && 'PDF'].filter(Boolean);
   if (owned.length) parts.push(`Owned: ${owned.join(' + ')}`);
   if (b.release_count > 1) parts.push(`${b.release_count} releases of this book`);

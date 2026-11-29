@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -95,6 +96,9 @@ def init_db() -> None:
                 "UPDATE release SET is_primary = 0 WHERE source = 'catalog' AND work_id IN ("
                 "SELECT id FROM work WHERE primary_release_override = 1)"
             )
+        for col in ("module", "module_aliases"):
+            if col not in cols:
+                conn.execute(f"ALTER TABLE work ADD COLUMN {col} TEXT")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_work_parent ON work(parent_id)")
         pdf_index_cols = {r["name"] for r in conn.execute("PRAGMA table_info(pdf_index)")}
         if "ocr_pages" not in pdf_index_cols:
@@ -219,15 +223,18 @@ def list_books(
             )
     if q:
         like = f"%{q.strip()}%"
+        # Module numbers also match without hyphens or spaces: "EMH10" finds "EMH-10".
+        compact = re.sub(r"[\s-]", "", q)
         where.append(
             "(w.title LIKE ? OR r.product_code LIKE ? OR r.label LIKE ? "
             "OR w.setting LIKE ? OR r.isbn LIKE ? OR r.publisher LIKE ? "
+            "OR w.module LIKE ? OR w.module_aliases LIKE ? OR REPLACE(w.module, '-', '') LIKE ? "
             "OR w.id IN (SELECT c.parent_id FROM work c WHERE c.title LIKE ?))"
         )
-        params.extend([like] * 7)
+        params.extend([like] * 8 + [f"%{compact}%" if compact else like, like])
 
     sql = f"""
-        SELECT r.*, w.title, w.edition, w.book_type, w.first_year, w.setting, w.parent_id,
+        SELECT r.*, w.title, w.edition, w.book_type, w.first_year, w.setting, w.module, w.parent_id,
                (SELECT p.title FROM work p WHERE p.id = w.parent_id) AS parent_title,
                (SELECT COUNT(*) FROM work c WHERE c.parent_id = w.id) AS content_count,
                (SELECT MAX(r3.owned_physical) FROM release r3 WHERE r3.work_id = w.parent_id) AS parent_physical,
@@ -369,7 +376,7 @@ def export_books(*, edition: str | None = None, physical_owned: bool | None = No
             GROUP BY work_id
         ),
         inventory AS (
-            SELECT w.id, w.title, w.edition, w.book_type, w.first_year, w.setting,
+            SELECT w.id, w.title, w.edition, w.book_type, w.first_year, w.setting, w.module,
                    parent.title AS parent_title,
                    release.year AS release_year, release.release_kind,
                    release.publisher, release.product_code, release.isbn,

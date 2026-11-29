@@ -110,7 +110,7 @@ def _catalog_modules(conn: sqlite3.Connection) -> dict[str, tuple[str, ...]]:
 
 def _release_rows(conn: sqlite3.Connection) -> dict[str, sqlite3.Row]:
     return {row["id"]: row for row in conn.execute(
-        "SELECT r.*, w.title, w.edition FROM release r JOIN work w ON w.id = r.work_id"
+        "SELECT r.*, w.title, w.edition, w.module FROM release r JOIN work w ON w.id = r.work_id"
     )}
 
 
@@ -135,7 +135,8 @@ def _scan(generation: int, folder: Path) -> None:
     matcher = Matcher([
         Release(row["id"], row["work_id"], row["title"], row["edition"], row["year"],
                 row["label"], row["release_kind"], bool(row["is_primary"]), bool(row["pdf_path"]),
-                row["product_code"], row["isbn"], modules.get(row["work_id"], ()))
+                row["product_code"], row["isbn"],
+                tuple(dict.fromkeys(filter(None, (row["module"], *modules.get(row["work_id"], ()))))))
         for row in releases.values()
     ])
     linked_paths = [settings.local_path(row["pdf_path"]) for row in releases.values() if row["pdf_path"]]

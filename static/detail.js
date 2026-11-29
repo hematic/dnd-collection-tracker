@@ -96,6 +96,8 @@ function renderDrawer(work, focusReleaseId) {
           <dt>Edition</dt><dd>${esc(work.edition)}</dd>
           <dt>Type</dt><dd>${esc(work.book_type)}</dd>
           <dt>First published</dt><dd>${esc(work.first_year ?? '—')}</dd>
+          <dt>Product code</dt><dd>${esc(work.releases.find(r => r.is_primary)?.product_code || '—')}</dd>
+          ${work.module ? `<dt>Module</dt><dd>${esc(work.module)}</dd>` : ''}
           ${work.setting ? `<dt>Setting</dt><dd>${esc(work.setting)}</dd>` : ''}
           ${work.parent ? `<dt>Part of</dt><dd><a href="#" data-act="open-work" data-id="${esc(work.parent.id)}">📦 ${esc(work.parent.title)}</a></dd>` : ''}
           <dt>Releases</dt><dd>${work.releases.length}</dd>
@@ -528,14 +530,15 @@ export async function workForm(work, defaults = {}) {
       ${select('Book type', 'book_type', ctx.meta.book_types, w.book_type)}
       ${field('First published', 'first_year', w.first_year, 'type="number" min="1970" max="2100"')}
       ${field('Setting', 'setting', w.setting, 'placeholder="e.g. Forgotten Realms"')}
+      ${field('Module number', 'module', w.module, 'placeholder="e.g. B2"')}
       ${newSet ? '' : parentPicker}
       ${editing ? `<label class="full">Notes<textarea name="notes" rows="2">${esc(w.notes || '')}</textarea></label>` : ''}
       ${releaseBlock}`,
     async (d) => {
       const parent_id = 'parent_id' in d ? (d.parent_id || null) : undefined;
       if (editing) {
-        const { title, edition, book_type, first_year, setting, notes } = d;
-        const body = { title, edition, book_type, first_year, setting, notes };
+        const { title, edition, book_type, first_year, setting, module, notes } = d;
+        const body = { title, edition, book_type, first_year, setting, module, notes };
         if (parent_id !== undefined) body.parent_id = parent_id;
         body.release_id = shelfRelease.id;
         body.release = {
@@ -551,9 +554,9 @@ export async function workForm(work, defaults = {}) {
         };
         await refresh(work, await api.updateWork(work.id, body), 'Saved');
       } else {
-        const { title, edition, book_type, first_year, setting, parent_id: _p, ...rel } = d;
+        const { title, edition, book_type, first_year, setting, module, parent_id: _p, ...rel } = d;
         if (rel.year == null) rel.year = first_year;
-        const created = await api.createWork({ title, edition, book_type, first_year, setting, parent_id: parent_id ?? null, release: rel });
+        const created = await api.createWork({ title, edition, book_type, first_year, setting, module, parent_id: parent_id ?? null, release: rel });
         ctx.toast('Book added');
         ctx.onChange();
         renderDrawer(created);

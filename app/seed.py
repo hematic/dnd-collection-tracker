@@ -5,6 +5,7 @@ Catalog format (compact on purpose so it is easy to hand-edit):
     {"works": [
        {"id": "1e-phb", "title": "Players Handbook", "edition": "AD&D 1e",
         "type": "Core Rulebook", "year": 1978, "code": "2010", "setting": null,
+        "module": "B2", "module_aliases": ["M1"],       # optional, searchable
         "releases": [                                  # optional
            {"key": "orig", "kind": "Original", "label": "...", "year": 1978,
             "code": "2010", "isbn": "...", "publisher": "TSR", "primary": true},
@@ -90,6 +91,8 @@ def _flatten(works: list[dict]) -> list[dict]:
                 "year": c.get("year", w.get("year")),
                 "code": c.get("code"),
                 "setting": c.get("setting", w.get("setting")),
+                **({"module": c["module"]} if c.get("module") else {}),
+                **({"module_aliases": c["module_aliases"]} if c.get("module_aliases") else {}),
                 "publisher": c.get("publisher", w.get("publisher")),
                 "parent_id": w["id"],
                 "requires_reconciliation": w.get("requires_reconciliation", False),
@@ -165,15 +168,16 @@ def seed_catalog(conn: sqlite3.Connection, catalog_works: list[dict], *,
             if parent_id in deleted["work"] or local_parent in deleted["work"]:
                 local_parent = None
             conn.execute(
-                """INSERT INTO work (id, title, edition, book_type, first_year, setting, parent_id, source)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, 'catalog')
+                """INSERT INTO work (id, title, edition, book_type, first_year, setting, parent_id, module, source)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'catalog')
                    ON CONFLICT(id) DO UPDATE SET
                      title=excluded.title, edition=excluded.edition,
                      book_type=excluded.book_type, first_year=excluded.first_year,
+                     module=COALESCE(excluded.module, work.module),
                      setting=excluded.setting, parent_id=excluded.parent_id
                    WHERE work.source = 'catalog' AND NOT ?""",
                 (local_id, w["title"], w["edition"], w["type"], w.get("year"), w.get("setting"), local_parent,
-                 bool(w.get("preserve_existing_bibliography"))),
+                 w.get("module"), bool(w.get("preserve_existing_bibliography"))),
             )
         if w.get("setting") and not w.get("preserve_existing_bibliography"):
             # A blank setting is never a user choice worth keeping, so fill it even on
@@ -182,6 +186,11 @@ def seed_catalog(conn: sqlite3.Connection, catalog_works: list[dict], *,
                 "UPDATE work SET setting = ? WHERE id = ? AND TRIM(COALESCE(setting, '')) = ''",
                 (w["setting"], local_id),
             )
+        # NULL means the module was never set, so filling it overrides no user choice.
+        conn.execute(
+            "UPDATE work SET module = COALESCE(module, ?), module_aliases = ? WHERE id = ?",
+            (w.get("module"), " ".join(w.get("module_aliases") or []) or None, local_id),
+        )
         n_work += 1
         for r in _expand(w):
             canonical_release = r["id"]

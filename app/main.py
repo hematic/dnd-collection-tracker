@@ -387,14 +387,14 @@ def _inventory_csv(rows: list[dict], filename: str) -> Response:
     writer = csv.writer(output, lineterminator="\r\n")
     writer.writerow([
         "Title", "Edition", "Book type", "First published", "Release year",
-        "Release kind", "Publisher", "Product code", "ISBN", "Setting",
+        "Release kind", "Publisher", "Product code", "Module", "ISBN", "Setting",
         "Part of box set", "Physical copy owned",
     ])
     for row in rows:
         values = [
             row["title"], row["edition"], row["book_type"], row["first_year"],
             row["release_year"], row["release_kind"], row["publisher"],
-            row["product_code"], row["isbn"], row["setting"], row["parent_title"],
+            row["product_code"], row["module"], row["isbn"], row["setting"], row["parent_title"],
             "Yes" if row["physically_owned"] else "No",
         ]
         writer.writerow([_csv_cell(value) for value in values])
@@ -505,6 +505,7 @@ class WorkIn(BaseModel):
     book_type: str | None = None
     first_year: int | None = None
     setting: str | None = None
+    module: str | None = None
     notes: str | None = None
     parent_id: str | None = None
 
@@ -552,9 +553,10 @@ def create_work(body: NewWork):
         while conn.execute("SELECT 1 FROM work WHERE id = ?", (wid,)).fetchone():
             wid, n = f"{base}-{n}", n + 1
         conn.execute(
-            "INSERT INTO work (id, title, edition, book_type, first_year, setting, notes, parent_id, source) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'user')",
-            (wid, body.title.strip(), body.edition, body.book_type, body.first_year, body.setting, body.notes,
+            "INSERT INTO work (id, title, edition, book_type, first_year, setting, module, notes, parent_id, source) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')",
+            (wid, body.title.strip(), body.edition, body.book_type, body.first_year, body.setting,
+             (body.module or "").strip() or None, body.notes,
              body.parent_id or None),
         )
         conn.execute(
@@ -584,8 +586,14 @@ def update_work(work_id: str, body: WorkUpdate):
         fields["parent_id"] = fields["parent_id"] or None
     release_fields = body.release.model_dump(exclude_unset=True) if body.release else {}
     with db.connect() as conn:
+        if "module" in fields:
+            fields["module"] = (fields["module"] or "").strip()
+            current = conn.execute("SELECT module FROM work WHERE id = ?", (work_id,)).fetchone()
+            # A blank left blank is not a change; clearing a set module is stored as "".
+            if current and not fields["module"] and not current["module"]:
+                del fields["module"]
         if fields:
-            catalog_fields = {"title", "edition", "book_type", "first_year", "setting", "parent_id"}
+            catalog_fields = {"title", "edition", "book_type", "first_year", "setting", "module", "parent_id"}
             sets = ", ".join(f"{k} = ?" for k in fields)
             # Editing catalog data marks the row as user-owned so a re-seed keeps it.
             extra = ", source = 'user'" if catalog_fields & fields.keys() else ""
