@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.2.7] - 2026-11-28
+
+### Changed
+- Moved Vault of the Dracolich, a D&D Next adventure, from 4th Edition to 5th Edition.
+
 ## [1.2.6] - 2026-11-28
 
 ### Changed
