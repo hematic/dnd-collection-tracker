@@ -37,6 +37,7 @@
             <option value="type">Book type</option>
             <option value="code">Product code</option>
             <option value="module">Module</option>
+            <option value="level">Level</option>
             <option value="setting">Setting</option>
             <option value="publisher">Publisher</option>
           </select>
@@ -79,6 +80,15 @@
           <input id="year-min" type="number" placeholder="From" min="1970" max="2100">
           <span>–</span>
           <input id="year-max" type="number" placeholder="To" min="1970" max="2100">
+        </div>
+      </details>
+
+      <details class="filter-group" data-filter-group="level">
+        <summary>Level <span class="filter-count" data-count-for="level" hidden></span></summary>
+        <div class="row years">
+          <input id="level-min" type="number" placeholder="From" min="0" max="50" aria-label="Minimum level">
+          <span>–</span>
+          <input id="level-max" type="number" placeholder="To" min="0" max="50" aria-label="Maximum level">
         </div>
       </details>
 

@@ -16,6 +16,12 @@ export const EDITION_COLORS = {
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export { esc };
 
+export function formatLevels(b) {
+  if (b.level_min == null) return '';
+  if (b.level_max == null) return `${b.level_min}+`;
+  return b.level_min === b.level_max ? String(b.level_min) : `${b.level_min}–${b.level_max}`;
+}
+
 export function coverHTML(b) {
   if (b.cover_url) return `<img src="${esc(b.cover_url)}" alt="" loading="lazy" decoding="async">`;
   const color = EDITION_COLORS[b.edition] || '#555';
@@ -36,6 +42,8 @@ function tooltip(b) {
   const parts = [b.title, `${b.edition} · ${b.book_type}`, [b.display_year, b.release_kind, b.label].filter(Boolean).join(' · ')];
   if (b.product_code) parts.push(`Code ${b.product_code}`);
   if (b.module) parts.push(`Module ${b.module}`);
+  const levels = formatLevels(b);
+  if (levels) parts.push(`Levels ${levels}`);
   const owned = [b.own_hc && 'hardcover', b.own_pdf && 'PDF'].filter(Boolean);
   if (owned.length) parts.push(`Owned: ${owned.join(' + ')}`);
   if (b.release_count > 1) parts.push(`${b.release_count} releases of this book`);
@@ -158,6 +166,7 @@ const COLS = [
   [null, 'Release', b => `<span class="kind-chip">${esc(b.release_kind)}</span>${b.label ? ' ' + esc(b.label) : ''}`, true],
   ['code', 'Code', b => b.product_code || ''],
   ['module', 'Module', b => b.module || ''],
+  ['level', 'Levels', b => formatLevels(b)],
   ['setting', 'Setting', b => b.setting || ''],
   [null, 'Owned', b => [b.own_hc && 'HC', b.own_pdf && (b.pdf_release_id ? 'PDF' : 'PDF (unlinked)')].filter(Boolean).join(' + ')],
 ];

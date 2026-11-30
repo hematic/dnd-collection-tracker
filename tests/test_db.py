@@ -169,6 +169,23 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual([row["work_id"] for row in db.list_books(sort="module")][:2], ["other", "shared"])
         self.assertEqual([row["work_id"] for row in db.list_books(sort="setting")][:2], ["shared", "other"])
 
+    def test_level_range_filtering_and_sorting(self):
+        with db.connect() as conn:
+            conn.execute("UPDATE work SET level_min = 1, level_max = 3 WHERE id = 'shared'")
+            conn.execute("UPDATE work SET level_min = 4, level_max = 7 WHERE id = 'other'")
+            conn.execute("UPDATE work SET level_min = 10, level_max = NULL WHERE id = 'missing'")
+        # Single party level 5 overlaps 4-7 and 10+? No, 10+ starts at 10, so only 4-7.
+        self.assertEqual([r["work_id"] for r in db.list_books(level_min=5, level_max=5)], ["other"])
+        # Range 3-12 overlaps 1-3, 4-7, and 10+
+        self.assertEqual({r["work_id"] for r in db.list_books(level_min=3, level_max=12)}, {"shared", "other", "missing"})
+        # Open-ended minimum 12 overlaps 10+
+        self.assertEqual([r["work_id"] for r in db.list_books(level_min=12)], ["missing"])
+        # Ascending & descending keep unrated books at the bottom
+        asc = [r["work_id"] for r in db.list_books(sort="level", desc=False)]
+        self.assertEqual(asc[:3], ["shared", "other", "missing"])
+        desc = [r["work_id"] for r in db.list_books(sort="level", desc=True)]
+        self.assertEqual(desc[:3], ["missing", "other", "shared"])
+
 
 if __name__ == "__main__":
     unittest.main()

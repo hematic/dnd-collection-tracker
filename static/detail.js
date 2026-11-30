@@ -1,6 +1,6 @@
 // Detail drawer (work + all its releases) and the add/edit forms.
 import { api } from './api.js';
-import { coverHTML, esc } from './shelf.js';
+import { coverHTML, esc, formatLevels } from './shelf.js';
 
 let ctx = null; // { meta, onChange, toast }
 
@@ -116,6 +116,7 @@ function renderDrawer(work, focusReleaseId) {
     || work.releases.find(r => r.cover_url)
     || work.releases.find(r => r.is_primary) || work.releases[0];
   const productCode = work.releases.find(r => r.is_primary)?.product_code;
+  const levels = formatLevels(work);
   const copyable = (value, label) => `<button type="button" class="copyable" data-act="copy" data-copy="${esc(value)}" data-label="${esc(label)}" title="Click to copy">${esc(value)}</button>`;
   const filterBtn = (key, value) => `<button type="button" class="meta-filter" data-act="filter" data-filter-key="${esc(key)}" data-filter-val="${esc(value)}" title="Show all ${esc(value)} books">Filter</button>`;
   const el = drawer();
@@ -142,6 +143,7 @@ function renderDrawer(work, focusReleaseId) {
           <dt>First published</dt><dd>${esc(work.first_year ?? '—')}</dd>
           <dt>Product code</dt><dd>${productCode ? copyable(productCode, 'Product code') : '—'}</dd>
           ${work.module ? `<dt>Module</dt><dd>${copyable(work.module, 'Module')}</dd>` : ''}
+          ${levels ? `<dt>Levels</dt><dd>${copyable(levels, 'Levels')}</dd>` : ''}
           ${work.setting ? `<dt>Setting</dt><dd>${copyable(work.setting, 'Setting')} ${filterBtn('setting', work.setting)}</dd>` : ''}
           ${work.parent ? `<dt>Part of</dt><dd><a href="#" data-act="open-work" data-id="${esc(work.parent.id)}">📦 ${esc(work.parent.title)}</a></dd>` : ''}
           <dt>Releases</dt><dd>${work.releases.length}</dd>
@@ -457,7 +459,7 @@ function showForm(title, fieldsHTML, onSubmit) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
     form.querySelectorAll('input[type=checkbox]').forEach(c => { data[c.name] = c.checked; });
-    for (const k of ['first_year', 'year']) {
+    for (const k of ['first_year', 'year', 'level_min', 'level_max']) {
       if (k in data) data[k] = data[k] === '' ? null : Number(data[k]);
     }
     for (const [k, v] of Object.entries(data)) if (v === '') data[k] = null;
@@ -579,14 +581,16 @@ export async function workForm(work, defaults = {}) {
       ${field('First published', 'first_year', w.first_year, 'type="number" min="1970" max="2100"')}
       ${field('Setting', 'setting', w.setting, 'placeholder="e.g. Forgotten Realms"')}
       ${field('Module number', 'module', w.module, 'placeholder="e.g. B2"')}
+      ${field('Min level', 'level_min', w.level_min, 'type="number" min="0" max="50" placeholder="e.g. 1"')}
+      ${field('Max level', 'level_max', w.level_max, 'type="number" min="0" max="50" placeholder="e.g. 3 (blank = N+)"')}
       ${newSet ? '' : parentPicker}
       ${editing ? `<label class="full">Notes<textarea name="notes" rows="2">${esc(w.notes || '')}</textarea></label>` : ''}
       ${releaseBlock}`,
     async (d) => {
       const parent_id = 'parent_id' in d ? (d.parent_id || null) : undefined;
       if (editing) {
-        const { title, edition, book_type, first_year, setting, module, notes } = d;
-        const body = { title, edition, book_type, first_year, setting, module, notes };
+        const { title, edition, book_type, first_year, setting, module, level_min, level_max, notes } = d;
+        const body = { title, edition, book_type, first_year, setting, module, level_min, level_max, notes };
         if (parent_id !== undefined) body.parent_id = parent_id;
         body.release_id = shelfRelease.id;
         body.release = {
@@ -602,9 +606,9 @@ export async function workForm(work, defaults = {}) {
         };
         await refresh(work, await api.updateWork(work.id, body), 'Saved');
       } else {
-        const { title, edition, book_type, first_year, setting, module, parent_id: _p, ...rel } = d;
+        const { title, edition, book_type, first_year, setting, module, level_min, level_max, parent_id: _p, ...rel } = d;
         if (rel.year == null) rel.year = first_year;
-        const created = await api.createWork({ title, edition, book_type, first_year, setting, module, parent_id: parent_id ?? null, release: rel });
+        const created = await api.createWork({ title, edition, book_type, first_year, setting, module, level_min, level_max, parent_id: parent_id ?? null, release: rel });
         ctx.toast('Book added');
         ctx.onChange();
         renderDrawer(created);

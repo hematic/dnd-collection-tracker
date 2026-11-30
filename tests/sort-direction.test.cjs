@@ -158,3 +158,15 @@ test('deep-linked book drawer state survives URL hash round trips', () => {
   app.writeHash();
   assert.equal(app.location.hash, '');
 });
+
+test('level range filters survive URL hash round trips and reach API query params', () => {
+  const app = urlState();
+  app.setState({ ...app.DEFAULTS, lmin: '5', lmax: '8' });
+  app.writeHash();
+  const restored = urlState(app.location.hash).readHash();
+  assert.equal(restored.lmin, '5');
+  assert.equal(restored.lmax, '8');
+  app.setState(restored);
+  assert.equal(app.queryParams().get('level_min'), '5');
+  assert.equal(app.queryParams().get('level_max'), '8');
+});

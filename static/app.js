@@ -36,7 +36,7 @@ if (savedTheme === 'light' || savedTheme === 'dark') {
 
 const DEFAULTS = {
   page: 'collection', view: 'shelf', sort: 'year', desc: true, grouped: true, all: false, contents: false,
-  hide: [], edition: [], type: [], setting: [], publisher: [], ymin: '', ymax: '', owned: false, not_physically_owned: false, pdf: false, no_pdf: false, q: '', book: '',
+  hide: [], edition: [], type: [], setting: [], publisher: [], ymin: '', ymax: '', lmin: '', lmax: '', owned: false, not_physically_owned: false, pdf: false, no_pdf: false, q: '', book: '',
 };
 let state = { ...DEFAULTS };
 let meta = null;
@@ -80,6 +80,8 @@ function readHash() {
   s.publisher = p.getAll('publisher');
   s.ymin = p.get('ymin') || '';
   s.ymax = p.get('ymax') || '';
+  s.lmin = p.get('lmin') || '';
+  s.lmax = p.get('lmax') || '';
   s.q = p.get('q') || '';
   s.book = p.get('book') || '';
   return s;
@@ -156,6 +158,12 @@ function renderActiveFilters() {
     const range = state.ymin && state.ymax ? `${state.ymin}–${state.ymax}` : state.ymin ? `From ${state.ymin}` : `To ${state.ymax}`;
     chips.push(chip(`Year: ${range}`, 'year'));
   }
+  if (state.lmin || state.lmax) {
+    const range = state.lmin && state.lmax
+      ? (state.lmin === state.lmax ? state.lmin : `${state.lmin}–${state.lmax}`)
+      : state.lmin ? `${state.lmin}+` : `Up to ${state.lmax}`;
+    chips.push(chip(`Level: ${range}`, 'level'));
+  }
   state.edition.forEach(v => chips.push(chip(v, 'edition', v)));
   state.type.forEach(v => chips.push(chip(v, 'type', v)));
   state.setting.forEach(v => chips.push(chip(`Setting: ${v || 'No setting set'}`, 'setting', v)));
@@ -188,13 +196,17 @@ function syncControls() {
   $('#export-csv').href = exportUrl();
   $('#year-min').value = state.ymin;
   $('#year-max').value = state.ymax;
+  $('#level-min').value = state.lmin;
+  $('#level-max').value = state.lmax;
   if ($('#search') !== document.activeElement) $('#search').value = state.q;
   $$('[data-hide]').forEach(c => { c.checked = c.dataset.hide.split('|').every(k => state.hide.includes(k)); });
   $$('[data-list]').forEach(c => { c.checked = state[c.dataset.list].includes(c.value); });
   $$('[data-filter-group]').forEach(group => {
     const count = group.dataset.filterGroup === 'year'
       ? [$('#year-min').value, $('#year-max').value].filter(Boolean).length
-      : group.querySelectorAll('input[type="checkbox"]:checked').length;
+      : group.dataset.filterGroup === 'level'
+        ? [$('#level-min').value, $('#level-max').value].filter(Boolean).length
+        : group.querySelectorAll('input[type="checkbox"]:checked').length;
     const badge = group.querySelector('[data-count-for]');
     badge.textContent = count ? String(count) : '';
     badge.hidden = !count;
@@ -225,6 +237,9 @@ function bindControls() {
   for (const id of ['#year-min', '#year-max']) {
     $(id).addEventListener('change', () => update({ ymin: $('#year-min').value, ymax: $('#year-max').value }));
   }
+  for (const id of ['#level-min', '#level-max']) {
+    $(id).addEventListener('change', () => update({ lmin: $('#level-min').value, lmax: $('#level-max').value }));
+  }
   let t;
   $('#search').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => update({ q: e.target.value.trim() }), 200); });
   $('#search').addEventListener('keydown', (e) => {
@@ -251,6 +266,7 @@ function bindControls() {
     const val = btn.dataset.removeVal;
     if (key === 'all-filters') return update({ ...DEFAULTS, view: state.view, sort: state.sort, desc: state.desc, grouped: state.grouped });
     if (key === 'year') return update({ ymin: '', ymax: '' });
+    if (key === 'level') return update({ lmin: '', lmax: '' });
     if (key === 'hide') {
       const kinds = val.split('|');
       return update({ hide: state.hide.filter(k => !kinds.includes(k)) });
@@ -622,6 +638,8 @@ function queryParams() {
   if (state.hide.length) p.hide_kinds = state.hide.join('|');
   if (state.ymin) p.year_min = state.ymin;
   if (state.ymax) p.year_max = state.ymax;
+  if (state.lmin) p.level_min = state.lmin;
+  if (state.lmax) p.level_max = state.lmax;
   if (state.owned) p.owned = true;
   if (state.not_physically_owned) p.not_physically_owned = true;
   if (state.pdf) p.has_pdf = true;

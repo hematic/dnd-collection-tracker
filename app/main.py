@@ -162,6 +162,8 @@ def books(
     hide_kinds: str | None = None,
     year_min: int | None = None,
     year_max: int | None = None,
+    level_min: int | None = None,
+    level_max: int | None = None,
     owned: bool = False,
     not_physically_owned: bool = False,
     has_pdf: bool = False,
@@ -182,6 +184,8 @@ def books(
         hide_kinds=_split(hide_kinds),
         year_min=year_min,
         year_max=year_max,
+        level_min=level_min,
+        level_max=level_max,
         owned=owned,
         not_physically_owned=not_physically_owned,
         has_pdf=has_pdf,
@@ -402,19 +406,28 @@ def export_view_csv(rows: list[dict] = Depends(books)):
     return _inventory_csv(inventory, "dnd-collection-filtered.csv")
 
 
+def _format_levels(level_min: int | None, level_max: int | None) -> str:
+    if level_min is None:
+        return ""
+    if level_max is None:
+        return f"{level_min}+"
+    return str(level_min) if level_min == level_max else f"{level_min}-{level_max}"
+
+
 def _inventory_csv(rows: list[dict], filename: str) -> Response:
     output = StringIO(newline="")
     writer = csv.writer(output, lineterminator="\r\n")
     writer.writerow([
         "Title", "Edition", "Book type", "First published", "Release year",
-        "Release kind", "Publisher", "Product code", "Module", "ISBN", "Setting",
+        "Release kind", "Publisher", "Product code", "Module", "Levels", "ISBN", "Setting",
         "Part of box set", "Physical copy owned",
     ])
     for row in rows:
         values = [
             row["title"], row["edition"], row["book_type"], row["first_year"],
             row["release_year"], row["release_kind"], row["publisher"],
-            row["product_code"], row["module"], row["isbn"], row["setting"], row["parent_title"],
+            row["product_code"], row["module"], _format_levels(row.get("level_min"), row.get("level_max")),
+            row["isbn"], row["setting"], row["parent_title"],
             "Yes" if row["physically_owned"] else "No",
         ]
         writer.writerow([_csv_cell(value) for value in values])
@@ -559,8 +572,18 @@ class WorkIn(BaseModel):
     first_year: int | None = None
     setting: str | None = None
     module: str | None = None
+    level_min: int | None = Field(default=None, ge=0, le=50)
+    level_max: int | None = Field(default=None, ge=0, le=50)
     notes: str | None = None
     parent_id: str | None = None
+
+    @model_validator(mode="after")
+    def check_levels(self):
+        if self.level_max is not None and self.level_min is None:
+            raise ValueError("Set a minimum level when specifying a maximum level")
+        if self.level_min is not None and self.level_max is not None and self.level_max < self.level_min:
+            raise ValueError("Maximum level must be at least the minimum level")
+        return self
 
 
 class ReleaseIn(BaseModel):
@@ -606,10 +629,10 @@ def create_work(body: NewWork):
         while conn.execute("SELECT 1 FROM work WHERE id = ?", (wid,)).fetchone():
             wid, n = f"{base}-{n}", n + 1
         conn.execute(
-            "INSERT INTO work (id, title, edition, book_type, first_year, setting, module, notes, parent_id, source) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')",
+            "INSERT INTO work (id, title, edition, book_type, first_year, setting, module, level_min, level_max, notes, parent_id, source) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')",
             (wid, body.title.strip(), body.edition, body.book_type, body.first_year, body.setting,
-             (body.module or "").strip() or None, body.notes,
+             (body.module or "").strip() or None, body.level_min, body.level_max, body.notes,
              body.parent_id or None),
         )
         conn.execute(
@@ -646,7 +669,7 @@ def update_work(work_id: str, body: WorkUpdate):
             if current and not fields["module"] and not current["module"]:
                 del fields["module"]
         if fields:
-            catalog_fields = {"title", "edition", "book_type", "first_year", "setting", "module", "parent_id"}
+            catalog_fields = {"title", "edition", "book_type", "first_year", "setting", "module", "level_min", "level_max", "parent_id"}
             sets = ", ".join(f"{k} = ?" for k in fields)
             # Editing catalog data marks the row as user-owned so a re-seed keeps it.
             extra = ", source = 'user'" if catalog_fields & fields.keys() else ""

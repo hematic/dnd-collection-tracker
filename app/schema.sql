@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS work (
     setting     TEXT,
     module      TEXT,               -- e.g. 'B2'; NULL = never set, '' = cleared by user
     module_aliases TEXT,
+    level_min   INTEGER,            -- starting character level (e.g. 1); NULL = unrated
+    level_max   INTEGER,            -- ending character level (e.g. 3); NULL with level_min = "N+"
     description TEXT,               -- short catalog summary; always refreshed from the catalog
     notes       TEXT,
     primary_release_override INTEGER NOT NULL DEFAULT 0,

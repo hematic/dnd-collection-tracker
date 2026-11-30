@@ -94,6 +94,8 @@ def _flatten(works: list[dict]) -> list[dict]:
                 "setting": c.get("setting", w.get("setting")),
                 **({"module": c["module"]} if c.get("module") else {}),
                 **({"module_aliases": c["module_aliases"]} if c.get("module_aliases") else {}),
+                **({"level_min": c["level_min"]} if c.get("level_min") is not None else {}),
+                **({"level_max": c["level_max"]} if c.get("level_max") is not None else {}),
                 **({"description": c["description"]} if c.get("description") else {}),
                 "publisher": c.get("publisher", w.get("publisher")),
                 "parent_id": w["id"],
@@ -170,16 +172,19 @@ def seed_catalog(conn: sqlite3.Connection, catalog_works: list[dict], *,
             if parent_id in deleted["work"] or local_parent in deleted["work"]:
                 local_parent = None
             conn.execute(
-                """INSERT INTO work (id, title, edition, book_type, first_year, setting, parent_id, module, source)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'catalog')
+                """INSERT INTO work (id, title, edition, book_type, first_year, setting, parent_id, module,
+                                     level_min, level_max, source)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'catalog')
                    ON CONFLICT(id) DO UPDATE SET
                      title=excluded.title, edition=excluded.edition,
                      book_type=excluded.book_type, first_year=excluded.first_year,
                      module=COALESCE(excluded.module, work.module),
+                     level_min=excluded.level_min, level_max=excluded.level_max,
                      setting=excluded.setting, parent_id=excluded.parent_id
                    WHERE work.source = 'catalog' AND NOT ?""",
                 (local_id, w["title"], w["edition"], w["type"], w.get("year"), w.get("setting"), local_parent,
-                 w.get("module"), bool(w.get("preserve_existing_bibliography"))),
+                 w.get("module"), w.get("level_min"), w.get("level_max"),
+                 bool(w.get("preserve_existing_bibliography"))),
             )
         if w.get("setting") and not w.get("preserve_existing_bibliography"):
             # A blank setting is never a user choice worth keeping, so fill it even on
@@ -187,6 +192,12 @@ def seed_catalog(conn: sqlite3.Connection, catalog_works: list[dict], *,
             conn.execute(
                 "UPDATE work SET setting = ? WHERE id = ? AND TRIM(COALESCE(setting, '')) = ''",
                 (w["setting"], local_id),
+            )
+        if w.get("level_min") is not None and not w.get("preserve_existing_bibliography"):
+            conn.execute(
+                "UPDATE work SET level_min = ?, level_max = ? "
+                "WHERE id = ? AND level_min IS NULL AND level_max IS NULL",
+                (w.get("level_min"), w.get("level_max"), local_id),
             )
         # NULL means the module was never set, so filling it overrides no user choice.
         # Descriptions are catalog-only (users keep their own notes), so always refresh them.
