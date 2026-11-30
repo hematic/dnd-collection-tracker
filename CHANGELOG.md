@@ -2,6 +2,14 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.4.0] - 2026-11-30
+
+### Added
+- Every catalog book now has a short description in the book detail view. Descriptions come from the catalog and are kept separate from your own notes.
+
+### Changed
+- Added 262 product codes (mostly Wizards of the Coast item numbers for 3rd Edition to 5th Edition books) and corrected 120 that held a series name such as PHBR1 or S2 instead of the stock number. Also added 8 module numbers and corrected 10 settings, including moving the Oriental Adventures modules to Kara-Tur. See [the change list](docs/catalog-changes-1.4.0.csv).
+
 ## [1.3.2] - 2026-11-30
 
 ### Fixed
