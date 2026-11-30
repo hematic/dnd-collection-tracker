@@ -11,7 +11,13 @@ export function initDetail(context) {
   ctx = context;
   backdrop().addEventListener('click', closeDrawer);
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !drawer().hidden && !document.getElementById('form-dialog').open) closeDrawer();
+    if (drawer().hidden || document.querySelector('dialog[open]')) return;
+    if (e.key === 'Escape') return closeDrawer();
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.ctrlKey && !e.metaKey
+        && !e.target.closest('input, textarea, select, [contenteditable]')) {
+      e.preventDefault();
+      stepShelf(e.key === 'ArrowLeft' ? -1 : 1);
+    }
   });
 }
 
@@ -20,7 +26,29 @@ export function closeDrawer() {
   backdrop().hidden = true;
 }
 
-export async function openDrawer(workId, focusReleaseId) {
+// Release id of the shelf/grid/table item the drawer was opened from; prev/next step from it.
+let shelfKey = null;
+
+function shelfItems() {
+  return [...document.querySelectorAll('#content .book[data-release], #content tr[data-release]')]
+    .filter(el => el.getClientRects().length);
+}
+
+function shelfNeighbours() {
+  const items = shelfItems();
+  const i = items.findIndex(el => el.dataset.release === shelfKey);
+  return i < 0 ? {} : { prev: items[i - 1], next: items[i + 1] };
+}
+
+function stepShelf(dir) {
+  const target = shelfNeighbours()[dir < 0 ? 'prev' : 'next'];
+  if (!target) return;
+  target.scrollIntoView({ block: 'nearest' });
+  openDrawer(target.dataset.work, target.dataset.release, { fromShelf: true });
+}
+
+export async function openDrawer(workId, focusReleaseId, { fromShelf = false } = {}) {
+  if (fromShelf) shelfKey = focusReleaseId;
   try {
     const work = await api.work(workId);
     renderDrawer(work, focusReleaseId);
@@ -85,8 +113,16 @@ function renderDrawer(work, focusReleaseId) {
   const productCode = work.releases.find(r => r.is_primary)?.product_code;
   const copyable = (value, label) => `<button type="button" class="copyable" data-act="copy" data-copy="${esc(value)}" data-label="${esc(label)}" title="Click to copy">${esc(value)}</button>`;
   const el = drawer();
+  const { prev, next } = shelfNeighbours();
+  const navTitle = (item) => item.querySelector('.caption .t, td')?.textContent.trim() || '';
+  const nav = prev || next ? `
+    <div class="drawer-nav">
+      <button class="icon-btn" data-act="nav" data-dir="-1" aria-label="Previous book" title="${prev ? `Previous: ${esc(navTitle(prev))} (←)` : 'First book'}" ${prev ? '' : 'disabled'}>‹</button>
+      <button class="icon-btn" data-act="nav" data-dir="1" aria-label="Next book" title="${next ? `Next: ${esc(navTitle(next))} (→)` : 'Last book'}" ${next ? '' : 'disabled'}>›</button>
+    </div>` : '';
+  el.classList.toggle('has-nav', Boolean(nav));
   el.innerHTML = `
-    <button class="icon-btn close" data-act="close" aria-label="Close">✕</button>
+    <button class="icon-btn close" data-act="close" aria-label="Close">✕</button>${nav}
     <div class="drawer-head">
       <div class="cover">${coverHTML({ ...primary, title: work.title, edition: work.edition })}</div>
       <div>
@@ -171,6 +207,7 @@ async function handleClick(e, work) {
   try {
     switch (btn.dataset.act) {
       case 'close': return closeDrawer();
+      case 'nav': return stepShelf(Number(btn.dataset.dir));
       case 'copy-title':
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable in this browser');
         await navigator.clipboard.writeText(work.title);

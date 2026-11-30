@@ -126,7 +126,7 @@ function buildCatalogChecklist(key, names, blankLabel) {
 
 function buildCatalogChecklists() {
   buildCatalogChecklist('setting', meta.settings, 'No setting set');
-  buildCatalogChecklist('publisher', meta.publishers, 'No publisher set');
+  buildCatalogChecklist('publisher', meta.publishers, 'None');
 }
 
 function syncControls() {
@@ -609,11 +609,11 @@ function bindContent() {
     const item = e.target.closest('[data-release]');
     if (!item) return;
     if (isSelecting()) return clickItem(e, item);
-    const wantsInfo = e.target.closest('[data-info]') || item.tagName === 'TR' || e.shiftKey;
+    const wantsInfo = e.target.closest('[data-info]') || item.tagName === 'TR';
     if (!wantsInfo && item.dataset.pdfRelease) {
       window.open(api.pdfUrl(item.dataset.pdfRelease), '_blank');
     } else {
-      openDrawer(item.dataset.work, item.dataset.release);
+      openDrawer(item.dataset.work, item.dataset.release, { fromShelf: true });
     }
   };
   content.addEventListener('click', activate);
