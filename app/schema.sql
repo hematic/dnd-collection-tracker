@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS work (
     setting     TEXT,
     module      TEXT,               -- e.g. 'B2'; NULL = never set, '' = cleared by user
     module_aliases TEXT,
+    description TEXT,               -- short catalog summary; always refreshed from the catalog
     notes       TEXT,
     primary_release_override INTEGER NOT NULL DEFAULT 0,
     source      TEXT NOT NULL DEFAULT 'catalog',  -- 'catalog' | 'user'

@@ -96,7 +96,7 @@ def init_db() -> None:
                 "UPDATE release SET is_primary = 0 WHERE source = 'catalog' AND work_id IN ("
                 "SELECT id FROM work WHERE primary_release_override = 1)"
             )
-        for col in ("module", "module_aliases"):
+        for col in ("module", "module_aliases", "description"):
             if col not in cols:
                 conn.execute(f"ALTER TABLE work ADD COLUMN {col} TEXT")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_work_parent ON work(parent_id)")

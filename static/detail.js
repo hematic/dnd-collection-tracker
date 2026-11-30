@@ -105,6 +105,7 @@ function renderDrawer(work, focusReleaseId) {
           <dt>Releases</dt><dd>${work.releases.length}</dd>
           ${work.source === 'user' ? '<dt>Source</dt><dd>Added or edited by you</dd>' : ''}
         </dl>
+        ${work.description ? `<p class="description">${esc(work.description)}</p>` : ''}
         ${work.notes ? `<p>${esc(work.notes)}</p>` : ''}
         <div class="actions">
           <button class="secondary" data-act="edit-work">Edit book</button>

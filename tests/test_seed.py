@@ -374,6 +374,19 @@ class ReseedingTests(unittest.TestCase):
         self.reseed()
         self.assertEqual(self.rows("SELECT module FROM work WHERE id='mod'"), [{"module": ""}])
 
+    def test_descriptions_follow_the_catalog_and_leave_user_notes_alone(self):
+        self.catalog["works"][0]["description"] = "First summary."
+        self.catalog["works"][1]["contents"][0]["description"] = "Child summary."
+        self.reseed()
+        main.update_work("book", main.WorkUpdate(title="Renamed", notes="My notes"))
+        self.catalog["works"][0]["description"] = "Corrected summary."
+        self.reseed()  # edited books still receive catalog description corrections
+        self.assertEqual(
+            self.rows("SELECT id, title, notes, description FROM work WHERE id IN ('book', 'box--child') ORDER BY id"),
+            [{"id": "book", "title": "Renamed", "notes": "My notes", "description": "Corrected summary."},
+             {"id": "box--child", "title": "Inside the box", "notes": None, "description": "Child summary."}],
+        )
+
     def test_full_public_catalog_seeds_once_without_review_manifests_or_approvals(self):
         fresh = db.DATA_DIR / "fresh"
         with patch.object(db, "DATA_DIR", fresh), patch.object(db, "DB_PATH", fresh / "tracker.db"), \

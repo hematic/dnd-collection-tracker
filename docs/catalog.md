@@ -11,7 +11,8 @@ to [`data/catalog.json`](../data/catalog.json) in this format (`releases` is opt
 
 ```json
 {"id": "2e-my-book", "title": "My Book", "edition": "AD&D 2e", "type": "Sourcebook",
- "year": 1994, "code": "2150", "setting": "Forgotten Realms",
+ "year": 1994, "code": "2150", "setting": "Forgotten Realms", "module": "FRQ1",
+ "description": "A one-sentence summary in your own words.",
  "releases": [
    {"key": "orig", "kind": "Original", "primary": true, "label": "First printing"},
    {"key": "2013", "kind": "Premium Reprint", "year": 2013}
@@ -19,6 +20,8 @@ to [`data/catalog.json`](../data/catalog.json) in this format (`releases` is opt
 ```
 
 Valid editions, types and release kinds are listed in [`app/db.py`](../app/db.py).
+
+`description` is a short summary shown in the book details. It comes only from the catalog: catalog updates always refresh it, even on books you've edited, and it is kept separate from your own notes. Write descriptions in your own words; don't copy publisher blurbs.
 
 ## How catalog updates treat your data
 
@@ -37,6 +40,8 @@ On an existing collection, updates are careful not to undo your choices. Books y
 Deleting a catalog book or release is permanent in your database: restarting or updating the app does not bring it back. Deleting a box set keeps its contained books as separate entries. Your shelf-default release choice also survives catalog updates without preventing other unedited catalog facts from being refreshed. These preferences are stored in `tracker.db` and included in its backups.
 
 ## Applying the catalog setting updates
+
+Product code, module and setting changes in 1.4.0, with sources: [catalog-changes-1.4.0.csv](./catalog-changes-1.4.0.csv). Like setting updates, these refresh only catalog books you haven't edited; module numbers and blank settings are also filled on edited books.
 
 Change lists: [1.1.6 (since 1.1.5)](./catalog-setting-changes-1.1.6.csv) · [1.1.5 (since 1.1.4)](./catalog-setting-changes-1.1.5.csv) · [1.1.4 (since 1.1.3)](./catalog-setting-changes-1.1.4.csv).
 

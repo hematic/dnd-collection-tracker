@@ -6,6 +6,7 @@ Catalog format (compact on purpose so it is easy to hand-edit):
        {"id": "1e-phb", "title": "Players Handbook", "edition": "AD&D 1e",
         "type": "Core Rulebook", "year": 1978, "code": "2010", "setting": null,
         "module": "B2", "module_aliases": ["M1"],       # optional, searchable
+        "description": "One-line summary.",             # optional, shown in book details
         "releases": [                                  # optional
            {"key": "orig", "kind": "Original", "label": "...", "year": 1978,
             "code": "2010", "isbn": "...", "publisher": "TSR", "primary": true},
@@ -93,6 +94,7 @@ def _flatten(works: list[dict]) -> list[dict]:
                 "setting": c.get("setting", w.get("setting")),
                 **({"module": c["module"]} if c.get("module") else {}),
                 **({"module_aliases": c["module_aliases"]} if c.get("module_aliases") else {}),
+                **({"description": c["description"]} if c.get("description") else {}),
                 "publisher": c.get("publisher", w.get("publisher")),
                 "parent_id": w["id"],
                 "requires_reconciliation": w.get("requires_reconciliation", False),
@@ -187,9 +189,10 @@ def seed_catalog(conn: sqlite3.Connection, catalog_works: list[dict], *,
                 (w["setting"], local_id),
             )
         # NULL means the module was never set, so filling it overrides no user choice.
+        # Descriptions are catalog-only (users keep their own notes), so always refresh them.
         conn.execute(
-            "UPDATE work SET module = COALESCE(module, ?), module_aliases = ? WHERE id = ?",
-            (w.get("module"), " ".join(w.get("module_aliases") or []) or None, local_id),
+            "UPDATE work SET module = COALESCE(module, ?), module_aliases = ?, description = ? WHERE id = ?",
+            (w.get("module"), " ".join(w.get("module_aliases") or []) or None, w.get("description"), local_id),
         )
         n_work += 1
         for r in _expand(w):
