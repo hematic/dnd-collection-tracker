@@ -285,6 +285,11 @@ function bindControls() {
   };
   $('#toggle-filters').addEventListener('click', () => toggleFilters(!filters.classList.contains('open')));
   $('#close-filters').addEventListener('click', () => toggleFilters(false));
+  const topBtn = $('#back-to-top');
+  const syncTopBtn = () => { topBtn.hidden = window.scrollY <= 500; };
+  window.addEventListener('scroll', syncTopBtn, { passive: true });
+  topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  syncTopBtn();
   $('#add-book').addEventListener('click', () => workForm(null));
   $('#add-set').addEventListener('click', () => workForm(null, { book_type: 'Boxed Set', edition: state.edition[0] }));
 }
