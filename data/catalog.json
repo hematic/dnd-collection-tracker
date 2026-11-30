@@ -1078,9 +1078,24 @@
    "setting": "Greyhawk",
    "preserve_existing_bibliography": true,
    "releases": [
-    {"key": "orig", "kind": "Original", "label": "Monochrome cover", "isbn": "0-935696-12-1", "primary": true},
-    {"key": "green", "kind": "Alternate Cover", "label": "Green Cover", "year": null, "publisher": "TSR",
-     "code": "9022", "isbn": "0-935696-12-1", "year_unverified": true, "requires_reconciliation": true}
+    {
+     "key": "orig",
+     "kind": "Original",
+     "label": "Monochrome cover",
+     "isbn": "0-935696-12-1",
+     "primary": true
+    },
+    {
+     "key": "green",
+     "kind": "Alternate Cover",
+     "label": "Green Cover",
+     "year": null,
+     "publisher": "TSR",
+     "code": "9022",
+     "isbn": "0-935696-12-1",
+     "year_unverified": true,
+     "requires_reconciliation": true
+    }
    ]
   },
   {
@@ -1254,10 +1269,25 @@
    "setting": "Greyhawk",
    "preserve_existing_bibliography": true,
    "releases": [
-    {"key": "orig", "kind": "Alternate Cover", "label": "Brown Cover", "year": null, "publisher": "TSR",
-     "code": "9032", "isbn": "0-935696-15-6", "primary": true, "year_unverified": true},
-    {"key": "mono", "kind": "Original", "label": "Monochrome cover", "year": 1980,
-     "code": "9032", "requires_reconciliation": true}
+    {
+     "key": "orig",
+     "kind": "Alternate Cover",
+     "label": "Brown Cover",
+     "year": null,
+     "publisher": "TSR",
+     "code": "9032",
+     "isbn": "0-935696-15-6",
+     "primary": true,
+     "year_unverified": true
+    },
+    {
+     "key": "mono",
+     "kind": "Original",
+     "label": "Monochrome cover",
+     "year": 1980,
+     "code": "9032",
+     "requires_reconciliation": true
+    }
    ]
   },
   {
@@ -5273,7 +5303,9 @@
    "publisher": "TSR",
    "code": "9067",
    "module": "MSOLO1",
-   "module_aliases": ["M1"],
+   "module_aliases": [
+    "M1"
+   ],
    "requires_reconciliation": true,
    "sources": [
     "https://tomeoftreasures.com/tot_dnd/modules/msolo1.htm"
@@ -5288,7 +5320,9 @@
    "publisher": "TSR",
    "code": "9060",
    "module": "MSOLO2",
-   "module_aliases": ["M2"],
+   "module_aliases": [
+    "M2"
+   ],
    "setting": "Mystara",
    "requires_reconciliation": true,
    "sources": [
@@ -5386,7 +5420,10 @@
    "publisher": "TSR",
    "code": "9082",
    "module": "XSOLO",
-   "module_aliases": ["XS1", "XSOLO1"],
+   "module_aliases": [
+    "XS1",
+    "XSOLO1"
+   ],
    "requires_reconciliation": true,
    "sources": [
     "https://tomeoftreasures.com/tot_dnd/modules/xs1.htm",
@@ -5434,7 +5471,9 @@
    "publisher": "TSR",
    "code": "9157",
    "module": "XS2",
-   "module_aliases": ["XSOLO2"],
+   "module_aliases": [
+    "XSOLO2"
+   ],
    "setting": "Mystara",
    "requires_reconciliation": true,
    "sources": [
@@ -5469,7 +5508,9 @@
    "code": "9172",
    "module": "DA1",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-da.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-da.html"
+   ]
   },
   {
    "id": "basic-da2-temple-of-the-frog",
@@ -5482,7 +5523,9 @@
    "code": "9175",
    "module": "DA2",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-da.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-da.html"
+   ]
   },
   {
    "id": "basic-da3-city-of-the-gods",
@@ -5495,7 +5538,9 @@
    "code": "9191",
    "module": "DA3",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-da.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-da.html"
+   ]
   },
   {
    "id": "basic-da4-the-duchy-of-ten",
@@ -5508,7 +5553,9 @@
    "code": "9205",
    "module": "DA4",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-da.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-da.html"
+   ]
   },
   {
    "id": "basic-cm7-the-tree-of-life",
@@ -5521,7 +5568,9 @@
    "code": "9166",
    "module": "CM7",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-cm.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-cm.html"
+   ]
   },
   {
    "id": "basic-cm8-the-endless-stair",
@@ -5534,7 +5583,9 @@
    "code": "9192",
    "module": "CM8",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-cm.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-cm.html"
+   ]
   },
   {
    "id": "basic-cm9-legacy-of-blood",
@@ -5547,7 +5598,9 @@
    "code": "9210",
    "module": "CM9",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-cm.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-cm.html"
+   ]
   },
   {
    "id": "basic-m2-vengeance-of-alphaks",
@@ -5560,7 +5613,9 @@
    "code": "9148",
    "module": "M2",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-m.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-m.html"
+   ]
   },
   {
    "id": "basic-m3-twilight-calling",
@@ -5573,7 +5628,9 @@
    "code": "9174",
    "module": "M3",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-m.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-m.html"
+   ]
   },
   {
    "id": "basic-m4-five-coins-for-a-kingdom",
@@ -5586,7 +5643,9 @@
    "code": "9204",
    "module": "M4",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-m.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-m.html"
+   ]
   },
   {
    "id": "basic-m5-talons-of-night",
@@ -5599,7 +5658,9 @@
    "code": "9214",
    "module": "M5",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-m.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-m.html"
+   ]
   },
   {
    "id": "basic-im1-the-immortal-storm",
@@ -5612,7 +5673,9 @@
    "module": "IM1",
    "setting": "Mystara",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-im.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-im.html"
+   ]
   },
   {
    "id": "basic-im2-the-wrath-of-olympus",
@@ -5625,7 +5688,9 @@
    "code": "9189",
    "module": "IM2",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-im.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-im.html"
+   ]
   },
   {
    "id": "basic-im3-the-best-of-intentions",
@@ -5638,7 +5703,9 @@
    "code": "9207",
    "module": "IM3",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-im.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-im.html"
+   ]
   },
   {
    "id": "basic-dda1-arena-of-thyatis",
@@ -5651,7 +5718,9 @@
    "code": "9284",
    "module": "DDA1",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-dda.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-dda.html"
+   ]
   },
   {
    "id": "basic-dda2-legions-of-thyatis",
@@ -5664,7 +5733,9 @@
    "code": "9296",
    "module": "DDA2",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-dda.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-dda.html"
+   ]
   },
   {
    "id": "basic-dda3-eye-of-traldar",
@@ -5677,7 +5748,9 @@
    "code": "9271",
    "module": "DDA3",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-dda.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-dda.html"
+   ]
   },
   {
    "id": "basic-dda4-the-dymrak-dread",
@@ -5690,7 +5763,9 @@
    "code": "9272",
    "module": "DDA4",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/dd/dd2-dda.html"]
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-dda.html"
+   ]
   },
   {
    "id": "basic-hwa1-nightwail",
@@ -5703,7 +5778,9 @@
    "code": "9303",
    "module": "HWA1",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/hw/hw-adv.html"]
+   "sources": [
+    "https://www.tsrarchive.com/hw/hw-adv.html"
+   ]
   },
   {
    "id": "basic-hwa2-nightrage",
@@ -5716,7 +5793,9 @@
    "code": "9310",
    "module": "HWA2",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/hw/hw-adv.html"]
+   "sources": [
+    "https://www.tsrarchive.com/hw/hw-adv.html"
+   ]
   },
   {
    "id": "basic-hwa3-nightstorm",
@@ -5729,7 +5808,9 @@
    "code": "9311",
    "module": "HWA3",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/hw/hw-adv.html"]
+   "sources": [
+    "https://www.tsrarchive.com/hw/hw-adv.html"
+   ]
   },
   {
    "id": "basic-hwq1-the-milenian-scepter",
@@ -5742,7 +5823,9 @@
    "code": "9378",
    "module": "HWQ1",
    "requires_reconciliation": true,
-   "sources": ["https://www.tsrarchive.com/hw/hw-adv.html"]
+   "sources": [
+    "https://www.tsrarchive.com/hw/hw-adv.html"
+   ]
   },
   {
    "id": "2e-ra1-feast-of-goblyns",
@@ -7059,7 +7142,12 @@
    "setting": "Greyhawk",
    "module": "WGQ1",
    "releases": [
-    {"key": "orig", "kind": "Original", "primary": true, "isbn": "1-56076-449-X"}
+    {
+     "key": "orig",
+     "kind": "Original",
+     "primary": true,
+     "isbn": "1-56076-449-X"
+    }
    ],
    "requires_reconciliation": true,
    "sources": [
@@ -12196,7 +12284,12 @@
    "module": "WG9",
    "setting": "Greyhawk",
    "releases": [
-    {"key": "orig", "kind": "Original", "primary": true, "isbn": "0-88038-719-X"}
+    {
+     "key": "orig",
+     "kind": "Original",
+     "primary": true,
+     "isbn": "0-88038-719-X"
+    }
    ],
    "requires_reconciliation": true,
    "sources": [
@@ -12220,79 +12313,79 @@
    ]
   },
   {
-    "id": "5e-infernal-machine-rebuild",
-    "title": "Infernal Machine Rebuild",
-    "edition": "5e (2014)",
-    "type": "Adventure",
-    "year": 2019,
-    "code": "DMsGuild:294711",
-    "setting": "Multiverse",
-    "publisher": "Wizards of the Coast",
-    "requires_reconciliation": true,
-    "metadata_repair_id": "fifth-edition-pdf-infernal-machine-rebuild",
-    "identifier_type": "dmsguild",
-    "sources": [
-      "https://www.dmsguild.com/product/294711/Infernal-Machine-Rebuild-5e",
-      "https://dungeonsdragons.fandom.com/wiki/Infernal_Machine_Rebuild"
-    ],
-    "releases": [
-      {
-        "key": "orig",
-        "kind": "Original",
-        "label": "Original digital PDF",
-        "primary": true
-      }
-    ]
+   "id": "5e-infernal-machine-rebuild",
+   "title": "Infernal Machine Rebuild",
+   "edition": "5e (2014)",
+   "type": "Adventure",
+   "year": 2019,
+   "code": "DMsGuild:294711",
+   "setting": "Multiverse",
+   "publisher": "Wizards of the Coast",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "fifth-edition-pdf-infernal-machine-rebuild",
+   "identifier_type": "dmsguild",
+   "sources": [
+    "https://www.dmsguild.com/product/294711/Infernal-Machine-Rebuild-5e",
+    "https://dungeonsdragons.fandom.com/wiki/Infernal_Machine_Rebuild"
+   ],
+   "releases": [
+    {
+     "key": "orig",
+     "kind": "Original",
+     "label": "Original digital PDF",
+     "primary": true
+    }
+   ]
   },
   {
-    "id": "5e-locathah-rising",
-    "title": "Locathah Rising",
-    "edition": "5e (2014)",
-    "type": "Adventure",
-    "year": 2019,
-    "code": "DMsGuild:289261",
-    "setting": "Forgotten Realms",
-    "publisher": "Wizards of the Coast",
-    "requires_reconciliation": true,
-    "metadata_repair_id": "fifth-edition-pdf-locathah-rising",
-    "identifier_type": "dmsguild",
-    "sources": [
-      "https://www.dmsguild.com/product/289261/Locathah-Rising-5e",
-      "https://dungeonsdragons.fandom.com/wiki/Locathah_Rising"
-    ],
-    "releases": [
-      {
-        "key": "orig",
-        "kind": "Original",
-        "label": "Original digital PDF",
-        "primary": true
-      }
-    ]
+   "id": "5e-locathah-rising",
+   "title": "Locathah Rising",
+   "edition": "5e (2014)",
+   "type": "Adventure",
+   "year": 2019,
+   "code": "DMsGuild:289261",
+   "setting": "Forgotten Realms",
+   "publisher": "Wizards of the Coast",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "fifth-edition-pdf-locathah-rising",
+   "identifier_type": "dmsguild",
+   "sources": [
+    "https://www.dmsguild.com/product/289261/Locathah-Rising-5e",
+    "https://dungeonsdragons.fandom.com/wiki/Locathah_Rising"
+   ],
+   "releases": [
+    {
+     "key": "orig",
+     "kind": "Original",
+     "label": "Original digital PDF",
+     "primary": true
+    }
+   ]
   },
   {
-    "id": "5e-lost-laboratory-of-kwalish",
-    "title": "Lost Laboratory of Kwalish",
-    "edition": "5e (2014)",
-    "type": "Adventure",
-    "year": 2018,
-    "code": "DMsGuild:258047",
-    "setting": "Greyhawk",
-    "publisher": "Wizards of the Coast",
-    "requires_reconciliation": true,
-    "metadata_repair_id": "fifth-edition-pdf-lost-laboratory-of-kwalish",
-    "identifier_type": "dmsguild",
-    "sources": [
-      "https://www.dmsguild.com/product/258047/Lost-Laboratory-of-Kwalish-5e",
-      "https://dungeonsdragons.fandom.com/wiki/Lost_Laboratory_of_Kwalish"
-    ],
-    "releases": [
-      {
-        "key": "orig",
-        "kind": "Original",
-        "label": "Original digital PDF",
-        "primary": true
-      }
-    ]
+   "id": "5e-lost-laboratory-of-kwalish",
+   "title": "Lost Laboratory of Kwalish",
+   "edition": "5e (2014)",
+   "type": "Adventure",
+   "year": 2018,
+   "code": "DMsGuild:258047",
+   "setting": "Greyhawk",
+   "publisher": "Wizards of the Coast",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "fifth-edition-pdf-lost-laboratory-of-kwalish",
+   "identifier_type": "dmsguild",
+   "sources": [
+    "https://www.dmsguild.com/product/258047/Lost-Laboratory-of-Kwalish-5e",
+    "https://dungeonsdragons.fandom.com/wiki/Lost_Laboratory_of_Kwalish"
+   ],
+   "releases": [
+    {
+     "key": "orig",
+     "kind": "Original",
+     "label": "Original digital PDF",
+     "primary": true
+    }
+   ]
   },
   {
    "id": "basic-dungeons-dragons-basic-rulebook-moldvay",
@@ -14194,598 +14287,598 @@
    ],
    "review_notes": "Explicit complete-product approval is required; the functional book type is not a packaging claim. PDF/audio/card/component completeness is unverified. No components, files, or relationships are created, split, merged, renamed, relinked, or reparented. IDs, existing release fields except any separately displayed year repair, ownership, notes, defaults, provenance, indexes, and prior history are kept. The complete plastic-case player pack, including its class screen, booklet, record sheets, miniatures, dice, and other original aids. Distinct from a class screen or booklet alone."
   },
+  {
+   "id": "1e-c4-to-find-a-king",
+   "title": "C4 To Find A King",
+   "edition": "AD&D 1e",
+   "type": "Adventure",
+   "year": 1985,
+   "publisher": "TSR",
+   "code": "9107",
+   "setting": "Setting Agnostic",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/add/add-c.html",
+    "https://www.nobleknight.com/P/1830/To-Find-a-King",
+    "https://www.amazon.com/Find-King-Fantasy-Roleplaying-Module/dp/0880381590"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Retain 1985, supported by the retail publication bibliography despite the archive's 1984 listing.",
+   "module": "C4"
+  },
+  {
+   "id": "1e-dq1-the-shattered-statue",
+   "title": "The Shattered Statue",
+   "edition": "AD&D 1e",
+   "type": "Adventure",
+   "year": 1988,
+   "publisher": "TSR",
+   "code": "9221",
+   "setting": "Forgotten Realms",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/add/add-dq.html",
+    "https://www.nobleknight.com/P/1945/Shattered-Statue-The",
+    "https://en.wikipedia.org/wiki/The_Shattered_Statue",
+    "https://forgottenrealms.fandom.com/wiki/The_Shattered_Statue"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Retain February 1988 publication history rather than the archive's 1987 listing; preserve its AD&D/DragonQuest crossover identity.",
+   "module": "DQ1"
+  },
+  {
+   "id": "2e-lna3-prince-of-lankhmar",
+   "title": "LNA3 Prince of Lankhmar",
+   "edition": "AD&D 2e",
+   "type": "Adventure",
+   "year": 1991,
+   "publisher": "TSR",
+   "code": "9318",
+   "setting": "Lankhmar",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/lm/lm-lna.html",
+    "https://www.nobleknight.com/P/2042/Prince-of-Lankhmar",
+    "https://www.acaeum.com/awiki3/index.php?title=Prince_of_Lankhmar"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Retain 1991 and the exact existing ISBN; both collector and retail bibliographies corroborate that year despite the archive's 1990.",
+   "module": "LNA3",
+   "releases": [
     {
-      "id": "1e-c4-to-find-a-king",
-      "title": "C4 To Find A King",
-      "edition": "AD&D 1e",
-      "type": "Adventure",
-      "year": 1985,
-      "publisher": "TSR",
-      "code": "9107",
-      "setting": "Setting Agnostic",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/add/add-c.html",
-        "https://www.nobleknight.com/P/1830/To-Find-a-King",
-        "https://www.amazon.com/Find-King-Fantasy-Roleplaying-Module/dp/0880381590"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Retain 1985, supported by the retail publication bibliography despite the archive's 1984 listing.",
-      "module": "C4"
-    },
+     "key": "orig",
+     "kind": "Original",
+     "primary": true,
+     "isbn": "1-56076-072-9"
+    }
+   ]
+  },
+  {
+   "id": "2e-dlc1-dragonlance-classics-volume-1",
+   "title": "DLC1 Dragonlance Classics Volume 1",
+   "edition": "AD&D 2e",
+   "type": "Adventure",
+   "year": 1990,
+   "publisher": "TSR",
+   "code": "9291",
+   "setting": "Dragonlance",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://tsrarchive.com/dl/dl-dlc.html",
+    "https://dragonlancenexus.com/products/classics-volume-i/",
+    "https://forgottenlance.com/products/classics.htm"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Retain December 1990, supported by Dragonlance bibliographies despite the archive's 1991 listing. Arabic 1 in the existing title denotes the same Volume I; no alternate identity or title change.",
+   "module": "DLC1"
+  },
+  {
+   "id": "2e-jakandor-land-of-legend",
+   "title": "Jakandor Land of Legend",
+   "edition": "AD&D 2e",
+   "type": "Campaign Setting",
+   "year": 1998,
+   "publisher": "TSR",
+   "code": "9472",
+   "setting": "Jakandor",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/add/add-ody.html",
+    "https://www.dmsguild.com/product/204202/Jakandor-Land-of-Legend-2e"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Retain the Campaign Setting functional classification: the publisher describes a GM overview, gazetteer, campaign tools, and adventures. Do not force Adventure merely because an archive category uses it."
+  },
+  {
+   "id": "2e-eye-of-the-wyvern",
+   "title": "Eye of the Wyvern",
+   "edition": "AD&D 2e",
+   "type": "Adventure",
+   "year": 1999,
+   "publisher": "TSR",
+   "code": "11373",
+   "setting": "Setting Agnostic",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/add/add-fp.html",
+    "https://www.nobleknight.com/P/2434/Eye-of-the-Wyvern",
+    "https://www.drivethrurpg.com/product/180846/Eye-of-the-Wyvern-2e"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. A 1999 TSR-imprint introductory AD&D 2e Fast-Play adventure. Keep the existing edition, publisher, and years; the current seller's name is not an imprint correction.",
+   "metadata_repair_id": "identity-2e-eye-of-the-wyvern"
+  },
+  {
+   "id": "2e-wrath-of-the-minotaur",
+   "title": "Wrath of the Minotaur",
+   "edition": "AD&D 2e",
+   "type": "Adventure",
+   "year": 1999,
+   "publisher": "TSR",
+   "code": "11331",
+   "setting": "Setting Agnostic",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/add/add-fp.html",
+    "https://www.nobleknight.com/P/2433/Wrath-of-the-Minotaur",
+    "https://en.wikipedia.org/wiki/Wrath_of_the_Minotaur"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. A 1999 TSR-imprint introductory AD&D 2e Fast-Play adventure, not a generic supplement or a new edition category.",
+   "metadata_repair_id": "identity-2e-wrath-of-the-minotaur"
+  },
+  {
+   "id": "2e-the-vortex-of-madness-and-other-planar-perils",
+   "title": "The Vortex of Madness and Other Planar Perils",
+   "edition": "AD&D 2e",
+   "type": "Adventure",
+   "year": 2000,
+   "publisher": "TSR",
+   "code": "11326",
+   "setting": "Setting Agnostic",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://tsrarchive.com/add/add-acc.html",
+    "https://www.nobleknight.com/P/8074/Vortex-of-Madness-and-Other-Planar-Perils-The",
+    "https://dungeonsdragons.fandom.com/wiki/The_Vortex_of_Madness_and_Other_Planar_Perils"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Retail bibliography explicitly identifies TSR11326, TSR, and 2000. Retain the TSR imprint rather than substituting today's digital publisher.",
+   "metadata_repair_id": "identity-2e-the-vortex-of-madness-and-other-planar-perils"
+  },
+  {
+   "id": "2e-sjr3-dungeon-masters-screen",
+   "title": "SJR3 Dungeon Master's Screen",
+   "edition": "AD&D 2e",
+   "type": "Other",
+   "year": 1991,
+   "publisher": "TSR",
+   "code": "9313",
+   "setting": "Spelljammer",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/sj/sj-sjr.html",
+    "https://spelljammer.fandom.com/wiki/SJR3_Dungeon_Master%27s_Screen",
+    "https://www.dragonstrove.com/products/sjr3-dungeon-master-s-screen"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Explicit complete-product confirmation is required; PDF/card/component completeness is unverified. The complete Spelljammer screen and ship-fold-up product, published in 1991. Keep the existing Other functional type; approve only if the local record represents the entire product.",
+   "module": "SJR3",
+   "identity_scope": "whole-product",
+   "metadata_repair_id": "identity-2e-sjr3-dungeon-masters-screen"
+  },
+  {
+   "id": "1e-i12-egg-of-the-phoenix",
+   "title": "Egg of the Phoenix (I12)",
+   "edition": "AD&D 1e",
+   "type": "Adventure",
+   "year": 1987,
+   "publisher": "TSR",
+   "code": "9201",
+   "setting": "Aquaria",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/add/add-i.html",
+    "https://www.tsrarchive.com/add/add-r.html"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Explicit complete-product confirmation is required; PDF/card/component completeness is unverified. The complete 1987 reworked compilation (80-page book, 20-page book, and cover), distinct from R3/6062. The public module suffix explicitly disambiguates the title; it is not an alternate identity or a merge.",
+   "module": "I12",
+   "identity_scope": "whole-product",
+   "metadata_repair_id": "identity-1e-i12-egg-of-the-phoenix"
+  },
+  {
+   "id": "1e-r3-the-egg-of-the-phoenix",
+   "title": "The Egg of the Phoenix (R3)",
+   "edition": "AD&D 1e",
+   "type": "Adventure",
+   "year": 1982,
+   "publisher": "TSR",
+   "code": "6062",
+   "setting": "Greyhawk",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/add/add-r.html",
+    "https://www.acaeum.com/indexes/modules/r.html"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. The original 1982 R3 adventure remains separate from the rewritten I12 compilation. Public module suffixes prevent normalized-title collisions without weakening the matcher.",
+   "module": "R3",
+   "metadata_repair_id": "identity-1e-r3-the-egg-of-the-phoenix"
+  },
+  {
+   "id": "1e-dungeon-masters-screen-1979",
+   "title": "Dungeon Masters Screen (1979)",
+   "edition": "AD&D 1e",
+   "type": "Supplement",
+   "year": 1979,
+   "publisher": "TSR",
+   "code": "9024",
+   "setting": "Setting Agnostic",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/add/add-dmacc.html",
+    "https://www.tsrarchive.com/add/add-ref-1e.html"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Explicit complete-product confirmation is required; PDF/card/component completeness is unverified. The complete original 1979 two-screen product, distinct from REF1/9146/1985. Remove the erroneous REF1 code token; the parenthesized public year is an explicit title disambiguator, not a claim about a specific uninspected printing.",
+   "identity_scope": "whole-product",
+   "metadata_repair_id": "identity-1e-dungeon-masters-screen-1979"
+  },
+  {
+   "id": "1e-ref1-dungeon-masters-screen",
+   "title": "REF1 Dungeon Master's Screen",
+   "edition": "AD&D 1e",
+   "type": "Supplement",
+   "year": 1985,
+   "publisher": "TSR",
+   "code": "9146",
+   "setting": "Setting Agnostic",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/add/add-ref-1e.html",
+    "https://www.tsrarchive.com/add/add-dmacc.html"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Explicit complete-product confirmation is required; PDF/card/component completeness is unverified. The complete 1985 REF1/9146 product, including both DM and player reference screens. It becomes uniquely eligible after the separately reviewed 1979 screen correction.",
+   "module": "REF1",
+   "identity_scope": "whole-product"
+  },
+  {
+   "id": "1e-ref2-player-character-record-sheets",
+   "title": "REF2 - Player Character Record Sheets",
+   "edition": "AD&D 1e",
+   "type": "Supplement",
+   "year": 1986,
+   "publisher": "TSR",
+   "code": "9028",
+   "setting": "Setting Agnostic",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/add/add-ref-1e.html",
+    "https://www.tsrarchive.com/add/add-rec.html"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Explicit complete-product confirmation is required; PDF/card/component completeness is unverified. The complete 1986 64-page REF2 product, not the earlier 1979 or 1984 sheets using 9028. Normalize only the explicitly reviewed stored code; do not broaden the product-code parser.",
+   "module": "REF2",
+   "identity_scope": "whole-product",
+   "metadata_repair_id": "identity-1e-ref2-player-character-record-sheets"
+  },
+  {
+   "id": "basic-rpga1-rahasia",
+   "title": "Rahasia (RPGA1)",
+   "edition": "Basic",
+   "type": "Adventure",
+   "year": 1983,
+   "publisher": "TSR",
+   "code": "6064",
+   "setting": "Mystara",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/add/add-rpga.html",
+    "https://www.acaeum.com/indexes/modules/rpga.html",
+    "https://www.acaeum.com/indexes/modules/b7.html"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. The 1983 TSR RPGA1 Basic adventure, not the Daystar original or B7 compilation. A public module suffix keeps it distinct from B7; normalize the reviewed numeric TSR stock number without creating an alternate identity.",
+   "module": "RPGA1",
+   "metadata_repair_id": "identity-basic-rpga1-rahasia"
+  },
+  {
+   "id": "basic-rpga2-black-opal-eye",
+   "title": "RPGA2 Black Opal Eye",
+   "edition": "Basic",
+   "type": "Adventure",
+   "year": 1983,
+   "publisher": "TSR",
+   "code": "6065",
+   "setting": "Mystara",
+   "requires_reconciliation": true,
+   "sources": [
+    "https://www.tsrarchive.com/add/add-rpga.html",
+    "https://www.acaeum.com/indexes/modules/rpga.html"
+   ],
+   "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. The separate 1983 Basic adventure. Supply the verified 6065 stock code alongside its existing RPGA2 designation; do not identify it with the later B7 compilation.",
+   "module": "RPGA2",
+   "metadata_repair_id": "identity-basic-rpga2-black-opal-eye"
+  },
+  {
+   "id": "1e-battlesystem-fantasy-combat-supplement",
+   "title": "Battlesystem: Fantasy Combat Supplement",
+   "edition": "AD&D 1e",
+   "type": "Boxed Set",
+   "year": 1985,
+   "publisher": "TSR",
+   "code": "1019",
+   "setting": "Setting Agnostic",
+   "identity_scope": "whole-box",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "bundle-1e-battlesystem-fantasy-combat-supplement",
+   "sources": [
+    "https://www.tsrarchive.com/add/add-bs.html",
+    "https://www.nobleknight.com/P/48/Battle-System"
+   ],
+   "review_notes": "Explicit complete-product scope confirmation is required. PDF/audio/tile/token/component completeness and local printing are unverified. No files, ownership, or relationships are changed. The complete 1985 TSR1019 box, not one rules booklet or the 1989/9266 Miniatures Rules. Retain the existing AD&D 1e edition and Boxed Set type."
+  },
+  {
+   "id": "2e-dungeons-and-dragons-adventure-game",
+   "title": "Dungeons & Dragons Adventure Game",
+   "edition": "AD&D 2e",
+   "type": "Boxed Set",
+   "year": 1999,
+   "publisher": "TSR",
+   "code": "11450",
+   "setting": "Setting Agnostic",
+   "identity_scope": "whole-box",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "bundle-2e-dungeons-and-dragons-adventure-game",
+   "sources": [
+    "https://www.tsrarchive.com/add/add-box.html",
+    "https://en.wikipedia.org/wiki/Dungeons_%26_Dragons_Adventure_Game",
+    "https://boardgamegeek.com/boardgameversion/624498/tsr-english-edition"
+   ],
+   "review_notes": "Explicit complete-product scope confirmation is required. PDF/audio/tile/token/component completeness and local printing are unverified. No files, ownership, or relationships are changed. The complete 1999 TSR11450 introductory AD&D 2e box. Keep the TSR imprint and both 1999 years; do not identify it with stock 11523 or the 2000 third-edition Adventure Game."
+  },
+  {
+   "id": "basic-ac3-3d-dragon-tiles",
+   "title": "3-D Dragon Tiles featuring The Kidnapping of Princess Arelina (AC3)",
+   "edition": "Basic",
+   "type": "Supplement",
+   "year": 1984,
+   "publisher": "TSR",
+   "code": "9121",
+   "setting": "Setting Agnostic",
+   "identity_scope": "whole-product",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "bundle-basic-ac3-3d-dragon-tiles",
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-ac.html",
+    "https://www.acaeum.com/indexes/miscellaneous/ac.html"
+   ],
+   "review_notes": "Explicit complete-product scope confirmation is required. PDF/audio/tile/token/component completeness and local printing are unverified. No files, ownership, or relationships are changed. The whole original 1984 tile accessory, including its adventure booklet and tile sheets. Approve only if the local record represents the complete product rather than the booklet alone; Supplement is retained.",
+   "module": "AC3"
+  },
+  {
+   "id": "basic-ac8-3d-dragon-tiles",
+   "title": "3-D Dragon Tiles featuring The Revenge of Rusak (AC8)",
+   "edition": "Basic",
+   "type": "Supplement",
+   "year": 1985,
+   "publisher": "TSR",
+   "code": "9145",
+   "setting": "Setting Agnostic",
+   "identity_scope": "whole-product",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "bundle-basic-ac8-3d-dragon-tiles",
+   "sources": [
+    "https://www.tsrarchive.com/dd/dd2-ac.html",
+    "https://www.acaeum.com/indexes/miscellaneous/ac.html"
+   ],
+   "review_notes": "Explicit complete-product scope confirmation is required. PDF/audio/tile/token/component completeness and local printing are unverified. No files, ownership, or relationships are changed. The whole original 1985 tile accessory, including its booklet and tiles, not a component-only record. Keep stock 9145 and AC8 despite the documented erroneous AC3/AC5 cover labels; never equate it with stock 9121.",
+   "module": "AC8"
+  },
+  {
+   "id": "4e-dungeon-masters-kit-2010",
+   "title": "Dungeon Master's Kit",
+   "edition": "4e",
+   "type": "Boxed Set",
+   "year": 2010,
+   "publisher": "Wizards of the Coast",
+   "code": "24464",
+   "setting": "Points of Light",
+   "identity_scope": "whole-box",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "bundle-4e-dungeon-masters-kit-2010",
+   "sources": [
+    "https://www.tsrarchive.com/4e/4e-ess.html",
+    "https://www.nobleknight.com/P/2147437861/Dungeon-Masters-Kit",
+    "https://boardgamegeek.com/rpgitemversion/225801/pdf-version"
+   ],
+   "review_notes": "Explicit complete-product scope confirmation is required. PDF/audio/tile/token/component completeness and local printing are unverified. No files, ownership, or relationships are changed. The original 2010 Wizards of the Coast physical box, not just its Dungeon Master's Book, Reavers of Harkenwold, or reduced PDF package. Correct the legacy DM Screen/Kit type explicitly. Stock 24464 is not the 24466 Starter Set. The boxed and PDF contents differ; approve only the whole original box identity, without inferring ownership."
+  },
+  {
+   "id": "other-tsr-gnomes-100-dragons-0",
+   "title": "Gnomes-100, Dragons-0",
+   "edition": "D&D Companions",
+   "type": "Other",
+   "year": 1987,
+   "publisher": "TSR",
+   "code": "8421",
+   "setting": "Dragonlance",
+   "identity_scope": "whole-product",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "companion-gnomes-100-dragons-0",
+   "sources": [
+    "https://www.tsrarchive.com/ct/ct-acc.html",
+    "https://www.nobleknight.com/P/13098/Gnomes-100-Dragons-0",
+    "https://dragonlancenexus.com/products/gnomes-100-dragons-0/"
+   ],
+   "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. A complete Catacombs visual solo gamebook, not an AD&D 1e rules supplement. Retain the verified original ISBN 0-88038-503-0.",
+   "releases": [
     {
-      "id": "1e-dq1-the-shattered-statue",
-      "title": "The Shattered Statue",
-      "edition": "AD&D 1e",
-      "type": "Adventure",
-      "year": 1988,
-      "publisher": "TSR",
-      "code": "9221",
-      "setting": "Forgotten Realms",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/add/add-dq.html",
-        "https://www.nobleknight.com/P/1945/Shattered-Statue-The",
-        "https://en.wikipedia.org/wiki/The_Shattered_Statue",
-        "https://forgottenrealms.fandom.com/wiki/The_Shattered_Statue"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Retain February 1988 publication history rather than the archive's 1987 listing; preserve its AD&D/DragonQuest crossover identity.",
-      "module": "DQ1"
-    },
+     "key": "orig",
+     "kind": "Original",
+     "primary": true,
+     "isbn": "0-88038-503-0"
+    }
+   ]
+  },
+  {
+   "id": "other-tsr-leaves-from-the-inn-of-the-last-home",
+   "title": "Leaves from the Inn of the Last Home",
+   "edition": "D&D Companions",
+   "type": "Other",
+   "year": 1987,
+   "publisher": "TSR",
+   "code": "8446",
+   "setting": "Dragonlance",
+   "identity_scope": "whole-product",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "companion-leaves-from-the-inn-of-the-last-home",
+   "sources": [
+    "https://www.tsrarchive.com/dl/dl-acc.html",
+    "https://dragonlancenexus.com/products/leaves-from-the-inn-of-the-last-home/"
+   ],
+   "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The original complete Krynn companion with essays, songs, recipes, and setting lore, not a claim of an edition-specific rules supplement. Do not equate it with More Leaves or Lost Leaves."
+  },
+  {
+   "id": "other-tsr-art-of-the-dragonlance-saga",
+   "title": "The Art of the Dragonlance Saga",
+   "edition": "D&D Companions",
+   "type": "Other",
+   "year": 1987,
+   "publisher": "TSR",
+   "code": "8447",
+   "setting": "Dragonlance",
+   "identity_scope": "whole-product",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "companion-art-of-the-dragonlance-saga",
+   "sources": [
+    "https://www.tsrarchive.com/dl/dl-acc.html",
+    "https://books.google.com/books/about/The_Art_of_the_Dragonlance_Saga.html?id=wND1pwAACAAJ"
+   ],
+   "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The original 1987 TSR art collection, not the later revised Wizards printing. No ISBN is added."
+  },
+  {
+   "id": "other-tsr-atlas-of-the-dragonlance-world",
+   "title": "The Atlas of the Dragonlance World",
+   "edition": "D&D Companions",
+   "type": "Other",
+   "year": 1987,
+   "publisher": "TSR",
+   "code": "8448",
+   "setting": "Dragonlance",
+   "identity_scope": "whole-product",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "companion-atlas-of-the-dragonlance-world",
+   "sources": [
+    "https://www.tsrarchive.com/dl/dl-acc.html",
+    "https://en.wikipedia.org/wiki/The_Atlas_of_the_Dragonlance_World"
+   ],
+   "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete Karen Wynn Fonstad atlas of Krynn, distinct from the Forgotten Realms atlas and from any individual map."
+  },
+  {
+   "id": "other-tsr-great-khan-game",
+   "title": "The Great Khan Game",
+   "edition": "D&D Companions",
+   "type": "Boxed Set",
+   "year": 1989,
+   "publisher": "TSR",
+   "code": "1044",
+   "setting": "Forgotten Realms",
+   "identity_scope": "whole-box",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "companion-great-khan-game",
+   "sources": [
+    "https://www.tsrarchive.com/misc/misc2.html",
+    "https://boardgamegeek.com/boardgameversion/29547/english-edition",
+    "https://www.nobleknight.com/P/2861/Great-Khan-Game-The",
+    "https://openlibrary.org/books/OL8134341M.json"
+   ],
+   "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete original standalone Forgotten Realms card/board game, not an AD&D rules sourcebook or the rules booklet alone. Preserve Boxed Set and the verified ISBN 0-88038-721-1. Branding does not require classifying its independent rules as an AD&D edition.",
+   "releases": [
     {
-      "id": "2e-lna3-prince-of-lankhmar",
-      "title": "LNA3 Prince of Lankhmar",
-      "edition": "AD&D 2e",
-      "type": "Adventure",
-      "year": 1991,
-      "publisher": "TSR",
-      "code": "9318",
-      "setting": "Lankhmar",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/lm/lm-lna.html",
-        "https://www.nobleknight.com/P/2042/Prince-of-Lankhmar",
-        "https://www.acaeum.com/awiki3/index.php?title=Prince_of_Lankhmar"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Retain 1991 and the exact existing ISBN; both collector and retail bibliographies corroborate that year despite the archive's 1990.",
-      "module": "LNA3",
-      "releases": [
-        {
-          "key": "orig",
-          "kind": "Original",
-          "primary": true,
-          "isbn": "1-56076-072-9"
-        }
-      ]
-    },
-    {
-      "id": "2e-dlc1-dragonlance-classics-volume-1",
-      "title": "DLC1 Dragonlance Classics Volume 1",
-      "edition": "AD&D 2e",
-      "type": "Adventure",
-      "year": 1990,
-      "publisher": "TSR",
-      "code": "9291",
-      "setting": "Dragonlance",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://tsrarchive.com/dl/dl-dlc.html",
-        "https://dragonlancenexus.com/products/classics-volume-i/",
-        "https://forgottenlance.com/products/classics.htm"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Retain December 1990, supported by Dragonlance bibliographies despite the archive's 1991 listing. Arabic 1 in the existing title denotes the same Volume I; no alternate identity or title change.",
-      "module": "DLC1"
-    },
-    {
-      "id": "2e-jakandor-land-of-legend",
-      "title": "Jakandor Land of Legend",
-      "edition": "AD&D 2e",
-      "type": "Campaign Setting",
-      "year": 1998,
-      "publisher": "TSR",
-      "code": "9472",
-      "setting": "Jakandor",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/add/add-ody.html",
-        "https://www.dmsguild.com/product/204202/Jakandor-Land-of-Legend-2e"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Retain the Campaign Setting functional classification: the publisher describes a GM overview, gazetteer, campaign tools, and adventures. Do not force Adventure merely because an archive category uses it."
-    },
-    {
-      "id": "2e-eye-of-the-wyvern",
-      "title": "Eye of the Wyvern",
-      "edition": "AD&D 2e",
-      "type": "Adventure",
-      "year": 1999,
-      "publisher": "TSR",
-      "code": "11373",
-      "setting": "Setting Agnostic",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/add/add-fp.html",
-        "https://www.nobleknight.com/P/2434/Eye-of-the-Wyvern",
-        "https://www.drivethrurpg.com/product/180846/Eye-of-the-Wyvern-2e"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. A 1999 TSR-imprint introductory AD&D 2e Fast-Play adventure. Keep the existing edition, publisher, and years; the current seller's name is not an imprint correction.",
-      "metadata_repair_id": "identity-2e-eye-of-the-wyvern"
-    },
-    {
-      "id": "2e-wrath-of-the-minotaur",
-      "title": "Wrath of the Minotaur",
-      "edition": "AD&D 2e",
-      "type": "Adventure",
-      "year": 1999,
-      "publisher": "TSR",
-      "code": "11331",
-      "setting": "Setting Agnostic",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/add/add-fp.html",
-        "https://www.nobleknight.com/P/2433/Wrath-of-the-Minotaur",
-        "https://en.wikipedia.org/wiki/Wrath_of_the_Minotaur"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. A 1999 TSR-imprint introductory AD&D 2e Fast-Play adventure, not a generic supplement or a new edition category.",
-      "metadata_repair_id": "identity-2e-wrath-of-the-minotaur"
-    },
-    {
-      "id": "2e-the-vortex-of-madness-and-other-planar-perils",
-      "title": "The Vortex of Madness and Other Planar Perils",
-      "edition": "AD&D 2e",
-      "type": "Adventure",
-      "year": 2000,
-      "publisher": "TSR",
-      "code": "11326",
-      "setting": "Setting Agnostic",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://tsrarchive.com/add/add-acc.html",
-        "https://www.nobleknight.com/P/8074/Vortex-of-Madness-and-Other-Planar-Perils-The",
-        "https://dungeonsdragons.fandom.com/wiki/The_Vortex_of_Madness_and_Other_Planar_Perils"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Retail bibliography explicitly identifies TSR11326, TSR, and 2000. Retain the TSR imprint rather than substituting today's digital publisher.",
-      "metadata_repair_id": "identity-2e-the-vortex-of-madness-and-other-planar-perils"
-    },
-    {
-      "id": "2e-sjr3-dungeon-masters-screen",
-      "title": "SJR3 Dungeon Master's Screen",
-      "edition": "AD&D 2e",
-      "type": "Other",
-      "year": 1991,
-      "publisher": "TSR",
-      "code": "9313",
-      "setting": "Spelljammer",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/sj/sj-sjr.html",
-        "https://spelljammer.fandom.com/wiki/SJR3_Dungeon_Master%27s_Screen",
-        "https://www.dragonstrove.com/products/sjr3-dungeon-master-s-screen"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Explicit complete-product confirmation is required; PDF/card/component completeness is unverified. The complete Spelljammer screen and ship-fold-up product, published in 1991. Keep the existing Other functional type; approve only if the local record represents the entire product.",
-      "module": "SJR3",
-      "identity_scope": "whole-product",
-      "metadata_repair_id": "identity-2e-sjr3-dungeon-masters-screen"
-    },
-    {
-      "id": "1e-i12-egg-of-the-phoenix",
-      "title": "Egg of the Phoenix (I12)",
-      "edition": "AD&D 1e",
-      "type": "Adventure",
-      "year": 1987,
-      "publisher": "TSR",
-      "code": "9201",
-      "setting": "Aquaria",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/add/add-i.html",
-        "https://www.tsrarchive.com/add/add-r.html"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Explicit complete-product confirmation is required; PDF/card/component completeness is unverified. The complete 1987 reworked compilation (80-page book, 20-page book, and cover), distinct from R3/6062. The public module suffix explicitly disambiguates the title; it is not an alternate identity or a merge.",
-      "module": "I12",
-      "identity_scope": "whole-product",
-      "metadata_repair_id": "identity-1e-i12-egg-of-the-phoenix"
-    },
-    {
-      "id": "1e-r3-the-egg-of-the-phoenix",
-      "title": "The Egg of the Phoenix (R3)",
-      "edition": "AD&D 1e",
-      "type": "Adventure",
-      "year": 1982,
-      "publisher": "TSR",
-      "code": "6062",
-      "setting": "Greyhawk",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/add/add-r.html",
-        "https://www.acaeum.com/indexes/modules/r.html"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. The original 1982 R3 adventure remains separate from the rewritten I12 compilation. Public module suffixes prevent normalized-title collisions without weakening the matcher.",
-      "module": "R3",
-      "metadata_repair_id": "identity-1e-r3-the-egg-of-the-phoenix"
-    },
-    {
-      "id": "1e-dungeon-masters-screen-1979",
-      "title": "Dungeon Masters Screen (1979)",
-      "edition": "AD&D 1e",
-      "type": "Supplement",
-      "year": 1979,
-      "publisher": "TSR",
-      "code": "9024",
-      "setting": "Setting Agnostic",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/add/add-dmacc.html",
-        "https://www.tsrarchive.com/add/add-ref-1e.html"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Explicit complete-product confirmation is required; PDF/card/component completeness is unverified. The complete original 1979 two-screen product, distinct from REF1/9146/1985. Remove the erroneous REF1 code token; the parenthesized public year is an explicit title disambiguator, not a claim about a specific uninspected printing.",
-      "identity_scope": "whole-product",
-      "metadata_repair_id": "identity-1e-dungeon-masters-screen-1979"
-    },
-    {
-      "id": "1e-ref1-dungeon-masters-screen",
-      "title": "REF1 Dungeon Master's Screen",
-      "edition": "AD&D 1e",
-      "type": "Supplement",
-      "year": 1985,
-      "publisher": "TSR",
-      "code": "9146",
-      "setting": "Setting Agnostic",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/add/add-ref-1e.html",
-        "https://www.tsrarchive.com/add/add-dmacc.html"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Explicit complete-product confirmation is required; PDF/card/component completeness is unverified. The complete 1985 REF1/9146 product, including both DM and player reference screens. It becomes uniquely eligible after the separately reviewed 1979 screen correction.",
-      "module": "REF1",
-      "identity_scope": "whole-product"
-    },
-    {
-      "id": "1e-ref2-player-character-record-sheets",
-      "title": "REF2 - Player Character Record Sheets",
-      "edition": "AD&D 1e",
-      "type": "Supplement",
-      "year": 1986,
-      "publisher": "TSR",
-      "code": "9028",
-      "setting": "Setting Agnostic",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/add/add-ref-1e.html",
-        "https://www.tsrarchive.com/add/add-rec.html"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. Explicit complete-product confirmation is required; PDF/card/component completeness is unverified. The complete 1986 64-page REF2 product, not the earlier 1979 or 1984 sheets using 9028. Normalize only the explicitly reviewed stored code; do not broaden the product-code parser.",
-      "module": "REF2",
-      "identity_scope": "whole-product",
-      "metadata_repair_id": "identity-1e-ref2-player-character-record-sheets"
-    },
-    {
-      "id": "basic-rpga1-rahasia",
-      "title": "Rahasia (RPGA1)",
-      "edition": "Basic",
-      "type": "Adventure",
-      "year": 1983,
-      "publisher": "TSR",
-      "code": "6064",
-      "setting": "Mystara",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/add/add-rpga.html",
-        "https://www.acaeum.com/indexes/modules/rpga.html",
-        "https://www.acaeum.com/indexes/modules/b7.html"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. The 1983 TSR RPGA1 Basic adventure, not the Daystar original or B7 compilation. A public module suffix keeps it distinct from B7; normalize the reviewed numeric TSR stock number without creating an alternate identity.",
-      "module": "RPGA1",
-      "metadata_repair_id": "identity-basic-rpga1-rahasia"
-    },
-    {
-      "id": "basic-rpga2-black-opal-eye",
-      "title": "RPGA2 Black Opal Eye",
-      "edition": "Basic",
-      "type": "Adventure",
-      "year": 1983,
-      "publisher": "TSR",
-      "code": "6065",
-      "setting": "Mystara",
-      "requires_reconciliation": true,
-      "sources": [
-        "https://www.tsrarchive.com/add/add-rpga.html",
-        "https://www.acaeum.com/indexes/modules/rpga.html"
-      ],
-      "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. The separate 1983 Basic adventure. Supply the verified 6065 stock code alongside its existing RPGA2 designation; do not identify it with the later B7 compilation.",
-      "module": "RPGA2",
-      "metadata_repair_id": "identity-basic-rpga2-black-opal-eye"
-    },
-    {
-      "id": "1e-battlesystem-fantasy-combat-supplement",
-      "title": "Battlesystem: Fantasy Combat Supplement",
-      "edition": "AD&D 1e",
-      "type": "Boxed Set",
-      "year": 1985,
-      "publisher": "TSR",
-      "code": "1019",
-      "setting": "Setting Agnostic",
-      "identity_scope": "whole-box",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "bundle-1e-battlesystem-fantasy-combat-supplement",
-      "sources": [
-        "https://www.tsrarchive.com/add/add-bs.html",
-        "https://www.nobleknight.com/P/48/Battle-System"
-      ],
-      "review_notes": "Explicit complete-product scope confirmation is required. PDF/audio/tile/token/component completeness and local printing are unverified. No files, ownership, or relationships are changed. The complete 1985 TSR1019 box, not one rules booklet or the 1989/9266 Miniatures Rules. Retain the existing AD&D 1e edition and Boxed Set type."
-    },
-    {
-      "id": "2e-dungeons-and-dragons-adventure-game",
-      "title": "Dungeons & Dragons Adventure Game",
-      "edition": "AD&D 2e",
-      "type": "Boxed Set",
-      "year": 1999,
-      "publisher": "TSR",
-      "code": "11450",
-      "setting": "Setting Agnostic",
-      "identity_scope": "whole-box",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "bundle-2e-dungeons-and-dragons-adventure-game",
-      "sources": [
-        "https://www.tsrarchive.com/add/add-box.html",
-        "https://en.wikipedia.org/wiki/Dungeons_%26_Dragons_Adventure_Game",
-        "https://boardgamegeek.com/boardgameversion/624498/tsr-english-edition"
-      ],
-      "review_notes": "Explicit complete-product scope confirmation is required. PDF/audio/tile/token/component completeness and local printing are unverified. No files, ownership, or relationships are changed. The complete 1999 TSR11450 introductory AD&D 2e box. Keep the TSR imprint and both 1999 years; do not identify it with stock 11523 or the 2000 third-edition Adventure Game."
-    },
-    {
-      "id": "basic-ac3-3d-dragon-tiles",
-      "title": "3-D Dragon Tiles featuring The Kidnapping of Princess Arelina (AC3)",
-      "edition": "Basic",
-      "type": "Supplement",
-      "year": 1984,
-      "publisher": "TSR",
-      "code": "9121",
-      "setting": "Setting Agnostic",
-      "identity_scope": "whole-product",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "bundle-basic-ac3-3d-dragon-tiles",
-      "sources": [
-        "https://www.tsrarchive.com/dd/dd2-ac.html",
-        "https://www.acaeum.com/indexes/miscellaneous/ac.html"
-      ],
-      "review_notes": "Explicit complete-product scope confirmation is required. PDF/audio/tile/token/component completeness and local printing are unverified. No files, ownership, or relationships are changed. The whole original 1984 tile accessory, including its adventure booklet and tile sheets. Approve only if the local record represents the complete product rather than the booklet alone; Supplement is retained.",
-      "module": "AC3"
-    },
-    {
-      "id": "basic-ac8-3d-dragon-tiles",
-      "title": "3-D Dragon Tiles featuring The Revenge of Rusak (AC8)",
-      "edition": "Basic",
-      "type": "Supplement",
-      "year": 1985,
-      "publisher": "TSR",
-      "code": "9145",
-      "setting": "Setting Agnostic",
-      "identity_scope": "whole-product",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "bundle-basic-ac8-3d-dragon-tiles",
-      "sources": [
-        "https://www.tsrarchive.com/dd/dd2-ac.html",
-        "https://www.acaeum.com/indexes/miscellaneous/ac.html"
-      ],
-      "review_notes": "Explicit complete-product scope confirmation is required. PDF/audio/tile/token/component completeness and local printing are unverified. No files, ownership, or relationships are changed. The whole original 1985 tile accessory, including its booklet and tiles, not a component-only record. Keep stock 9145 and AC8 despite the documented erroneous AC3/AC5 cover labels; never equate it with stock 9121.",
-      "module": "AC8"
-    },
-    {
-      "id": "4e-dungeon-masters-kit-2010",
-      "title": "Dungeon Master's Kit",
-      "edition": "4e",
-      "type": "Boxed Set",
-      "year": 2010,
-      "publisher": "Wizards of the Coast",
-      "code": "24464",
-      "setting": "Points of Light",
-      "identity_scope": "whole-box",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "bundle-4e-dungeon-masters-kit-2010",
-      "sources": [
-        "https://www.tsrarchive.com/4e/4e-ess.html",
-        "https://www.nobleknight.com/P/2147437861/Dungeon-Masters-Kit",
-        "https://boardgamegeek.com/rpgitemversion/225801/pdf-version"
-      ],
-      "review_notes": "Explicit complete-product scope confirmation is required. PDF/audio/tile/token/component completeness and local printing are unverified. No files, ownership, or relationships are changed. The original 2010 Wizards of the Coast physical box, not just its Dungeon Master's Book, Reavers of Harkenwold, or reduced PDF package. Correct the legacy DM Screen/Kit type explicitly. Stock 24464 is not the 24466 Starter Set. The boxed and PDF contents differ; approve only the whole original box identity, without inferring ownership."
-    },
-    {
-      "id": "other-tsr-gnomes-100-dragons-0",
-      "title": "Gnomes-100, Dragons-0",
-      "edition": "D&D Companions",
-      "type": "Other",
-      "year": 1987,
-      "publisher": "TSR",
-      "code": "8421",
-      "setting": "Dragonlance",
-      "identity_scope": "whole-product",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "companion-gnomes-100-dragons-0",
-      "sources": [
-        "https://www.tsrarchive.com/ct/ct-acc.html",
-        "https://www.nobleknight.com/P/13098/Gnomes-100-Dragons-0",
-        "https://dragonlancenexus.com/products/gnomes-100-dragons-0/"
-      ],
-      "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. A complete Catacombs visual solo gamebook, not an AD&D 1e rules supplement. Retain the verified original ISBN 0-88038-503-0.",
-      "releases": [
-        {
-          "key": "orig",
-          "kind": "Original",
-          "primary": true,
-          "isbn": "0-88038-503-0"
-        }
-      ]
-    },
-    {
-      "id": "other-tsr-leaves-from-the-inn-of-the-last-home",
-      "title": "Leaves from the Inn of the Last Home",
-      "edition": "D&D Companions",
-      "type": "Other",
-      "year": 1987,
-      "publisher": "TSR",
-      "code": "8446",
-      "setting": "Dragonlance",
-      "identity_scope": "whole-product",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "companion-leaves-from-the-inn-of-the-last-home",
-      "sources": [
-        "https://www.tsrarchive.com/dl/dl-acc.html",
-        "https://dragonlancenexus.com/products/leaves-from-the-inn-of-the-last-home/"
-      ],
-      "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The original complete Krynn companion with essays, songs, recipes, and setting lore, not a claim of an edition-specific rules supplement. Do not equate it with More Leaves or Lost Leaves."
-    },
-    {
-      "id": "other-tsr-art-of-the-dragonlance-saga",
-      "title": "The Art of the Dragonlance Saga",
-      "edition": "D&D Companions",
-      "type": "Other",
-      "year": 1987,
-      "publisher": "TSR",
-      "code": "8447",
-      "setting": "Dragonlance",
-      "identity_scope": "whole-product",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "companion-art-of-the-dragonlance-saga",
-      "sources": [
-        "https://www.tsrarchive.com/dl/dl-acc.html",
-        "https://books.google.com/books/about/The_Art_of_the_Dragonlance_Saga.html?id=wND1pwAACAAJ"
-      ],
-      "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The original 1987 TSR art collection, not the later revised Wizards printing. No ISBN is added."
-    },
-    {
-      "id": "other-tsr-atlas-of-the-dragonlance-world",
-      "title": "The Atlas of the Dragonlance World",
-      "edition": "D&D Companions",
-      "type": "Other",
-      "year": 1987,
-      "publisher": "TSR",
-      "code": "8448",
-      "setting": "Dragonlance",
-      "identity_scope": "whole-product",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "companion-atlas-of-the-dragonlance-world",
-      "sources": [
-        "https://www.tsrarchive.com/dl/dl-acc.html",
-        "https://en.wikipedia.org/wiki/The_Atlas_of_the_Dragonlance_World"
-      ],
-      "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete Karen Wynn Fonstad atlas of Krynn, distinct from the Forgotten Realms atlas and from any individual map."
-    },
-    {
-      "id": "other-tsr-great-khan-game",
-      "title": "The Great Khan Game",
-      "edition": "D&D Companions",
-      "type": "Boxed Set",
-      "year": 1989,
-      "publisher": "TSR",
-      "code": "1044",
-      "setting": "Forgotten Realms",
-      "identity_scope": "whole-box",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "companion-great-khan-game",
-      "sources": [
-        "https://www.tsrarchive.com/misc/misc2.html",
-        "https://boardgamegeek.com/boardgameversion/29547/english-edition",
-        "https://www.nobleknight.com/P/2861/Great-Khan-Game-The",
-        "https://openlibrary.org/books/OL8134341M.json"
-      ],
-      "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete original standalone Forgotten Realms card/board game, not an AD&D rules sourcebook or the rules booklet alone. Preserve Boxed Set and the verified ISBN 0-88038-721-1. Branding does not require classifying its independent rules as an AD&D edition.",
-      "releases": [
-        {
-          "key": "orig",
-          "kind": "Original",
-          "primary": true,
-          "isbn": "0-88038-721-1"
-        }
-      ]
-    },
-    {
-      "id": "other-tsr-forgotten-realms-atlas",
-      "title": "The Forgotten Realms Atlas",
-      "edition": "D&D Companions",
-      "type": "Other",
-      "year": 1990,
-      "publisher": "TSR",
-      "code": "8442",
-      "setting": "Forgotten Realms",
-      "identity_scope": "whole-product",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "companion-forgotten-realms-atlas",
-      "sources": [
-        "https://www.tsrarchive.com/fr/fr-acc.html",
-        "https://en.wikipedia.org/wiki/The_Forgotten_Realms_Atlas"
-      ],
-      "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete original Karen Wynn Fonstad atlas, not the later electronic Interactive Atlas or an individual map."
-    },
-    {
-      "id": "other-tsr-history-of-dragonlance",
-      "title": "The History of Dragonlance",
-      "edition": "D&D Companions",
-      "type": "Other",
-      "year": 1995,
-      "publisher": "TSR",
-      "code": "8372",
-      "setting": "Dragonlance",
-      "identity_scope": "whole-product",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "companion-history-of-dragonlance",
-      "sources": [
-        "https://www.tsrarchive.com/dl/dl-acc.html",
-        "https://roleplayerfr.github.io/tsrinfo.net/dl/dl-history.htm"
-      ],
-      "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The original complete Dragonlance companion/history collection, not an edition-specific game-rule book."
-    },
-    {
-      "id": "other-tsr-art-of-dragon-magazine",
-      "title": "The Art of Dragon Magazine",
-      "edition": "D&D Companions",
-      "type": "Other",
-      "year": 1988,
-      "publisher": "TSR",
-      "code": "8444",
-      "setting": "Setting Agnostic",
-      "identity_scope": "whole-product",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "companion-art-of-dragon-magazine",
-      "sources": [
-        "https://www.nobleknight.com/P/10431/Art-of-Dragon-Magazine-The"
-      ],
-      "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete art anthology from Dragon magazine's first ten years, not a game-rules supplement or a single issue."
-    },
-    {
-      "id": "other-tsr-art-of-the-advanced-dungeons-and-dragons-fantasy-game",
-      "title": "The Art of the Advanced Dungeons & Dragons Fantasy Game",
-      "edition": "D&D Companions",
-      "type": "Other",
-      "year": 1989,
-      "publisher": "TSR",
-      "code": "8443",
-      "setting": "Setting Agnostic",
-      "identity_scope": "whole-product",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "companion-art-of-the-advanced-dungeons-and-dragons-fantasy-game",
-      "sources": [
-        "https://www.librarything.com/work/767506",
-        "https://openlibrary.org/books/OL2063912M/The_Art_of_the_Advanced_dungeons_dragons_fantasy_game",
-        "https://www.nobleknight.com/P/13097/Art-of-the-Advanced-Dungeons-and-Dragons-Fantasy-Game-The-2nd-Edition"
-      ],
-      "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. Use the full published art-book title including Fantasy. Retain 1989, TSR and 8443; the retailer's 8443-2 suffix identifies its printing listing, not a verified replacement for the local original code. No second-printing suffix, ISBN or release-kind change is inferred."
-    },
-    {
-      "id": "other-tsr-art-of-the-dungeons-and-dragons-fantasy-game",
-      "title": "The Art of the Dungeons & Dragons Fantasy Game",
-      "edition": "D&D Companions",
-      "type": "Other",
-      "year": 1985,
-      "publisher": "TSR",
-      "code": "8449",
-      "setting": "Setting Agnostic",
-      "identity_scope": "whole-product",
-      "requires_reconciliation": true,
-      "metadata_repair_id": "companion-art-of-the-dungeons-and-dragons-fantasy-game",
-      "sources": [
-        "https://www.nobleknight.com/P/1444/Art-of-the-Dungeons-and-Dragons-Fantasy-Game-The"
-      ],
-      "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete original 1985 art book. D&D branding and a retailer's Basic category do not turn it into a 2e or Basic rules supplement."
-    },
+     "key": "orig",
+     "kind": "Original",
+     "primary": true,
+     "isbn": "0-88038-721-1"
+    }
+   ]
+  },
+  {
+   "id": "other-tsr-forgotten-realms-atlas",
+   "title": "The Forgotten Realms Atlas",
+   "edition": "D&D Companions",
+   "type": "Other",
+   "year": 1990,
+   "publisher": "TSR",
+   "code": "8442",
+   "setting": "Forgotten Realms",
+   "identity_scope": "whole-product",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "companion-forgotten-realms-atlas",
+   "sources": [
+    "https://www.tsrarchive.com/fr/fr-acc.html",
+    "https://en.wikipedia.org/wiki/The_Forgotten_Realms_Atlas"
+   ],
+   "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete original Karen Wynn Fonstad atlas, not the later electronic Interactive Atlas or an individual map."
+  },
+  {
+   "id": "other-tsr-history-of-dragonlance",
+   "title": "The History of Dragonlance",
+   "edition": "D&D Companions",
+   "type": "Other",
+   "year": 1995,
+   "publisher": "TSR",
+   "code": "8372",
+   "setting": "Dragonlance",
+   "identity_scope": "whole-product",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "companion-history-of-dragonlance",
+   "sources": [
+    "https://www.tsrarchive.com/dl/dl-acc.html",
+    "https://roleplayerfr.github.io/tsrinfo.net/dl/dl-history.htm"
+   ],
+   "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The original complete Dragonlance companion/history collection, not an edition-specific game-rule book."
+  },
+  {
+   "id": "other-tsr-art-of-dragon-magazine",
+   "title": "The Art of Dragon Magazine",
+   "edition": "D&D Companions",
+   "type": "Other",
+   "year": 1988,
+   "publisher": "TSR",
+   "code": "8444",
+   "setting": "Setting Agnostic",
+   "identity_scope": "whole-product",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "companion-art-of-dragon-magazine",
+   "sources": [
+    "https://www.nobleknight.com/P/10431/Art-of-Dragon-Magazine-The"
+   ],
+   "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete art anthology from Dragon magazine's first ten years, not a game-rules supplement or a single issue."
+  },
+  {
+   "id": "other-tsr-art-of-the-advanced-dungeons-and-dragons-fantasy-game",
+   "title": "The Art of the Advanced Dungeons & Dragons Fantasy Game",
+   "edition": "D&D Companions",
+   "type": "Other",
+   "year": 1989,
+   "publisher": "TSR",
+   "code": "8443",
+   "setting": "Setting Agnostic",
+   "identity_scope": "whole-product",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "companion-art-of-the-advanced-dungeons-and-dragons-fantasy-game",
+   "sources": [
+    "https://www.librarything.com/work/767506",
+    "https://openlibrary.org/books/OL2063912M/The_Art_of_the_Advanced_dungeons_dragons_fantasy_game",
+    "https://www.nobleknight.com/P/13097/Art-of-the-Advanced-Dungeons-and-Dragons-Fantasy-Game-The-2nd-Edition"
+   ],
+   "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. Use the full published art-book title including Fantasy. Retain 1989, TSR and 8443; the retailer's 8443-2 suffix identifies its printing listing, not a verified replacement for the local original code. No second-printing suffix, ISBN or release-kind change is inferred."
+  },
+  {
+   "id": "other-tsr-art-of-the-dungeons-and-dragons-fantasy-game",
+   "title": "The Art of the Dungeons & Dragons Fantasy Game",
+   "edition": "D&D Companions",
+   "type": "Other",
+   "year": 1985,
+   "publisher": "TSR",
+   "code": "8449",
+   "setting": "Setting Agnostic",
+   "identity_scope": "whole-product",
+   "requires_reconciliation": true,
+   "metadata_repair_id": "companion-art-of-the-dungeons-and-dragons-fantasy-game",
+   "sources": [
+    "https://www.nobleknight.com/P/1444/Art-of-the-Dungeons-and-Dragons-Fantasy-Game-The"
+   ],
+   "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete original 1985 art book. D&D branding and a retailer's Basic category do not turn it into a 2e or Basic rules supplement."
+  },
   {
    "id": "2e-tsr-9252-fr7-hall-of-heroes",
    "title": "FR7 Hall of Heroes",
@@ -14937,7 +15030,15 @@
    "reviewed_reprint": true,
    "metadata_repair_id": "printing-worlds-of-tsr-paperback-1995",
    "releases": [
-    {"key": "paperback-1995", "kind": "Reprint", "year": 1995, "code": "8441P", "isbn": "0-7869-0337-6", "primary": true, "label": "First paperback edition"}
+    {
+     "key": "paperback-1995",
+     "kind": "Reprint",
+     "year": 1995,
+     "code": "8441P",
+     "isbn": "0-7869-0337-6",
+     "primary": true,
+     "label": "First paperback edition"
+    }
    ],
    "sources": [
     "https://books.google.com/books/about/The_Worlds_of_TSR.html?id=fEfUGwAACAAJ",
@@ -14959,7 +15060,15 @@
    "reviewed_reprint": true,
    "metadata_repair_id": "printing-dungeon-geomorphs-third-1981",
    "releases": [
-    {"key": "third-1981", "kind": "Reprint", "year": 1981, "code": "9048", "isbn": "0-935696-37-7", "primary": true, "label": "Third printing"}
+    {
+     "key": "third-1981",
+     "kind": "Reprint",
+     "year": 1981,
+     "code": "9048",
+     "isbn": "0-935696-37-7",
+     "primary": true,
+     "label": "Third printing"
+    }
    ],
    "sources": [
     "https://www.acaeum.com/indexes/miscellaneous/dungeon.html",
