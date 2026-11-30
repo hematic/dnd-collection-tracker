@@ -2,6 +2,13 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.7.0] - 2026-11-30
+
+### Added
+- Adventure books now have a character level range (`Levels`, e.g. `1–3`, `5`, or `12+`) shown in the book details screen (clickable to copy), hover tooltip, Table view, CSV export, and JSON backup, and editable in the Add/Edit book forms.
+- Sidebar **Level** range filter (`From` – `To`, matching any overlapping adventure) and **Level** sort option in the Sort menu and Table view.
+- Populated verified level ranges for 574 catalog adventures across Basic through 5e (2024). See [the level range list](docs/catalog-levels-1.7.0.csv).
+
 ## [1.6.0] - 2026-11-30
 
 ### Added
