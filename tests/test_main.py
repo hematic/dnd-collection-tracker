@@ -1,5 +1,7 @@
 import asyncio
 import csv
+import json
+import re
 import sqlite3
 import tempfile
 import unittest
@@ -563,6 +565,14 @@ class DatabaseOptimizationTests(unittest.TestCase):
                 self.assertEqual([row["Title"] for row in rows], expected)
                 if rows:
                     self.assertEqual(rows[1]["Part of box set"], "Test book")
+
+    def test_index_versions_every_static_asset_url(self):
+        html = bytes(main.index().body).decode("utf-8")
+        version = re.search(r'href="styles\.css\?v=(\w+)"', html).group(1)
+        self.assertIn(f'src="app.js?v={version}"', html)
+        imports = json.loads(re.search(r'<script type="importmap">(.*?)</script>', html).group(1))["imports"]
+        self.assertEqual(imports["./detail.js"], f"./detail.js?v={version}")
+        self.assertLess(html.index("importmap"), html.index('type="module"'))
 
 
 if __name__ == "__main__":

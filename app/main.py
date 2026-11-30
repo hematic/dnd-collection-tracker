@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import csv
+import hashlib
+import json
 import logging
 import os
 import re
@@ -1044,6 +1046,32 @@ class NoCacheStatic(StaticFiles):
         resp = super().file_response(*args, **kwargs)
         resp.headers["Cache-Control"] = "no-cache"
         return resp
+
+
+def _asset_version() -> str:
+    stamp = "|".join(
+        f"{p.name}:{s.st_mtime_ns}:{s.st_size}"
+        for p in sorted(STATIC_DIR.glob("*.[cj]s*")) for s in [p.stat()]
+    )
+    return hashlib.sha256(f"{APP_VERSION}|{stamp}".encode()).hexdigest()[:12]
+
+
+@app.get("/", include_in_schema=False)
+@app.get("/index.html", include_in_schema=False)
+def index():
+    """Serve index.html with versioned asset URLs.
+
+    Proxies such as Cloudflare can replace no-cache with their own browser cache
+    lifetime, so every release must load JS/CSS from new URLs. The import map
+    versions the modules app.js imports, whose URLs the HTML cannot change.
+    """
+    v = _asset_version()
+    modules = {f"./{p.name}": f"./{p.name}?v={v}" for p in sorted(STATIC_DIR.glob("*.js"))}
+    import_map = f'<script type="importmap">{json.dumps({"imports": modules})}</script>\n  '
+    html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    html = html.replace('href="styles.css"', f'href="styles.css?v={v}"')
+    html = html.replace('<script type="module" src="app.js">', f'{import_map}<script type="module" src="app.js?v={v}">')
+    return Response(html, media_type="text/html", headers={"Cache-Control": "no-cache"})
 
 
 app.mount("/", NoCacheStatic(directory=STATIC_DIR, html=True), name="static")
