@@ -2,6 +2,27 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.5.0] - 2026-11-30
+
+### Added
+- Edition jump bar with color pills and **Collapse all / Expand all** above grouped shelves.
+- Active filter chips above the shelves with one-click removal and **Clear all**.
+- Deep-linkable book details in the URL hash (`#book=...`), plus **Filter** buttons next to Edition, Type, and Setting and a `N / total` position indicator in the detail drawer.
+- Press `/` to focus collection search (`Escape` to clear or blur), live filter inputs for the Setting and Publisher sidebar lists, and a floating **↑ Top** button when scrolled down.
+- Sortable **Module** and **Setting** columns in Table view and in the sidebar Sort menu.
+
+### Changed
+- Collection search now also matches book descriptions and your own notes.
+- Removed the redundant copy-title icon button next to the book title in the detail drawer (clicking the title itself copies it).
+- Faster collection loading and browsing: replaced per-row SQL subqueries with grouped CTEs, cached cover version checks, skipped DOM rendering for collapsed shelves, toggled individual shelves in place, avoided unnecessary cover-size re-renders, and enabled CSS `content-visibility: auto`.
+
+### Fixed
+- Guarded detail drawer navigation against race conditions when stepping quickly with the arrow keys or closing mid-load.
+
+### Security
+- Capped cover upload reads before validation and verified PNG, JPEG, and WebP magic bytes match the declared image type.
+- Added cross-site request checks (`Sec-Fetch-Site` and `Origin`/`Host`) on state-changing routes and set `X-Content-Type-Options`, `Referrer-Policy`, and `X-Frame-Options` response headers.
+
 ## [1.4.2] - 2026-11-30
 
 ### Added
