@@ -82,6 +82,8 @@ function renderDrawer(work, focusReleaseId) {
   const primary = work.releases.find(r => owned(r) && r.cover_url)
     || work.releases.find(r => r.cover_url)
     || work.releases.find(r => r.is_primary) || work.releases[0];
+  const productCode = work.releases.find(r => r.is_primary)?.product_code;
+  const copyable = (value, label) => `<button type="button" class="copyable" data-act="copy" data-copy="${esc(value)}" data-label="${esc(label)}" title="Click to copy">${esc(value)}</button>`;
   const el = drawer();
   el.innerHTML = `
     <button class="icon-btn close" data-act="close" aria-label="Close">✕</button>
@@ -89,16 +91,16 @@ function renderDrawer(work, focusReleaseId) {
       <div class="cover">${coverHTML({ ...primary, title: work.title, edition: work.edition })}</div>
       <div>
         <div class="drawer-title-row">
-          <h2>${esc(work.title)}</h2>
+          <h2>${copyable(work.title, 'Book title')}</h2>
           <button class="icon-btn copy-title" data-act="copy-title" aria-label="Copy book title" title="Copy title">⧉</button>
         </div>
         <dl class="meta">
           <dt>Edition</dt><dd>${esc(work.edition)}</dd>
-          <dt>Type</dt><dd>${esc(work.book_type)}</dd>
+          <dt>Type</dt><dd>${work.book_type ? copyable(work.book_type, 'Type') : '—'}</dd>
           <dt>First published</dt><dd>${esc(work.first_year ?? '—')}</dd>
-          <dt>Product code</dt><dd>${esc(work.releases.find(r => r.is_primary)?.product_code || '—')}</dd>
-          ${work.module ? `<dt>Module</dt><dd>${esc(work.module)}</dd>` : ''}
-          ${work.setting ? `<dt>Setting</dt><dd>${esc(work.setting)}</dd>` : ''}
+          <dt>Product code</dt><dd>${productCode ? copyable(productCode, 'Product code') : '—'}</dd>
+          ${work.module ? `<dt>Module</dt><dd>${copyable(work.module, 'Module')}</dd>` : ''}
+          ${work.setting ? `<dt>Setting</dt><dd>${copyable(work.setting, 'Setting')}</dd>` : ''}
           ${work.parent ? `<dt>Part of</dt><dd><a href="#" data-act="open-work" data-id="${esc(work.parent.id)}">📦 ${esc(work.parent.title)}</a></dd>` : ''}
           <dt>Releases</dt><dd>${work.releases.length}</dd>
           ${work.source === 'user' ? '<dt>Source</dt><dd>Added or edited by you</dd>' : ''}
@@ -172,6 +174,10 @@ async function handleClick(e, work) {
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable in this browser');
         await navigator.clipboard.writeText(work.title);
         return ctx.toast('Book title copied');
+      case 'copy':
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable in this browser');
+        await navigator.clipboard.writeText(btn.dataset.copy);
+        return ctx.toast(`${btn.dataset.label} copied`);
       case 'open-work': e.preventDefault(); return openDrawer(btn.dataset.id);
       case 'open-child-pdf': return window.open(api.pdfUrl(btn.dataset.id), '_blank');
       case 'add-content': return workForm(null, { parent_id: work.id, edition: work.edition, first_year: work.first_year, setting: work.setting });
