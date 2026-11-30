@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.6.0] - 2026-11-30
+
+### Added
+- One-click JSON backup export and restore from **Export & Backup** in the sidebar (editors only). Saves and restores ownership flags, notes, custom or edited books and releases, shelf-default overrides, deletions, and PDF links.
+
 ## [1.5.0] - 2026-11-30
 
 ### Added
