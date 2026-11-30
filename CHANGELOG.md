@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.4.1] - 2026-11-30
+
+### Fixed
+- After an update, the app now loads its new screens and styles straight away, even behind proxies like Cloudflare that cache them for hours. Previously the book details could show blank fields and no description until the cache expired.
+
 ## [1.4.0] - 2026-11-30
 
 ### Added
