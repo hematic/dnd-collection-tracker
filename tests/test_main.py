@@ -574,6 +574,39 @@ class DatabaseOptimizationTests(unittest.TestCase):
         self.assertEqual(imports["./detail.js"], f"./detail.js?v={version}")
         self.assertLess(html.index("importmap"), html.index('type="module"'))
 
+    def test_guard_blocks_cross_site_mutations_and_sets_security_headers(self):
+        def make_request(method: str, headers: dict[str, str]):
+            raw_headers = [(k.lower().encode(), v.encode()) for k, v in headers.items()]
+            return Request({
+                "type": "http", "method": method, "path": "/api/pdf-index",
+                "headers": raw_headers, "client": ("127.0.0.1", 12345),
+            })
+
+        async def ok(_request):
+            return main.JSONResponse({"ok": True})
+
+        cross_fetch = asyncio.run(main._read_only_guard(
+            make_request("POST", {"Host": "dnd.example", "Sec-Fetch-Site": "cross-site"}), ok
+        ))
+        self.assertEqual(cross_fetch.status_code, 403)
+
+        cross_origin = asyncio.run(main._read_only_guard(
+            make_request("POST", {"Host": "dnd.example", "Origin": "https://evil.example"}), ok
+        ))
+        self.assertEqual(cross_origin.status_code, 403)
+
+        same_origin = asyncio.run(main._read_only_guard(
+            make_request("POST", {
+                "Host": "dnd.example",
+                "Origin": "https://dnd.example",
+                "Sec-Fetch-Site": "same-origin",
+            }), ok
+        ))
+        self.assertEqual(same_origin.status_code, 200)
+        self.assertEqual(same_origin.headers["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(same_origin.headers["Referrer-Policy"], "same-origin")
+        self.assertEqual(same_origin.headers["X-Frame-Options"], "SAMEORIGIN")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -47,15 +47,30 @@ class CoverFileTests(unittest.TestCase):
                 self.assertEqual(raised.exception.status_code, 404)
 
     def test_saved_covers_stay_in_the_covers_folder(self):
-        self.assertEqual(covers.save_upload("2e/phb", "image/png", b"png"), "2e_phb.png")
-        self.assertEqual((self.covers / "2e_phb.png").read_bytes(), b"png")
+        png = b"\x89PNG\r\n\x1a\npayload"
+        self.assertEqual(covers.save_upload("2e/phb", "image/png", png), "2e_phb.png")
+        self.assertEqual((self.covers / "2e_phb.png").read_bytes(), png)
         self.assertEqual(covers.save_pdf_cover("a\\b", b"jpg"), "a_b.jpg")
         for release_id in ("../../escape", "..", ".hidden"):
             with self.subTest(release_id=release_id):
                 with self.assertRaises(ValueError):
-                    covers.save_upload(release_id, "image/png", b"png")
+                    covers.save_upload(release_id, "image/png", png)
         self.assertFalse((self.root / "escape.png").exists())
         self.assertEqual(sorted(p.name for p in self.root.iterdir()), ["covers", "tracker.db"])
+
+    def test_rejects_uploads_whose_bytes_do_not_match_their_image_type(self):
+        for content_type, data in (
+            ("image/png", b"<html>not a png</html>"),
+            ("image/jpeg", b"\x89PNG\r\n\x1a\nactually-png"),
+            ("image/webp", b"RIFF1234NOTW"),
+        ):
+            with self.subTest(content_type=content_type):
+                with self.assertRaisesRegex(ValueError, "do not match"):
+                    covers.save_upload("2e-phb--orig", content_type, data)
+        self.assertEqual(
+            covers.save_upload("2e-phb--orig", "image/webp", b"RIFF\x00\x00\x00\x00WEBPdata"),
+            "2e-phb--orig.webp",
+        )
 
     def test_clearing_a_cover_keeps_other_releases_covers(self):
         for name in ("2e-phb--orig.preview.jpg", "2e-phb--orig-2.jpg"):
@@ -76,11 +91,11 @@ class CoverFileTests(unittest.TestCase):
 
     def test_cover_version_caches_directory_scan_and_updates_on_change(self):
         self.assertEqual(covers.cover_version("missing.jpg"), "0")
-        name = covers.save_upload("2e-dmg--orig", "image/jpeg", b"abc")
+        name = covers.save_upload("2e-dmg--orig", "image/jpeg", b"\xff\xd8\xffabc")
         v1 = covers.cover_version(name)
         self.assertNotEqual(v1, "0")
         self.assertEqual(covers.cover_version(name), v1)
-        covers.save_upload("2e-dmg--orig", "image/jpeg", b"abcdef")
+        covers.save_upload("2e-dmg--orig", "image/jpeg", b"\xff\xd8\xffabcdef")
         self.assertNotEqual(covers.cover_version(name), v1)
         covers.remove("2e-dmg--orig")
         self.assertEqual(covers.cover_version(name), "0")

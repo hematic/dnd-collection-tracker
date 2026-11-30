@@ -11,6 +11,7 @@ from threading import Lock
 from . import db
 
 ALLOWED_UPLOAD = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
+MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 COVER_WIDTH = 400  # px; plenty for a shelf thumbnail and the detail drawer
 PREVIEW_MAX_DIMENSION = 840
 PREVIEW_JPEG_QUALITY = 82
@@ -120,12 +121,24 @@ def save_pdf_cover(release_id: str, data: bytes) -> str:
     return name
 
 
+def _matches_image_type(content_type: str, data: bytes) -> bool:
+    if content_type == "image/png":
+        return data.startswith(b"\x89PNG\r\n\x1a\n")
+    if content_type == "image/jpeg":
+        return data.startswith(b"\xff\xd8\xff")
+    if content_type == "image/webp":
+        return len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+    return False
+
+
 def save_upload(release_id: str, content_type: str, data: bytes) -> str:
     ext = ALLOWED_UPLOAD.get(content_type)
     if not ext:
         raise ValueError("Cover must be a PNG, JPEG or WebP image")
-    if len(data) > 15 * 1024 * 1024:
+    if len(data) > MAX_UPLOAD_BYTES:
         raise ValueError("Image is larger than 15 MB")
+    if not _matches_image_type(content_type, data):
+        raise ValueError("File contents do not match a valid PNG, JPEG or WebP image")
     _clear_existing(release_id)
     name = _safe_name(release_id) + ext
     _in_covers_dir(name).write_bytes(data)

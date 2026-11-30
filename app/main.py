@@ -14,6 +14,7 @@ from io import StringIO
 from itertools import groupby
 from pathlib import Path
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
@@ -35,14 +36,36 @@ COVER_RENDER_WARNING = (
 app = FastAPI(title="D&D Collection Tracker", version=APP_VERSION)
 
 
+def _is_cross_site(request: Request) -> bool:
+    fetch_site = request.headers.get("sec-fetch-site", "").strip().lower()
+    if fetch_site and fetch_site not in ("same-origin", "none"):
+        return True
+    origin = request.headers.get("origin", "").strip()
+    if origin:
+        expected = (
+            request.headers.get("x-forwarded-host", "").split(",")[0].strip()
+            if settings.TRUSTED_PROXIES
+            else ""
+        ) or request.headers.get("host", "").strip()
+        if not expected or urlsplit(origin).netloc.lower() != expected.lower():
+            return True
+    return False
+
+
 @app.middleware("http")
 async def _read_only_guard(request: Request, call_next):
     """Only DND_TRACKER_ADMINS may change anything; everyone else can browse and read PDFs."""
     if not settings.allowed_client(request):
         return JSONResponse({"detail": "Open this app through its public address (behind the login)."}, status_code=403)
-    if request.method not in ("GET", "HEAD", "OPTIONS") and not settings.can_edit(request):
-        return JSONResponse({"detail": "You have read-only access to this collection."}, status_code=403)
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        if not settings.can_edit(request):
+            return JSONResponse({"detail": "You have read-only access to this collection."}, status_code=403)
+        if _is_cross_site(request):
+            return JSONResponse({"detail": "Cross-site state-changing requests are not allowed."}, status_code=403)
     response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "same-origin")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     if request.url.path.startswith("/api/pdf-import"):
         response.headers["Cache-Control"] = "private, no-store"
     return response
@@ -959,7 +982,7 @@ def open_pdf_import(_: ImportAccess, path: str):
 
 @app.post("/api/releases/{release_id}/cover")
 async def upload_cover(release_id: str, file: UploadFile = File(...)):
-    data = await file.read()
+    data = await file.read(covers.MAX_UPLOAD_BYTES + 1)
     with db.connect() as conn:
         rel = _get_release(conn, release_id)
         try:

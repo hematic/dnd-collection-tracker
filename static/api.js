@@ -1,6 +1,6 @@
 // Thin fetch wrapper around the tracker's JSON API.
 async function request(method, url, body, isForm = false) {
-  const opts = { method, headers: {} };
+  const opts = { method, headers: { 'X-Requested-With': 'fetch' } };
   if (body !== undefined) {
     if (isForm) opts.body = body;
     else { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }

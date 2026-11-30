@@ -94,7 +94,7 @@ def upload_cover(path: str) -> None:
         f"--{boundary}\r\n"
         'Content-Disposition: form-data; name="file"; filename="cover.png"\r\n'
         "Content-Type: image/png\r\n\r\n"
-    ).encode() + os.urandom(UPLOAD_BYTES) + f"\r\n--{boundary}--\r\n".encode()
+    ).encode() + b"\x89PNG\r\n\x1a\n" + os.urandom(UPLOAD_BYTES) + f"\r\n--{boundary}--\r\n".encode()
     call("POST", path, body, f"multipart/form-data; boundary={boundary}", EDITOR)
 
 
