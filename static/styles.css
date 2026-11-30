@@ -426,7 +426,6 @@ table.books tbody tr { cursor: pointer; }
 .drawer-head .cover { width: 150px; height: 206px; flex: none; }
 .drawer-title-row { display: flex; align-items: flex-start; gap: 8px; margin-right: 40px; }
 .drawer-title-row h2 { font: 600 22px/1.2 Georgia, serif; margin: 0 0 6px; flex: 1; }
-.drawer-title-row .copy-title { flex: none; }
 .drawer .meta { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 8px 0; }
 .drawer .meta dt { color: var(--muted); }
 .drawer .meta dd { margin: 0; }
@@ -665,7 +664,7 @@ body.selecting main { padding-bottom: 90px; }
 .whoami { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .whoami:empty { display: none; }
 .readonly #select-mode, .readonly #add-set, .readonly #add-book,
-.readonly .drawer [data-act]:not([data-act="open-pdf"]):not([data-act="open-ext"]):not([data-act="open-work"]):not([data-act="open-child-pdf"]):not([data-act="close"]):not([data-act="copy"]):not([data-act="copy-title"]):not([data-act="nav"]),
+.readonly .drawer [data-act]:not([data-act="open-pdf"]):not([data-act="open-ext"]):not([data-act="open-work"]):not([data-act="open-child-pdf"]):not([data-act="close"]):not([data-act="copy"]):not([data-act="nav"]),
 .readonly .drawer [data-pdf-form], .readonly .drawer .pdf-path, .readonly .drawer label.secondary { display: none !important; }
 .readonly .drawer .flags { pointer-events: none; opacity: .8; }
 .no-external [data-act="open-ext"] { display: none !important; }

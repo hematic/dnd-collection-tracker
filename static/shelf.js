@@ -150,6 +150,8 @@ const COLS = [
   ['year', 'Year', b => b.display_year ?? ''],
   [null, 'Release', b => `<span class="kind-chip">${esc(b.release_kind)}</span>${b.label ? ' ' + esc(b.label) : ''}`, true],
   ['code', 'Code', b => b.product_code || ''],
+  ['module', 'Module', b => b.module || ''],
+  ['setting', 'Setting', b => b.setting || ''],
   [null, 'Owned', b => [b.own_hc && 'HC', b.own_pdf && (b.pdf_release_id ? 'PDF' : 'PDF (unlinked)')].filter(Boolean).join(' + ')],
 ];
 

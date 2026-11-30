@@ -229,9 +229,10 @@ def list_books(
             "(w.title LIKE ? OR r.product_code LIKE ? OR r.label LIKE ? "
             "OR w.setting LIKE ? OR r.isbn LIKE ? OR r.publisher LIKE ? "
             "OR w.module LIKE ? OR w.module_aliases LIKE ? OR REPLACE(w.module, '-', '') LIKE ? "
+            "OR w.description LIKE ? OR w.notes LIKE ? "
             "OR w.id IN (SELECT c.parent_id FROM work c WHERE c.title LIKE ?))"
         )
-        params.extend([like] * 8 + [f"%{compact}%" if compact else like, like])
+        params.extend([like] * 8 + [f"%{compact}%" if compact else like, like, like, like])
 
     sql = f"""
         WITH box_stats AS (
@@ -347,6 +348,8 @@ def list_books(
         "edition": lambda r: (_edition_rank(r["edition"]), year(r)),
         "type": lambda r: (_type_rank(r["book_type"]), year(r)),
         "code": lambda r: (r["product_code"] or "~").lower(),
+        "module": lambda r: (r["module"] or "").strip().lower() or "~",
+        "setting": lambda r: (r["setting"] or "").strip().lower() or "~",
         "publisher": lambda r: (r["publisher"] or "").strip().lower() or "~",
     }
     rows.sort(key=title_key)

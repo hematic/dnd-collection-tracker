@@ -21,13 +21,15 @@ export function initDetail(context) {
   });
 }
 
+// Release id of the shelf/grid/table item the drawer was opened from; prev/next step from it.
+let shelfKey = null;
+let drawerSeq = 0;
+
 export function closeDrawer() {
+  drawerSeq++;
   drawer().hidden = true;
   backdrop().hidden = true;
 }
-
-// Release id of the shelf/grid/table item the drawer was opened from; prev/next step from it.
-let shelfKey = null;
 
 function shelfItems() {
   return [...document.querySelectorAll('#content .book[data-release], #content tr[data-release]')]
@@ -49,11 +51,13 @@ function stepShelf(dir) {
 
 export async function openDrawer(workId, focusReleaseId, { fromShelf = false } = {}) {
   if (fromShelf) shelfKey = focusReleaseId;
+  const seq = ++drawerSeq;
   try {
     const work = await api.work(workId);
+    if (seq !== drawerSeq) return; // superseded by a newer navigation or close
     renderDrawer(work, focusReleaseId);
   } catch (e) {
-    ctx.toast(e.message, true);
+    if (seq === drawerSeq) ctx.toast(e.message, true);
   }
 }
 
@@ -128,7 +132,6 @@ function renderDrawer(work, focusReleaseId) {
       <div>
         <div class="drawer-title-row">
           <h2>${copyable(work.title, 'Book title')}</h2>
-          <button class="icon-btn copy-title" data-act="copy-title" aria-label="Copy book title" title="Copy title">⧉</button>
         </div>
         <dl class="meta">
           <dt>Edition</dt><dd>${esc(work.edition)}</dd>
@@ -208,10 +211,6 @@ async function handleClick(e, work) {
     switch (btn.dataset.act) {
       case 'close': return closeDrawer();
       case 'nav': return stepShelf(Number(btn.dataset.dir));
-      case 'copy-title':
-        if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable in this browser');
-        await navigator.clipboard.writeText(work.title);
-        return ctx.toast('Book title copied');
       case 'copy':
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable in this browser');
         await navigator.clipboard.writeText(btn.dataset.copy);

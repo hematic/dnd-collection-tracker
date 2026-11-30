@@ -156,6 +156,19 @@ class PublisherTests(unittest.TestCase):
                     ["other", "shared"],
                 )
 
+    def test_search_matches_descriptions_and_notes_and_sort_supports_module_and_setting(self):
+        with db.connect() as conn:
+            conn.execute(
+                "UPDATE work SET description = 'An adventure in the Underdark.', module = 'D3', setting = 'Greyhawk' WHERE id = 'shared'"
+            )
+            conn.execute(
+                "UPDATE work SET notes = 'Signed at GenCon', module = 'B2', setting = 'Mystara' WHERE id = 'other'"
+            )
+        self.assertEqual([row["work_id"] for row in db.list_books(q="Underdark")], ["shared"])
+        self.assertEqual([row["work_id"] for row in db.list_books(q="GenCon")], ["other"])
+        self.assertEqual([row["work_id"] for row in db.list_books(sort="module")][:2], ["other", "shared"])
+        self.assertEqual([row["work_id"] for row in db.list_books(sort="setting")][:2], ["shared", "other"])
+
 
 if __name__ == "__main__":
     unittest.main()
