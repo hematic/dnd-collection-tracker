@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.3.1] - 2026-11-30
+
+### Changed
+- In the book detail view, click the title, type, product code, module or setting to copy it.
+
 ## [1.3.0] - 2026-11-29
 
 ### Changed
