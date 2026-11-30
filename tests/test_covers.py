@@ -74,6 +74,17 @@ class CoverFileTests(unittest.TestCase):
             self.skipTest("Creating symlinks is not permitted here")
         self.assertIsNone(covers.cover_file("escape.jpg"))
 
+    def test_cover_version_caches_directory_scan_and_updates_on_change(self):
+        self.assertEqual(covers.cover_version("missing.jpg"), "0")
+        name = covers.save_upload("2e-dmg--orig", "image/jpeg", b"abc")
+        v1 = covers.cover_version(name)
+        self.assertNotEqual(v1, "0")
+        self.assertEqual(covers.cover_version(name), v1)
+        covers.save_upload("2e-dmg--orig", "image/jpeg", b"abcdef")
+        self.assertNotEqual(covers.cover_version(name), v1)
+        covers.remove("2e-dmg--orig")
+        self.assertEqual(covers.cover_version(name), "0")
+
 
 if __name__ == "__main__":
     unittest.main()

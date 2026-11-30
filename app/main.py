@@ -67,13 +67,7 @@ def healthz():
 def _cover_url(name: str | None) -> str | None:
     if not name:
         return None
-    p = db.COVERS_DIR / name
-    try:
-        stat_result = p.stat()
-        v = f"{stat_result.st_mtime_ns:x}-{stat_result.st_size:x}"
-    except FileNotFoundError:
-        v = "0"
-    return f"/covers/{name}?v={v}"
+    return f"/covers/{name}?v={covers.cover_version(name)}"
 
 
 def _public_release(r: dict) -> dict:

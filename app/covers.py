@@ -16,7 +16,43 @@ PREVIEW_MAX_DIMENSION = 840
 PREVIEW_JPEG_QUALITY = 82
 COVER_NAME = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*")
 _PDF_LOCK = Lock()
+_VERSION_LOCK = Lock()
+_VERSION_CACHE_KEY: tuple[str, int] | None = None
+_VERSION_CACHE: dict[str, str] = {}
 logger = logging.getLogger(__name__)
+
+
+def _invalidate_version_cache() -> None:
+    global _VERSION_CACHE_KEY
+    with _VERSION_LOCK:
+        _VERSION_CACHE_KEY = None
+        _VERSION_CACHE.clear()
+
+
+def cover_version(name: str) -> str:
+    """Return a cache-busting token for ``name`` without stat'ing every cover per request."""
+    global _VERSION_CACHE_KEY
+    covers_dir = db.COVERS_DIR
+    try:
+        dir_mtime_ns = os.stat(covers_dir).st_mtime_ns
+    except FileNotFoundError:
+        return "0"
+    key = (str(covers_dir), dir_mtime_ns)
+    with _VERSION_LOCK:
+        if _VERSION_CACHE_KEY != key:
+            versions: dict[str, str] = {}
+            try:
+                with os.scandir(covers_dir) as it:
+                    for entry in it:
+                        if entry.is_file():
+                            st = entry.stat()
+                            versions[entry.name] = f"{st.st_mtime_ns:x}-{st.st_size:x}"
+            except FileNotFoundError:
+                pass
+            _VERSION_CACHE.clear()
+            _VERSION_CACHE.update(versions)
+            _VERSION_CACHE_KEY = key
+        return _VERSION_CACHE.get(name, "0")
 
 
 def pdf_title(path: Path) -> str | None:
@@ -55,6 +91,7 @@ def _clear_existing(release_id: str) -> None:
     for p in db.COVERS_DIR.iterdir():
         if p.name.startswith(prefix):
             p.unlink(missing_ok=True)
+    _invalidate_version_cache()
 
 
 def render_from_pdf(release_id: str, pdf_path: str) -> str:
@@ -79,6 +116,7 @@ def save_pdf_cover(release_id: str, data: bytes) -> str:
     _clear_existing(release_id)
     name = _safe_name(release_id) + ".jpg"
     _in_covers_dir(name).write_bytes(data)
+    _invalidate_version_cache()
     return name
 
 
@@ -91,6 +129,7 @@ def save_upload(release_id: str, content_type: str, data: bytes) -> str:
     _clear_existing(release_id)
     name = _safe_name(release_id) + ext
     _in_covers_dir(name).write_bytes(data)
+    _invalidate_version_cache()
     return name
 
 

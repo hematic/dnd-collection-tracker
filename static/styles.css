@@ -281,6 +281,7 @@ body.pdf-mode #filters, body.pdf-mode #toggle-filters { display: none !important
 .shelf-head .count { color: var(--muted); font-size: 14px; }
 .shelf-head button { margin-left: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--muted); padding: 3px 10px; }
 .shelf-rows { display: flex; flex-direction: column; gap: 18px; }
+.shelf-unit { content-visibility: auto; contain-intrinsic-size: auto calc(var(--cover-h) + 86px); }
 .shelf-body {
   background: linear-gradient(var(--shelf-back), color-mix(in srgb, var(--shelf-back) 80%, #000 20%));
   border-radius: 6px 6px 0 0;
@@ -397,7 +398,7 @@ body.pdf-mode #filters, body.pdf-mode #toggle-filters { display: none !important
   display: grid; gap: 18px 14px;
   grid-template-columns: repeat(auto-fill, minmax(var(--cover-w), 1fr));
 }
-.grid .book { width: auto; }
+.grid .book { width: auto; content-visibility: auto; contain-intrinsic-size: auto calc(var(--cover-h) + 46px); }
 .grid .cover { width: 100%; height: auto; aspect-ratio: 1 / 1.3; }
 .grid .caption { cursor: pointer; }
 .grid .caption:hover .t { text-decoration: underline; }

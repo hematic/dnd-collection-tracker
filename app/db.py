@@ -234,21 +234,52 @@ def list_books(
         params.extend([like] * 8 + [f"%{compact}%" if compact else like, like])
 
     sql = f"""
+        WITH box_stats AS (
+            SELECT c.parent_id AS work_id,
+                   COUNT(DISTINCT c.id) AS content_count,
+                   MAX(CASE WHEN cr.pdf_path IS NOT NULL OR cr.owned_pdf = 1 THEN 1 ELSE 0 END) AS contents_pdf
+            FROM work c
+            LEFT JOIN release cr ON cr.work_id = c.id
+            WHERE c.parent_id IS NOT NULL
+            GROUP BY c.parent_id
+        ),
+        work_releases AS (
+            SELECT work_id,
+                   COUNT(*) AS release_count,
+                   MAX(owned_physical) AS any_physical,
+                   MAX(owned_pdf) AS any_owned_pdf
+            FROM release
+            GROUP BY work_id
+        ),
+        work_pdf AS (
+            SELECT work_id, id AS any_pdf_release
+            FROM (
+                SELECT work_id, id,
+                       ROW_NUMBER() OVER (PARTITION BY work_id ORDER BY is_primary DESC, year) AS rn
+                FROM release
+                WHERE pdf_path IS NOT NULL
+            )
+            WHERE rn = 1
+        )
         SELECT r.*, w.title, w.edition, w.book_type, w.first_year, w.setting, w.module, w.parent_id,
-               (SELECT p.title FROM work p WHERE p.id = w.parent_id) AS parent_title,
-               (SELECT COUNT(*) FROM work c WHERE c.parent_id = w.id) AS content_count,
-               (SELECT MAX(r3.owned_physical) FROM release r3 WHERE r3.work_id = w.parent_id) AS parent_physical,
-               (SELECT COUNT(*) FROM release r4 JOIN work c ON c.id = r4.work_id
-                  WHERE c.parent_id = w.id AND (r4.pdf_path IS NOT NULL OR r4.owned_pdf = 1)) AS contents_pdf,
-               (SELECT COUNT(*) FROM release r2 WHERE r2.work_id = w.id) AS release_count,
-               (SELECT MAX(owned_physical) FROM release r2 WHERE r2.work_id = w.id) AS any_physical,
-               (SELECT MAX(owned_pdf) FROM release r2 WHERE r2.work_id = w.id) AS any_owned_pdf,
-               (SELECT r2.id FROM release r2 WHERE r2.work_id = w.id AND r2.pdf_path IS NOT NULL
-                  ORDER BY r2.is_primary DESC, r2.year LIMIT 1) AS any_pdf_release
-        FROM release r JOIN work w ON w.id = r.work_id
+               p.title AS parent_title,
+               COALESCE(bs.content_count, 0) AS content_count,
+               pr.any_physical AS parent_physical,
+               COALESCE(bs.contents_pdf, 0) AS contents_pdf,
+               COALESCE(wr.release_count, 0) AS release_count,
+               wr.any_physical,
+               wr.any_owned_pdf,
+               wp.any_pdf_release
+        FROM release r
+        JOIN work w ON w.id = r.work_id
+        LEFT JOIN work p ON p.id = w.parent_id
+        LEFT JOIN box_stats bs ON bs.work_id = w.id
+        LEFT JOIN work_releases wr ON wr.work_id = w.id
+        LEFT JOIN work_releases pr ON pr.work_id = w.parent_id
+        LEFT JOIN work_pdf wp ON wp.work_id = w.id
         {"WHERE " + " AND ".join(where) if where else ""}
     """
-    with connect() as conn:
+    with connect(read_only=True) as conn:
         rows = [dict(r) for r in conn.execute(sql, params)]
 
     if not show_contents and not q:

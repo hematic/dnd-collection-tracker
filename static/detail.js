@@ -31,7 +31,7 @@ let shelfKey = null;
 
 function shelfItems() {
   return [...document.querySelectorAll('#content .book[data-release], #content tr[data-release]')]
-    .filter(el => el.getClientRects().length);
+    .filter(el => !el.closest('.collapsed'));
 }
 
 function shelfNeighbours() {

@@ -55,21 +55,25 @@ test('companion shelves render separately after RPG editions and before Other wi
   assert.ok(position('AD&amp;D 1e') < position('D&amp;D Companions'));
   assert.ok(position('D&amp;D Companions') < position('Other'));
   assert.match(element.innerHTML, /class="shelf collapsed" data-edition="D&amp;D Companions"/);
+  assert.match(element.innerHTML, /data-edition="D&amp;D Companions"[\s\S]*?<div class="shelf-rows"><\/div>/);
   assert.match(element.innerHTML, /class="shelf " data-edition="Other"/);
   assert.match(element.innerHTML, /Personal third-party guide/);
 });
 
-test('rapid cover-size changes render once per frame using the latest size', () => {
+test('rapid cover-size changes render once per frame only when shelf columns change', () => {
   const frames = new Map();
   const sizes = new Map();
   const slider = {};
   let renders = 0;
+  let perRow = 4;
+  const state = { view: 'shelf' };
   const setCoverSize = new Script(coverSource + '\nsetCoverSize;').runInNewContext({
     document: { documentElement: { style: { setProperty: (key, value) => sizes.set(key, value) } } },
     $: () => slider,
     localStorage: { setItem() {} },
     books: [{}],
-    state: { view: 'shelf' },
+    state,
+    booksPerRow: () => perRow,
     render: () => { renders += 1; },
     requestAnimationFrame: callback => {
       frames.set(frames.size + 1, callback);
@@ -83,6 +87,17 @@ test('rapid cover-size changes render once per frame using the latest size', () 
   assert.equal(slider.value, 260);
   frames.values().next().value();
   assert.equal(renders, 1);
+
+  // Same column count skips re-rendering; grid view never schedules a re-render.
+  frames.clear();
+  setCoverSize(270);
+  frames.values().next().value();
+  assert.equal(renders, 1);
+
+  frames.clear();
+  state.view = 'grid';
+  setCoverSize(200);
+  assert.equal(frames.size, 0);
 });
 
 function polling(status) {

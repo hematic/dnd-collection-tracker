@@ -104,6 +104,11 @@ function shelfRows(list, perRow, showAll) {
   return html;
 }
 
+export function renderShelfRows(el, list, { showAll }) {
+  const host = el.closest('#content') || el;
+  el.innerHTML = shelfRows(list, booksPerRow(host), showAll);
+}
+
 export function renderShelves(el, books, { editions, showAll, grouped, collapsed }) {
   const perRow = booksPerRow(el);
   if (!grouped) {
@@ -120,15 +125,16 @@ export function renderShelves(el, books, { editions, showAll, grouped, collapsed
     const color = EDITION_COLORS[ed] || '#555';
     const hc = list.filter(b => b.own_hc).length;
     const pdf = list.filter(b => b.own_pdf).length;
+    const isCollapsed = collapsed.has(ed);
     return `
-    <section class="shelf ${collapsed.has(ed) ? 'collapsed' : ''}" data-edition="${esc(ed)}" style="--ed:${color}">
+    <section class="shelf ${isCollapsed ? 'collapsed' : ''}" data-edition="${esc(ed)}" style="--ed:${color}">
       <div class="shelf-head">
         <h2>${esc(ed)}</h2>
         <span class="count">${list.length} ${showAll ? 'release' : 'book'}${list.length === 1 ? '' : 's'}
           ${hc || pdf ? ` · ${hc} HC · ${pdf} PDF` : ''}</span>
-        <button data-collapse="${esc(ed)}" aria-expanded="${!collapsed.has(ed)}">${collapsed.has(ed) ? 'Show ▸' : 'Hide ▾'}</button>
+        <button data-collapse="${esc(ed)}" aria-expanded="${!isCollapsed}">${isCollapsed ? 'Show ▸' : 'Hide ▾'}</button>
       </div>
-      <div class="shelf-rows">${shelfRows(list, perRow, showAll)}</div>
+      <div class="shelf-rows">${isCollapsed ? '' : shelfRows(list, perRow, showAll)}</div>
     </section>`;
   }).join('');
 }

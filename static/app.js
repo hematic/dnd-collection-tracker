@@ -1,6 +1,6 @@
 // App state, filter UI, URL-hash persistence and view switching.
 import { api } from './api.js';
-import { EDITION_COLORS, booksPerRow, esc, renderGrid, renderShelves, renderTable } from './shelf.js';
+import { EDITION_COLORS, booksPerRow, esc, renderGrid, renderShelfRows, renderShelves, renderTable } from './shelf.js';
 import { initDetail, openDrawer, workForm } from './detail.js';
 import { clickItem, initSelect, isSelecting, paint } from './select.js';
 import { initPdfImport } from './pdf-import.js';
@@ -499,15 +499,19 @@ function appendPdfSearchPage(row) {
 // ---------------------------------------------------------------- cover size
 
 let coverSizeFrame = null;
+let lastPerRow = 0;
 
 function setCoverSize(px, save = true) {
   document.documentElement.style.setProperty('--cover-w', `${px}px`);
   $('#cover-size').value = px;
   if (save) { try { localStorage.setItem('coverSize', px); } catch { /* ignore */ } }
-  if (books.length && state.view !== 'table' && coverSizeFrame === null) {
+  // Grid and table reflow purely via CSS; shelves only need a re-render when books per row changes.
+  if (books.length && state.view === 'shelf' && coverSizeFrame === null) {
     coverSizeFrame = requestAnimationFrame(() => {
       coverSizeFrame = null;
-      if (books.length && state.view !== 'table') render();
+      if (!books.length || state.view !== 'shelf') return;
+      const perRow = booksPerRow($('#content'));
+      if (perRow !== lastPerRow) { lastPerRow = perRow; render(); }
     });
   }
 }
@@ -580,7 +584,7 @@ function render() {
   const opts = { editions: meta.editions, showAll: state.all, grouped: state.grouped, collapsed, sort: state.sort, desc: state.desc };
   if (state.view === 'grid') renderGrid(el, books, opts);
   else if (state.view === 'table') renderTable(el, books, opts);
-  else renderShelves(el, books, opts);
+  else { lastPerRow = booksPerRow(el); renderShelves(el, books, opts); }
   paint();
 }
 
@@ -599,8 +603,24 @@ function bindContent() {
     const collapseBtn = e.target.closest('[data-collapse]');
     if (collapseBtn) {
       const ed = collapseBtn.dataset.collapse;
-      collapsed.has(ed) ? collapsed.delete(ed) : collapsed.add(ed);
+      const isCollapsed = !collapsed.has(ed);
+      isCollapsed ? collapsed.add(ed) : collapsed.delete(ed);
       try { localStorage.setItem('collapsedShelves', JSON.stringify([...collapsed])); } catch { /* ignore */ }
+      const section = collapseBtn.closest('.shelf');
+      if (section) {
+        section.classList.toggle('collapsed', isCollapsed);
+        collapseBtn.setAttribute('aria-expanded', String(!isCollapsed));
+        collapseBtn.textContent = isCollapsed ? 'Show ▸' : 'Hide ▾';
+        const rowsEl = section.querySelector('.shelf-rows');
+        if (rowsEl) {
+          if (isCollapsed) rowsEl.innerHTML = '';
+          else {
+            renderShelfRows(rowsEl, books.filter(b => b.edition === ed), { showAll: state.all });
+            paint();
+          }
+        }
+        return;
+      }
       return render();
     }
     const th = e.target.closest('th[data-sort]');
@@ -681,7 +701,7 @@ export function toast(msg, isError = false) {
     load();
   });
   // Re-flow shelf rows when the window width changes the number of covers per row.
-  let lastPerRow = 0, resizeTimer;
+  let resizeTimer;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
