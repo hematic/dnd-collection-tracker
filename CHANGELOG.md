@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.3.2] - 2026-11-30
+
+### Fixed
+- On read-only sites, such as the live demo, the book detail view again shows the title, type, product code, module and setting, and they can be clicked to copy.
+
 ## [1.3.1] - 2026-11-30
 
 ### Changed
