@@ -2,6 +2,15 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.4.2] - 2026-11-30
+
+### Added
+- In the book detail view, use the ‹ › buttons or the left and right arrow keys to move to the previous or next book on the shelf without closing the details.
+
+### Changed
+- Renamed the "Physically owned only" filter to "Physically owned", and the blank publisher choice to "None".
+- Shift-clicking a cover no longer opens the book details instead of its PDF. Click the title beneath the cover to open the details.
+
 ## [1.4.1] - 2026-11-30
 
 ### Fixed
