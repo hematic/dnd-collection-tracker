@@ -1,7 +1,7 @@
 // App state, filter UI, URL-hash persistence and view switching.
 import { api } from './api.js';
 import { EDITION_COLORS, booksPerRow, esc, renderGrid, renderShelfRows, renderShelves, renderTable } from './shelf.js';
-import { initDetail, openDrawer, workForm } from './detail.js';
+import { closeDrawer, initDetail, openDrawer, workForm } from './detail.js';
 import { clickItem, initSelect, isSelecting, paint } from './select.js';
 import { initPdfImport } from './pdf-import.js';
 
@@ -36,7 +36,7 @@ if (savedTheme === 'light' || savedTheme === 'dark') {
 
 const DEFAULTS = {
   page: 'collection', view: 'shelf', sort: 'year', desc: true, grouped: true, all: false, contents: false,
-  hide: [], edition: [], type: [], setting: [], publisher: [], ymin: '', ymax: '', owned: false, not_physically_owned: false, pdf: false, no_pdf: false, q: '',
+  hide: [], edition: [], type: [], setting: [], publisher: [], ymin: '', ymax: '', owned: false, not_physically_owned: false, pdf: false, no_pdf: false, q: '', book: '',
 };
 let state = { ...DEFAULTS };
 let meta = null;
@@ -81,6 +81,7 @@ function readHash() {
   s.ymin = p.get('ymin') || '';
   s.ymax = p.get('ymax') || '';
   s.q = p.get('q') || '';
+  s.book = p.get('book') || '';
   return s;
 }
 
@@ -117,16 +118,56 @@ function buildChecklists() {
   if (meta.year_min) { $('#year-min').placeholder = meta.year_min; $('#year-max').placeholder = meta.year_max; }
 }
 
+function filterChecklist(key) {
+  const input = $(`[data-checklist-filter="${key}"]`);
+  const term = (input?.value || '').trim().toLowerCase();
+  $$(`#${key}-list .check`).forEach(label => {
+    label.hidden = Boolean(term) && !label.textContent.toLowerCase().includes(term);
+  });
+}
+
 function buildCatalogChecklist(key, names, blankLabel) {
   const choices = [...new Set([...names, ...state[key]])]
     .filter(Boolean).sort((a, b) => a.localeCompare(b));
   $(`#${key}-list`).innerHTML = ['', ...choices].map(name => `
     <label class="check"><input type="checkbox" data-list="${key}" value="${esc(name)}">${esc(name || blankLabel)}</label>`).join('');
+  filterChecklist(key);
 }
 
 function buildCatalogChecklists() {
   buildCatalogChecklist('setting', meta.settings, 'No setting set');
   buildCatalogChecklist('publisher', meta.publishers, 'None');
+}
+
+function renderActiveFilters() {
+  const host = $('#active-filters');
+  if (!host) return;
+  const chips = [];
+  const chip = (label, key, val = '') =>
+    `<button type="button" class="filter-chip" data-remove-filter="${esc(key)}" data-remove-val="${esc(val)}" title="Remove filter">${esc(label)} <span aria-hidden="true">×</span></button>`;
+  if (state.q) chips.push(chip(`Search: “${state.q}”`, 'q'));
+  if (state.owned) chips.push(chip('Physically owned', 'owned'));
+  if (state.not_physically_owned) chips.push(chip('Not physically owned', 'not_physically_owned'));
+  if (state.pdf) chips.push(chip('Has linked PDF', 'pdf'));
+  if (state.no_pdf) chips.push(chip('Has No Linked PDF', 'no_pdf'));
+  if (state.all) chips.push(chip('Every release', 'all'));
+  if (state.contents) chips.push(chip('Box set contents', 'contents'));
+  if (state.ymin || state.ymax) {
+    const range = state.ymin && state.ymax ? `${state.ymin}–${state.ymax}` : state.ymin ? `From ${state.ymin}` : `To ${state.ymax}`;
+    chips.push(chip(`Year: ${range}`, 'year'));
+  }
+  state.edition.forEach(v => chips.push(chip(v, 'edition', v)));
+  state.type.forEach(v => chips.push(chip(v, 'type', v)));
+  state.setting.forEach(v => chips.push(chip(`Setting: ${v || 'No setting set'}`, 'setting', v)));
+  state.publisher.forEach(v => chips.push(chip(`Publisher: ${v || 'None'}`, 'publisher', v)));
+  $$('[data-hide]:checked').forEach(c => {
+    const text = c.closest('label')?.textContent.trim();
+    if (text) chips.push(chip(text, 'hide', c.dataset.hide));
+  });
+  host.hidden = !chips.length;
+  host.innerHTML = chips.length
+    ? chips.join('') + (chips.length > 1 ? '<button type="button" class="link" data-remove-filter="all-filters">Clear all</button>' : '')
+    : '';
 }
 
 function syncControls() {
@@ -158,6 +199,7 @@ function syncControls() {
     badge.textContent = count ? String(count) : '';
     badge.hidden = !count;
   });
+  renderActiveFilters();
 }
 
 function bindControls() {
@@ -185,6 +227,37 @@ function bindControls() {
   }
   let t;
   $('#search').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => update({ q: e.target.value.trim() }), 200); });
+  $('#search').addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if ($('#search').value) { $('#search').value = ''; clearTimeout(t); update({ q: '' }); }
+    else $('#search').blur();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey
+        && state.page === 'collection' && !document.querySelector('dialog[open]')
+        && $('#drawer').hidden && !e.target.closest('input, textarea, select, [contenteditable]')) {
+      e.preventDefault();
+      $('#search').focus();
+      $('#search').select();
+    }
+  });
+  $$('[data-checklist-filter]').forEach(input => {
+    input.addEventListener('input', () => filterChecklist(input.dataset.checklistFilter));
+  });
+  $('#active-filters').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-remove-filter]');
+    if (!btn) return;
+    const key = btn.dataset.removeFilter;
+    const val = btn.dataset.removeVal;
+    if (key === 'all-filters') return update({ ...DEFAULTS, view: state.view, sort: state.sort, desc: state.desc, grouped: state.grouped });
+    if (key === 'year') return update({ ymin: '', ymax: '' });
+    if (key === 'hide') {
+      const kinds = val.split('|');
+      return update({ hide: state.hide.filter(k => !kinds.includes(k)) });
+    }
+    if (Array.isArray(state[key])) return update({ [key]: state[key].filter(v => v !== val) });
+    update({ [key]: DEFAULTS[key] });
+  });
 
   $$('[data-hide]').forEach(c => c.addEventListener('change', () => {
     const kinds = c.dataset.hide.split('|');
@@ -570,8 +643,8 @@ async function load() {
 
 function render() {
   const el = $('#content');
-  const filtered = JSON.stringify({ ...state, page: 0, view: 0, sort: 0, desc: 0, grouped: 0 }) !==
-    JSON.stringify({ ...DEFAULTS, page: 0, view: 0, sort: 0, desc: 0, grouped: 0 });
+  const filtered = JSON.stringify({ ...state, page: 0, view: 0, sort: 0, desc: 0, grouped: 0, book: 0 }) !==
+    JSON.stringify({ ...DEFAULTS, page: 0, view: 0, sort: 0, desc: 0, grouped: 0, book: 0 });
   const singular = books.length === 1;
   const unit = state.all ? 'release' : 'book';
   const pdfSummary = state.pdf || state.no_pdf ? '' : ` · ${books.filter(b => b.has_pdf).length} with a linked PDF`;
@@ -600,6 +673,24 @@ function update(patch, reload = true) {
 function bindContent() {
   const content = $('#content');
   const activate = (e) => {
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) {
+      const ed = jumpBtn.dataset.jump;
+      const section = $$('#content .shelf[data-edition]').find(s => s.dataset.edition === ed);
+      if (!section) return;
+      if (section.classList.contains('collapsed')) section.querySelector('[data-collapse]')?.click();
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const collapseAllBtn = e.target.closest('[data-collapse-all]');
+    if (collapseAllBtn) {
+      const collapse = collapseAllBtn.dataset.collapseAll === 'collapse';
+      $$('#content .shelf[data-edition]').forEach(s => {
+        collapse ? collapsed.add(s.dataset.edition) : collapsed.delete(s.dataset.edition);
+      });
+      try { localStorage.setItem('collapsedShelves', JSON.stringify([...collapsed])); } catch { /* ignore */ }
+      return render();
+    }
     const collapseBtn = e.target.closest('[data-collapse]');
     if (collapseBtn) {
       const ed = collapseBtn.dataset.collapse;
@@ -618,6 +709,12 @@ function bindContent() {
             renderShelfRows(rowsEl, books.filter(b => b.edition === ed), { showAll: state.all });
             paint();
           }
+        }
+        const toggleAll = $('#content [data-collapse-all]');
+        if (toggleAll) {
+          const allCollapsed = $$('#content .shelf[data-edition]').every(s => s.classList.contains('collapsed'));
+          toggleAll.dataset.collapseAll = allCollapsed ? 'expand' : 'collapse';
+          toggleAll.textContent = allCollapsed ? 'Expand all' : 'Collapse all';
         }
         return;
       }
@@ -690,7 +787,20 @@ export function toast(msg, isError = false) {
   buildChecklists();
   bindControls();
   bindContent();
-  initDetail({ meta, onChange: reloadCollection, toast });
+  initDetail({
+    meta,
+    onChange: reloadCollection,
+    toast,
+    onDrawerChange: (workId) => {
+      const next = workId || '';
+      if (state.book !== next) { state.book = next; writeHash(); }
+    },
+    onFilter: (patch) => {
+      closeDrawer();
+      setActivePage('collection');
+      update({ ...DEFAULTS, view: state.view, sort: state.sort, desc: state.desc, grouped: state.grouped, ...patch });
+    },
+  });
   initSelect({ meta, toast, reload: reloadCollection });
   syncControls();
   window.addEventListener('hashchange', () => {
@@ -699,6 +809,8 @@ export function toast(msg, isError = false) {
     syncControls();
     setActivePage(state.page);
     load();
+    if (state.book && state.page === 'collection') openDrawer(state.book);
+    else if (!state.book && !$('#drawer').hidden) closeDrawer();
   });
   // Re-flow shelf rows when the window width changes the number of covers per row.
   let resizeTimer;
@@ -710,5 +822,6 @@ export function toast(msg, isError = false) {
       if (n !== lastPerRow) { lastPerRow = n; render(); }
     }, 120);
   });
-  load();
+  await load();
+  if (state.book && state.page === 'collection') openDrawer(state.book);
 })();

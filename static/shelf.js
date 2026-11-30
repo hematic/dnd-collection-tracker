@@ -121,7 +121,14 @@ export function renderShelves(el, books, { editions, showAll, grouped, collapsed
     .concat(companionShelves.filter(e => editions.includes(e)));
   const byEd = new Map(order.map(e => [e, []]));
   for (const b of books) (byEd.get(b.edition) || byEd.set(b.edition, []).get(b.edition)).push(b);
-  el.innerHTML = [...byEd].filter(([, list]) => list.length).map(([ed, list]) => {
+  const sections = [...byEd].filter(([, list]) => list.length);
+  const allCollapsed = sections.every(([ed]) => collapsed.has(ed));
+  const jumpBar = sections.length > 1 ? `
+    <nav class="edition-jump" aria-label="Jump to edition">
+      ${sections.map(([ed]) => `<button type="button" class="jump-pill" data-jump="${esc(ed)}"><span class="swatch" style="background:${EDITION_COLORS[ed] || '#555'}"></span>${esc(ed)}</button>`).join('')}
+      <button type="button" class="link jump-toggle" data-collapse-all="${allCollapsed ? 'expand' : 'collapse'}">${allCollapsed ? 'Expand all' : 'Collapse all'}</button>
+    </nav>` : '';
+  el.innerHTML = jumpBar + sections.map(([ed, list]) => {
     const color = EDITION_COLORS[ed] || '#555';
     const hc = list.filter(b => b.own_hc).length;
     const pdf = list.filter(b => b.own_pdf).length;

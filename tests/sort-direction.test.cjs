@@ -147,3 +147,14 @@ test('inventory export keeps its independent scope and edition', () => {
     assert.equal(app.exportUrl(), `/api/export.csv?scope=${scope}&edition=Other`);
   }
 });
+
+test('deep-linked book drawer state survives URL hash round trips', () => {
+  const app = urlState();
+  app.setState({ ...app.DEFAULTS, book: '2e-lna3-prince-of-lankhmar' });
+  app.writeHash();
+  assert.equal(app.location.hash, '#book=2e-lna3-prince-of-lankhmar');
+  assert.equal(urlState(app.location.hash).readHash().book, '2e-lna3-prince-of-lankhmar');
+  app.setState({ ...app.DEFAULTS });
+  app.writeHash();
+  assert.equal(app.location.hash, '');
+});

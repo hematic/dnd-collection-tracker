@@ -164,6 +164,11 @@ button { cursor: pointer; }
 .filter-group > .check:first-of-type,
 .filter-group > .row { margin-top: 8px; }
 .group-clear { margin: 8px 0 4px; }
+.checklist-filter {
+  width: 100%; margin: 8px 0 2px; padding: 5px 8px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg); font-size: 12.5px;
+}
 .filter-group .check { font-size: 13px; }
 .export-field { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
 .export-field select { display: block; width: 100%; margin-top: 3px; }
@@ -263,8 +268,33 @@ body.pdf-mode #filters, body.pdf-mode #toggle-filters { display: none !important
   .has-search .pdf-search-editions { margin-top: 0; }
 }
 
+/* ---------- active filter chips & edition jump bar ---------- */
+.active-filters {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: 0 0 10px;
+}
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--chip);
+  font-size: 12px; color: var(--ink);
+}
+.filter-chip:hover { border-color: var(--accent); }
+.edition-jump {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+}
+.jump-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel);
+  font-size: 12.5px; color: var(--ink);
+}
+.jump-pill:hover, .jump-pill:focus-visible { border-color: var(--accent); outline: none; }
+.jump-toggle { margin-left: auto; font-size: 12.5px; }
+
 /* ---------- bookshelves ---------- */
-.shelf { margin-bottom: 40px; }
+.shelf { margin-bottom: 40px; scroll-margin-top: calc(var(--topbar-h) + var(--collection-toolbar-h, 0px) + 6px); }
 .shelf-head {
   position: sticky; top: calc(var(--topbar-h) + var(--collection-toolbar-h, 0px) - 6px); z-index: 5;
   display: flex; align-items: baseline; gap: 14px;
@@ -434,11 +464,17 @@ table.books tbody tr { cursor: pointer; }
   border-radius: 3px; text-align: left; cursor: copy;
 }
 .drawer .copyable:hover, .drawer .copyable:focus-visible { background: var(--line); text-decoration: underline dotted; }
+.drawer .meta-filter {
+  margin-left: 6px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 999px;
+  background: none; color: var(--muted); font-size: 11px; vertical-align: middle;
+}
+.drawer .meta-filter:hover, .drawer .meta-filter:focus-visible { color: var(--ink); border-color: var(--accent); outline: none; }
 .drawer .close { position: absolute; top: 12px; right: 12px; }
-.drawer .drawer-nav { position: absolute; top: 12px; right: 50px; display: flex; gap: 4px; }
+.drawer .drawer-nav { position: absolute; top: 12px; right: 50px; display: flex; align-items: center; gap: 4px; }
+.drawer .drawer-pos { font-size: 12px; color: var(--muted); margin-right: 4px; white-space: nowrap; }
 .drawer .drawer-nav .icon-btn { font-size: 20px; line-height: 1; }
 .drawer .drawer-nav .icon-btn:disabled { opacity: .35; cursor: default; }
-.drawer.has-nav .drawer-title-row { margin-right: 112px; }
+.drawer.has-nav .drawer-title-row { margin-right: 175px; }
 .drawer h3 { margin: 22px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .drawer .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .release {
@@ -664,7 +700,7 @@ body.selecting main { padding-bottom: 90px; }
 .whoami { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .whoami:empty { display: none; }
 .readonly #select-mode, .readonly #add-set, .readonly #add-book,
-.readonly .drawer [data-act]:not([data-act="open-pdf"]):not([data-act="open-ext"]):not([data-act="open-work"]):not([data-act="open-child-pdf"]):not([data-act="close"]):not([data-act="copy"]):not([data-act="nav"]),
+.readonly .drawer [data-act]:not([data-act="open-pdf"]):not([data-act="open-ext"]):not([data-act="open-work"]):not([data-act="open-child-pdf"]):not([data-act="close"]):not([data-act="copy"]):not([data-act="nav"]):not([data-act="filter"]),
 .readonly .drawer [data-pdf-form], .readonly .drawer .pdf-path, .readonly .drawer label.secondary { display: none !important; }
 .readonly .drawer .flags { pointer-events: none; opacity: .8; }
 .no-external [data-act="open-ext"] { display: none !important; }

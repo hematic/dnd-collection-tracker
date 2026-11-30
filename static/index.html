@@ -96,12 +96,14 @@
 
       <details class="filter-group" data-filter-group="setting">
         <summary>Setting <span class="filter-count" data-count-for="setting" hidden></span></summary>
+        <input type="search" class="checklist-filter" data-checklist-filter="setting" placeholder="Filter settings…" aria-label="Filter settings">
         <button class="link group-clear" data-clear="setting">Clear selection</button>
         <div id="setting-list" class="checklist"></div>
       </details>
 
       <details class="filter-group" data-filter-group="publisher">
         <summary>Publisher <span class="filter-count" data-count-for="publisher" hidden></span></summary>
+        <input type="search" class="checklist-filter" data-checklist-filter="publisher" placeholder="Filter publishers…" aria-label="Filter publishers">
         <button class="link group-clear" data-clear="publisher">Clear selection</button>
         <div id="publisher-list" class="checklist"></div>
       </details>
@@ -128,7 +130,7 @@
     <main id="main">
       <div id="collection-page">
       <div class="collection-toolbar">
-        <input id="search" type="search" placeholder="Search title, code, module, ISBN, setting…" autocomplete="off">
+        <input id="search" type="search" placeholder="Search title, code, module, ISBN, setting… (/)" autocomplete="off">
         <button id="toggle-filters" class="icon-btn" aria-label="Show filters" aria-expanded="false" aria-controls="filters" title="Filters">☰</button>
         <div class="collection-toolbar-end">
           <div class="collection-actions">
@@ -146,6 +148,7 @@
           </div>
         </div>
       </div>
+      <div id="active-filters" class="active-filters" hidden></div>
       <div id="content"></div>
       </div>
       <section id="pdf-search-page" class="pdf-search-page" hidden aria-labelledby="pdf-search-title">

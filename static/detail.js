@@ -29,6 +29,7 @@ export function closeDrawer() {
   drawerSeq++;
   drawer().hidden = true;
   backdrop().hidden = true;
+  ctx?.onDrawerChange?.(null);
 }
 
 function shelfItems() {
@@ -39,7 +40,7 @@ function shelfItems() {
 function shelfNeighbours() {
   const items = shelfItems();
   const i = items.findIndex(el => el.dataset.release === shelfKey);
-  return i < 0 ? {} : { prev: items[i - 1], next: items[i + 1] };
+  return i < 0 ? {} : { prev: items[i - 1], next: items[i + 1], index: i, total: items.length };
 }
 
 function stepShelf(dir) {
@@ -116,11 +117,13 @@ function renderDrawer(work, focusReleaseId) {
     || work.releases.find(r => r.is_primary) || work.releases[0];
   const productCode = work.releases.find(r => r.is_primary)?.product_code;
   const copyable = (value, label) => `<button type="button" class="copyable" data-act="copy" data-copy="${esc(value)}" data-label="${esc(label)}" title="Click to copy">${esc(value)}</button>`;
+  const filterBtn = (key, value) => `<button type="button" class="meta-filter" data-act="filter" data-filter-key="${esc(key)}" data-filter-val="${esc(value)}" title="Show all ${esc(value)} books">Filter</button>`;
   const el = drawer();
-  const { prev, next } = shelfNeighbours();
+  const { prev, next, index, total } = shelfNeighbours();
   const navTitle = (item) => item.querySelector('.caption .t, td')?.textContent.trim() || '';
   const nav = prev || next ? `
     <div class="drawer-nav">
+      <span class="drawer-pos" aria-label="Book ${index + 1} of ${total}">${index + 1} / ${total}</span>
       <button class="icon-btn" data-act="nav" data-dir="-1" aria-label="Previous book" title="${prev ? `Previous: ${esc(navTitle(prev))} (←)` : 'First book'}" ${prev ? '' : 'disabled'}>‹</button>
       <button class="icon-btn" data-act="nav" data-dir="1" aria-label="Next book" title="${next ? `Next: ${esc(navTitle(next))} (→)` : 'Last book'}" ${next ? '' : 'disabled'}>›</button>
     </div>` : '';
@@ -134,12 +137,12 @@ function renderDrawer(work, focusReleaseId) {
           <h2>${copyable(work.title, 'Book title')}</h2>
         </div>
         <dl class="meta">
-          <dt>Edition</dt><dd>${esc(work.edition)}</dd>
-          <dt>Type</dt><dd>${work.book_type ? copyable(work.book_type, 'Type') : '—'}</dd>
+          <dt>Edition</dt><dd>${esc(work.edition)} ${filterBtn('edition', work.edition)}</dd>
+          <dt>Type</dt><dd>${work.book_type ? `${copyable(work.book_type, 'Type')} ${filterBtn('type', work.book_type)}` : '—'}</dd>
           <dt>First published</dt><dd>${esc(work.first_year ?? '—')}</dd>
           <dt>Product code</dt><dd>${productCode ? copyable(productCode, 'Product code') : '—'}</dd>
           ${work.module ? `<dt>Module</dt><dd>${copyable(work.module, 'Module')}</dd>` : ''}
-          ${work.setting ? `<dt>Setting</dt><dd>${copyable(work.setting, 'Setting')}</dd>` : ''}
+          ${work.setting ? `<dt>Setting</dt><dd>${copyable(work.setting, 'Setting')} ${filterBtn('setting', work.setting)}</dd>` : ''}
           ${work.parent ? `<dt>Part of</dt><dd><a href="#" data-act="open-work" data-id="${esc(work.parent.id)}">📦 ${esc(work.parent.title)}</a></dd>` : ''}
           <dt>Releases</dt><dd>${work.releases.length}</dd>
           ${work.source === 'user' ? '<dt>Source</dt><dd>Added or edited by you</dd>' : ''}
@@ -164,6 +167,7 @@ function renderDrawer(work, focusReleaseId) {
   el.hidden = false;
   backdrop().hidden = false;
   el.scrollTop = 0;
+  ctx?.onDrawerChange?.(work.id);
   document.getElementById('focus-release')?.scrollIntoView({ block: 'nearest' });
 
   el.onclick = (e) => handleClick(e, work);
@@ -211,6 +215,7 @@ async function handleClick(e, work) {
     switch (btn.dataset.act) {
       case 'close': return closeDrawer();
       case 'nav': return stepShelf(Number(btn.dataset.dir));
+      case 'filter': return ctx.onFilter?.({ [btn.dataset.filterKey]: [btn.dataset.filterVal] });
       case 'copy':
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable in this browser');
         await navigator.clipboard.writeText(btn.dataset.copy);
