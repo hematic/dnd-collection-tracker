@@ -660,7 +660,7 @@ body.selecting main { padding-bottom: 90px; }
 .whoami { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .whoami:empty { display: none; }
 .readonly #select-mode, .readonly #add-set, .readonly #add-book,
-.readonly .drawer [data-act]:not([data-act="open-pdf"]):not([data-act="open-ext"]):not([data-act="open-work"]):not([data-act="open-child-pdf"]):not([data-act="close"]),
+.readonly .drawer [data-act]:not([data-act="open-pdf"]):not([data-act="open-ext"]):not([data-act="open-work"]):not([data-act="open-child-pdf"]):not([data-act="close"]):not([data-act="copy"]):not([data-act="copy-title"]),
 .readonly .drawer [data-pdf-form], .readonly .drawer .pdf-path, .readonly .drawer label.secondary { display: none !important; }
 .readonly .drawer .flags { pointer-events: none; opacity: .8; }
 .no-external [data-act="open-ext"] { display: none !important; }
