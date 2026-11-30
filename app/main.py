@@ -10,6 +10,7 @@ import re
 import sqlite3
 import stat
 from collections.abc import Callable
+from datetime import date
 from io import StringIO
 from itertools import groupby
 from pathlib import Path
@@ -21,7 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 
-from . import covers, db, pdf_import, pdf_indexer, seed, settings
+from . import backup, covers, db, pdf_import, pdf_indexer, seed, settings
 from .version import APP_VERSION
 
 STATIC_DIR = db.ROOT / "static"
@@ -433,6 +434,39 @@ def _csv_cell(value):
     if isinstance(value, str) and value.lstrip(" \t\r\n").startswith(("=", "+", "-", "@")):
         return "'" + value
     return value
+
+
+@app.get("/api/backup.json")
+def export_backup(request: Request):
+    """Download a JSON backup of user-owned data (ownership, notes, custom entries, PDF links)."""
+    if not settings.can_edit(request):
+        raise HTTPException(403, "You have read-only access to this collection.")
+    payload = backup.export_user_data()
+    filename = f"dnd-collection-backup-{date.today().isoformat()}.json"
+    return Response(
+        content=json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+        media_type="application/json; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "private, no-store",
+        },
+    )
+
+
+@app.post("/api/backup/import")
+async def import_backup(file: UploadFile = File(...)):
+    """Restore/merge a JSON user-data backup into the current collection."""
+    raw = await file.read(backup.MAX_IMPORT_BYTES + 1)
+    if len(raw) > backup.MAX_IMPORT_BYTES:
+        raise HTTPException(422, "Backup file is larger than 20 MB")
+    try:
+        payload = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise HTTPException(422, f"Invalid JSON backup file: {exc}") from exc
+    try:
+        return backup.import_user_data(payload)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.get("/api/works/{work_id}")

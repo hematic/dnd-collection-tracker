@@ -48,6 +48,11 @@ export const api = {
     fd.append('file', file);
     return request('POST', `/api/releases/${enc(id)}/cover`, fd, true);
   },
+  importBackup: (file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return request('POST', '/api/backup/import', fd, true);
+  },
   resetCover: (id) => request('DELETE', `/api/releases/${enc(id)}/cover`),
   openExternal: (id) => request('POST', `/api/releases/${enc(id)}/open-external`),
   bulk: (body) => request('POST', '/api/bulk', body),

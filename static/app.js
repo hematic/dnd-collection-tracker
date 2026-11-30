@@ -276,6 +276,25 @@ function bindControls() {
   $('#reset').addEventListener('click', () => update({ ...DEFAULTS, view: state.view }));
   $('#export-scope').addEventListener('change', syncControls);
   $('#export-edition').addEventListener('change', syncControls);
+  $('#import-backup').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!confirm(`Restore user data from "${file.name}"? Matching ownership, notes, custom books, and PDF links will be updated.`)) return;
+    try {
+      const r = await api.importBackup(file);
+      const parts = [
+        `${r.works_applied} book${r.works_applied === 1 ? '' : 's'}`,
+        `${r.releases_applied} release${r.releases_applied === 1 ? '' : 's'}`,
+        r.deletions_applied ? `${r.deletions_applied} deletion${r.deletions_applied === 1 ? '' : 's'}` : '',
+      ].filter(Boolean).join(', ');
+      const warn = r.skipped_pdf_paths ? ` (${r.skipped_pdf_paths} PDF path${r.skipped_pdf_paths === 1 ? '' : 's'} outside library skipped)` : '';
+      toast(`Backup restored: ${parts}${warn}`, Boolean(r.skipped_pdf_paths));
+      await reloadCollection();
+    } catch (err) {
+      toast(`Backup restore failed: ${err.message}`, true);
+    }
+  });
   const filters = $('#filters');
   const toggleFilters = (open) => {
     filters.classList.toggle('open', open);

@@ -1,0 +1,321 @@
+"""JSON export and restore of user-owned collection data."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any
+
+from . import covers, db, pdf_indexer, settings
+from .version import APP_VERSION
+
+FORMAT = "dnd-collection-tracker-backup"
+VERSION = 1
+MAX_IMPORT_BYTES = 20 * 1024 * 1024
+
+
+def export_user_data() -> dict[str, Any]:
+    """Export all user-owned data (edits, custom books/releases, ownership, notes, PDF links, deletions)."""
+    with db.connect(read_only=True) as conn:
+        user_works = [
+            dict(row)
+            for row in conn.execute(
+                "SELECT id, title, edition, book_type, first_year, setting, module, notes, "
+                "primary_release_override, parent_id, source "
+                "FROM work WHERE source = 'user' ORDER BY id"
+            )
+        ]
+        catalog_work_overrides = [
+            {
+                "id": row["id"],
+                "source": "catalog",
+                "notes": row["notes"],
+                "primary_release_override": row["primary_release_override"],
+                **({"module": ""} if row["module"] == "" else {}),
+            }
+            for row in conn.execute(
+                "SELECT id, notes, primary_release_override, module FROM work "
+                "WHERE source = 'catalog' AND ("
+                "TRIM(COALESCE(notes, '')) != '' OR primary_release_override = 1 OR module = ''"
+                ") ORDER BY id"
+            )
+        ]
+
+        user_releases = [
+            dict(row)
+            for row in conn.execute(
+                "SELECT id, work_id, release_kind, label, year, publisher, product_code, isbn, "
+                "is_primary, pdf_path, owned_physical, owned_pdf, notes, source "
+                "FROM release WHERE source = 'user' ORDER BY id"
+            )
+        ]
+        catalog_release_overrides = [
+            {
+                "id": row["id"],
+                "work_id": row["work_id"],
+                "source": "catalog",
+                "is_primary": row["is_primary"],
+                "pdf_path": row["pdf_path"],
+                "owned_physical": row["owned_physical"],
+                "owned_pdf": row["owned_pdf"],
+                "notes": row["notes"],
+            }
+            for row in conn.execute(
+                "SELECT r.id, r.work_id, r.is_primary, r.pdf_path, r.owned_physical, r.owned_pdf, r.notes "
+                "FROM release r JOIN work w ON w.id = r.work_id "
+                "WHERE r.source = 'catalog' AND ("
+                "r.owned_physical = 1 OR r.owned_pdf = 1 OR r.pdf_path IS NOT NULL "
+                "OR TRIM(COALESCE(r.notes, '')) != '' OR w.primary_release_override = 1"
+                ") ORDER BY r.id"
+            )
+        ]
+
+        deletions = [
+            {"entity_type": row["entity_type"], "entity_id": row["entity_id"]}
+            for row in conn.execute(
+                "SELECT entity_type, entity_id FROM catalog_deletion ORDER BY entity_type, entity_id"
+            )
+        ]
+
+    return {
+        "format": FORMAT,
+        "version": VERSION,
+        "app_version": APP_VERSION,
+        "exported_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "works": [*user_works, *catalog_work_overrides],
+        "releases": [*user_releases, *catalog_release_overrides],
+        "deletions": deletions,
+    }
+
+
+def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict]]:
+    if not isinstance(payload, dict):
+        raise ValueError("Backup file must contain a JSON object")
+    if payload.get("format") != FORMAT:
+        raise ValueError("Not a D&D Collection Tracker backup file")
+    if payload.get("version") != VERSION:
+        raise ValueError(f"Unsupported backup format version: {payload.get('version')!r}")
+
+    works = payload.get("works", [])
+    releases = payload.get("releases", [])
+    deletions = payload.get("deletions", [])
+    if not isinstance(works, list) or not isinstance(releases, list) or not isinstance(deletions, list):
+        raise ValueError("Backup lists (works, releases, deletions) must be JSON arrays")
+
+    for w in works:
+        if not isinstance(w, dict) or not isinstance(w.get("id"), str) or not w["id"].strip():
+            raise ValueError("Every work entry must have a non-empty string id")
+        if w.get("source") == "user":
+            if not isinstance(w.get("title"), str) or not w["title"].strip():
+                raise ValueError(f"Work {w['id']!r} is missing a title")
+            if w.get("edition") not in db.EDITIONS:
+                raise ValueError(f"Unknown edition {w.get('edition')!r} for work {w['id']!r}")
+            if w.get("book_type") not in db.BOOK_TYPES:
+                raise ValueError(f"Unknown book type {w.get('book_type')!r} for work {w['id']!r}")
+
+    for r in releases:
+        if (
+            not isinstance(r, dict)
+            or not isinstance(r.get("id"), str)
+            or not r["id"].strip()
+            or not isinstance(r.get("work_id"), str)
+            or not r["work_id"].strip()
+        ):
+            raise ValueError("Every release entry must have non-empty string id and work_id")
+        if r.get("source") == "user":
+            kind = r.get("release_kind") or "Original"
+            if kind not in db.RELEASE_KINDS:
+                raise ValueError(f"Unknown release kind {kind!r} for release {r['id']!r}")
+
+    for d in deletions:
+        if (
+            not isinstance(d, dict)
+            or d.get("entity_type") not in ("work", "release")
+            or not isinstance(d.get("entity_id"), str)
+            or not d["entity_id"].strip()
+        ):
+            raise ValueError("Invalid deletion entry in backup")
+
+    return works, releases, deletions
+
+
+def _safe_pdf_path(raw: Any) -> tuple[str | None, bool]:
+    """Return (stored_path, skipped). Rejects paths outside PDF_ROOT when a library is configured."""
+    if not raw or not isinstance(raw, str):
+        return None, False
+    raw = raw.strip()
+    if not raw:
+        return None, False
+    if settings.PDF_ROOT and settings.local_path(raw) is None:
+        return None, True
+    return raw, False
+
+
+def import_user_data(payload: Any) -> dict[str, int]:
+    """Merge a JSON backup into the current database inside a single transaction."""
+    works, releases, deletions = _validate_payload(payload)
+    works_applied = 0
+    releases_applied = 0
+    deletions_applied = 0
+    skipped_pdf_paths = 0
+
+    with db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        redirects = dict(conn.execute("SELECT old_id, work_id FROM catalog_work_redirect"))
+
+        def resolve_work(wid: str) -> str:
+            return redirects.get(wid, wid)
+
+        # Insert/update top-level works before child works so parent_id foreign keys succeed.
+        ordered_works = sorted(works, key=lambda w: bool(w.get("parent_id")))
+        for w in ordered_works:
+            wid = resolve_work(w["id"])
+            if w.get("source") == "user":
+                parent_id = resolve_work(w["parent_id"]) if w.get("parent_id") else None
+                if parent_id == wid or (
+                    parent_id and not conn.execute("SELECT 1 FROM work WHERE id = ?", (parent_id,)).fetchone()
+                ):
+                    parent_id = None
+                conn.execute(
+                    """INSERT INTO work (
+                           id, title, edition, book_type, first_year, setting, module,
+                           notes, primary_release_override, parent_id, source
+                       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')
+                       ON CONFLICT(id) DO UPDATE SET
+                           title = excluded.title,
+                           edition = excluded.edition,
+                           book_type = excluded.book_type,
+                           first_year = excluded.first_year,
+                           setting = excluded.setting,
+                           module = excluded.module,
+                           notes = excluded.notes,
+                           primary_release_override = excluded.primary_release_override,
+                           parent_id = excluded.parent_id,
+                           source = 'user'""",
+                    (
+                        wid,
+                        w["title"].strip(),
+                        w["edition"],
+                        w["book_type"],
+                        w.get("first_year"),
+                        w.get("setting"),
+                        w.get("module"),
+                        w.get("notes"),
+                        int(bool(w.get("primary_release_override"))),
+                        parent_id,
+                    ),
+                )
+                works_applied += 1
+            else:
+                updates = ["notes = ?", "primary_release_override = ?"]
+                params: list[Any] = [w.get("notes"), int(bool(w.get("primary_release_override")))]
+                if "module" in w and w["module"] == "":
+                    updates.append("module = ''")
+                params.append(wid)
+                cur = conn.execute(f"UPDATE work SET {', '.join(updates)} WHERE id = ?", params)
+                if cur.rowcount:
+                    works_applied += 1
+
+        for r in releases:
+            wid = resolve_work(r["work_id"])
+            if not conn.execute("SELECT 1 FROM work WHERE id = ?", (wid,)).fetchone():
+                continue
+            rid = r["id"]
+            existing = conn.execute("SELECT pdf_path FROM release WHERE id = ?", (rid,)).fetchone()
+            pdf_path, skipped = _safe_pdf_path(r.get("pdf_path"))
+            if skipped:
+                skipped_pdf_paths += 1
+                # Preserve any already-linked valid PDF on this machine if the backup path was rejected.
+                pdf_path = existing["pdf_path"] if existing else None
+
+            if r.get("source") == "user":
+                conn.execute(
+                    """INSERT INTO release (
+                           id, work_id, release_kind, label, year, publisher, product_code, isbn,
+                           is_primary, pdf_path, owned_physical, owned_pdf, notes, source
+                       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')
+                       ON CONFLICT(id) DO UPDATE SET
+                           work_id = excluded.work_id,
+                           release_kind = excluded.release_kind,
+                           label = excluded.label,
+                           year = excluded.year,
+                           publisher = excluded.publisher,
+                           product_code = excluded.product_code,
+                           isbn = excluded.isbn,
+                           is_primary = excluded.is_primary,
+                           pdf_path = excluded.pdf_path,
+                           owned_physical = excluded.owned_physical,
+                           owned_pdf = excluded.owned_pdf,
+                           notes = excluded.notes,
+                           source = 'user'""",
+                    (
+                        rid,
+                        wid,
+                        r.get("release_kind") or "Original",
+                        r.get("label"),
+                        r.get("year"),
+                        r.get("publisher"),
+                        r.get("product_code"),
+                        r.get("isbn"),
+                        int(bool(r.get("is_primary"))),
+                        pdf_path,
+                        int(bool(r.get("owned_physical"))),
+                        int(bool(r.get("owned_pdf"))),
+                        r.get("notes"),
+                    ),
+                )
+                releases_applied += 1
+            else:
+                cur = conn.execute(
+                    "UPDATE release SET owned_physical = ?, owned_pdf = ?, pdf_path = ?, notes = ?, "
+                    "is_primary = ? WHERE id = ? AND work_id = ?",
+                    (
+                        int(bool(r.get("owned_physical"))),
+                        int(bool(r.get("owned_pdf"))),
+                        pdf_path,
+                        r.get("notes"),
+                        int(bool(r.get("is_primary"))),
+                        rid,
+                        wid,
+                    ),
+                )
+                if cur.rowcount:
+                    releases_applied += 1
+
+            if existing and existing["pdf_path"] != pdf_path:
+                pdf_indexer.clear_release_index(conn, rid)
+
+        for d in deletions:
+            etype, eid = d["entity_type"], d["entity_id"]
+            conn.execute(
+                "INSERT OR IGNORE INTO catalog_deletion (entity_type, entity_id) VALUES (?, ?)",
+                (etype, eid),
+            )
+            if etype == "work":
+                for row in conn.execute("SELECT id FROM release WHERE work_id = ?", (eid,)).fetchall():
+                    covers.remove(row["id"])
+                conn.execute("DELETE FROM release WHERE work_id = ?", (eid,))
+                conn.execute("UPDATE work SET parent_id = NULL WHERE parent_id = ?", (eid,))
+                conn.execute("DELETE FROM work WHERE id = ?", (eid,))
+            else:
+                rel = conn.execute("SELECT work_id, is_primary FROM release WHERE id = ?", (eid,)).fetchone()
+                if rel:
+                    count = conn.execute(
+                        "SELECT COUNT(*) FROM release WHERE work_id = ?", (rel["work_id"],)
+                    ).fetchone()[0]
+                    if count > 1:
+                        covers.remove(eid)
+                        conn.execute("DELETE FROM release WHERE id = ?", (eid,))
+                        if rel["is_primary"]:
+                            replacement = conn.execute(
+                                "SELECT id FROM release WHERE work_id = ? ORDER BY year, id LIMIT 1",
+                                (rel["work_id"],),
+                            ).fetchone()
+                            if replacement:
+                                db.set_primary_release(conn, rel["work_id"], replacement["id"])
+            deletions_applied += 1
+
+    return {
+        "works_applied": works_applied,
+        "releases_applied": releases_applied,
+        "deletions_applied": deletions_applied,
+        "skipped_pdf_paths": skipped_pdf_paths,
+    }

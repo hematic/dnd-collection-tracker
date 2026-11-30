@@ -109,7 +109,7 @@
       </details>
 
       <details class="filter-group" data-filter-group="export">
-        <summary>Export <span class="filter-count" data-count-for="export" hidden></span></summary>
+        <summary>Export &amp; Backup <span class="filter-count" data-count-for="export" hidden></span></summary>
         <label class="export-field">Inventory
           <select id="export-scope">
             <option value="all">All books</option>
@@ -123,6 +123,11 @@
         </label>
         <p id="export-filtered-hint" class="rmeta" hidden>Uses the collection filters, sort order, and release options above.</p>
         <a id="export-csv" class="secondary wide export-download" href="/api/export.csv?scope=all" download>Download CSV</a>
+        <div class="backup-section">
+          <a id="export-backup" class="secondary wide export-download" href="/api/backup.json" download>Download JSON backup</a>
+          <label class="secondary wide export-download" style="cursor:pointer">Restore JSON backup<input id="import-backup" type="file" accept="application/json,.json" hidden></label>
+          <p class="rmeta">Saves ownership, notes, custom books, and PDF links. Uploaded covers and the PDF search index are not included.</p>
+        </div>
       </details>
 
     </aside>
@@ -280,8 +285,8 @@
       <p>Ownership is tracked per release (printing). Mark physical and PDF ownership separately in a book's details. By default, a book appears once using its shelf-default release; enable “Show every release separately” to see all printings.</p>
     </details>
     <details data-help-section="exports">
-      <summary>Exporting your inventory</summary>
-      <p>Open Export in the sidebar and choose “Current filtered view” to download just the matching collection entries, using the active filters, sort order, and release options. With “Show every release separately” enabled, each matching release gets its own CSV row. The separate export Edition control is disabled for this option because the collection's edition filters are used instead. You can also export the full inventory, physically owned books, or books not physically owned, optionally choosing one edition.</p>
+      <summary>Exporting &amp; backing up your inventory</summary>
+      <p>Open Export &amp; Backup in the sidebar and choose “Current filtered view” to download just the matching collection entries, using the active filters, sort order, and release options. With “Show every release separately” enabled, each matching release gets its own CSV row. The separate export Edition control is disabled for this option because the collection's edition filters are used instead. You can also export the full inventory, physically owned books, or books not physically owned, optionally choosing one edition. Editors can also download or restore a JSON backup of user-owned data (ownership flags, notes, custom books/releases, deletions, and PDF links).</p>
     </details>
     <details data-help-section="pdf-search">
       <summary>Searching PDF contents</summary>

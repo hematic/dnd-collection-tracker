@@ -173,6 +173,8 @@ button { cursor: pointer; }
 .export-field { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
 .export-field select { display: block; width: 100%; margin-top: 3px; }
 .filter-group #export-csv { margin-top: 10px; }
+.backup-section { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.backup-section .rmeta { margin: 2px 0 0; }
 .export-download { display: block; text-align: center; text-decoration: none; }
 .filters select { flex: 1; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
 .years input { width: 0; flex: 1; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
@@ -705,7 +707,7 @@ body.selecting .back-to-top { bottom: 76px; }
 /* ---------- read-only visitors / server mode ---------- */
 .whoami { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .whoami:empty { display: none; }
-.readonly #select-mode, .readonly #add-set, .readonly #add-book,
+.readonly #select-mode, .readonly #add-set, .readonly #add-book, .readonly .backup-section,
 .readonly .drawer [data-act]:not([data-act="open-pdf"]):not([data-act="open-ext"]):not([data-act="open-work"]):not([data-act="open-child-pdf"]):not([data-act="close"]):not([data-act="copy"]):not([data-act="nav"]):not([data-act="filter"]),
 .readonly .drawer [data-pdf-form], .readonly .drawer .pdf-path, .readonly .drawer label.secondary { display: none !important; }
 .readonly .drawer .flags { pointer-events: none; opacity: .8; }
