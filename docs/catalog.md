@@ -12,7 +12,7 @@ to [`data/catalog.json`](../data/catalog.json) in this format (`releases` is opt
 ```json
 {"id": "2e-my-book", "title": "My Book", "edition": "AD&D 2e", "type": "Sourcebook",
  "year": 1994, "code": "2150", "setting": "Forgotten Realms", "module": "FRQ1",
- "level_min": 1, "level_max": 3,
+ "level_min": 1, "level_max": 3, "series": "Avatar Trilogy", "series_order": 1,
  "description": "A one-sentence summary in your own words.",
  "releases": [
    {"key": "orig", "kind": "Original", "primary": true, "label": "First printing"},
@@ -42,7 +42,7 @@ Deleting a catalog book or release is permanent in your database: restarting or 
 
 ## Applying the catalog setting updates
 
-Product code, module and setting changes in 1.4.0, with sources: [catalog-changes-1.4.0.csv](./catalog-changes-1.4.0.csv). Adventure level ranges added in 1.7.0, with sources: [catalog-levels-1.7.0.csv](./catalog-levels-1.7.0.csv). Like setting updates, these refresh only catalog books you haven't edited; module numbers, blank level ranges, and blank settings are also filled on edited books.
+Product code, module and setting changes in 1.4.0, with sources: [catalog-changes-1.4.0.csv](./catalog-changes-1.4.0.csv). Adventure level ranges added in 1.7.0, with sources: [catalog-levels-1.7.0.csv](./catalog-levels-1.7.0.csv). Book series links added in 1.8.0, with sources: [catalog-series-1.8.0.csv](./catalog-series-1.8.0.csv). Like setting updates, these refresh only catalog books you haven't edited; module numbers, blank level ranges, blank series, and blank settings are also filled on edited books.
 
 Change lists: [1.1.6 (since 1.1.5)](./catalog-setting-changes-1.1.6.csv) · [1.1.5 (since 1.1.4)](./catalog-setting-changes-1.1.5.csv) · [1.1.4 (since 1.1.3)](./catalog-setting-changes-1.1.4.csv).
 
