@@ -347,6 +347,42 @@ class DatabaseOptimizationTests(unittest.TestCase):
         with db.connect() as conn:
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM pdf_index").fetchone()[0], 0)
 
+    def _finish_index(self, path):
+        stat = path.stat()
+        with db.connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO pdf_index (release_id, status, file_size, file_mtime_ns, page_count, "
+                "indexed_pages, ocr_pages) VALUES ('release', 'done', ?, ?, 1, 1, 1)",
+                (stat.st_size, stat.st_mtime_ns),
+            )
+            conn.execute("INSERT INTO pdf_text_page (release_id, page_number, text) VALUES ('release', 1, 'ocr')")
+
+    def test_relinking_a_moved_file_keeps_its_search_index_and_cover(self):
+        main.link_pdf("release", main.PdfIn(path=str(self.pdf_path)))
+        self._finish_index(self.pdf_path)
+        moved = self.pdf_path.with_name("TSR 9112 - Moved Book (1984).pdf")
+        self.pdf_path.rename(moved)
+        with patch.object(covers, "render_pdf_cover", side_effect=AssertionError("re-rendered")):
+            result = main.link_pdf("release", main.PdfIn(path=str(moved)))
+        release = result["releases"][0]
+        self.assertEqual(release["pdf_path"], str(moved))
+        self.assertTrue((db.COVERS_DIR / release["cover_path"]).is_file())
+        with db.connect() as conn:
+            self.assertEqual(conn.execute("SELECT status FROM pdf_index").fetchone()[0], "done")
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM pdf_text_page").fetchone()[0], 1)
+
+    def test_relinking_a_different_file_clears_its_search_index(self):
+        main.link_pdf("release", main.PdfIn(path=str(self.pdf_path)))
+        self._finish_index(self.pdf_path)
+        other = self.pdf_path.with_name("other.pdf")
+        with pymupdf.open() as document:
+            document.new_page().insert_text((72, 72), "A different book with different text.")
+            document.save(other)
+        main.link_pdf("release", main.PdfIn(path=str(other)))
+        with db.connect() as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM pdf_index").fetchone()[0], 0)
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM pdf_text_page").fetchone()[0], 0)
+
     def test_box_contents_use_one_release_query_for_all_children(self):
         with db.connect() as conn:
             for index in range(4):

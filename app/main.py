@@ -948,10 +948,12 @@ def _set_release_pdf(
 ) -> tuple[str, str | None]:
     warning = None
     rendered = None
+    file_stat = None
     with db.connect(read_only=True) as conn:
         rel = _get_release(conn, release_id)
         if validate is not None:
             validate(conn, False)
+        index = _index_identity(conn, release_id)
     if raw:
         p = settings.local_path(raw)
         if p is None:
@@ -963,7 +965,13 @@ def _set_release_pdf(
                 f"File not found: {raw}" + (f" (looked in {p})" if str(p) != raw else "")
             )
             raise HTTPException(422, detail)
-        if rel["cover_source"] != "upload":
+        try:
+            file_stat = p.stat()
+        except OSError:
+            file_stat = None
+        # The same file under a new name (a library reorganization) keeps its cover.
+        moved = _same_file(index, file_stat) and rel["cover_path"]
+        if rel["cover_source"] != "upload" and not moved:
             try:
                 rendered = covers.render_pdf_cover(str(p))
             except Exception:  # noqa: BLE001 - PDF linking can succeed without a cover
@@ -992,9 +1000,26 @@ def _set_release_pdf(
                 except Exception:  # noqa: BLE001 - PDF linked fine; cover is best-effort
                     logger.warning("Could not save the cover for release %s", release_id, exc_info=True)
                     warning = COVER_RENDER_WARNING
-        if not raw or old_path != raw:
+        # A moved or renamed file that is byte-for-byte the same size and age keeps its
+        # finished search index, so reorganizing a library doesn't redo hours of OCR.
+        if not raw or (old_path != raw and not _same_file(_index_identity(conn, release_id), file_stat)):
             pdf_indexer.clear_release_index(conn, release_id)
     return rel["work_id"], warning
+
+
+def _index_identity(conn: sqlite3.Connection, release_id: str) -> tuple[int, int] | None:
+    """The (size, mtime) of the file a release's finished search index was built from."""
+    row = conn.execute(
+        "SELECT file_size, file_mtime_ns FROM pdf_index WHERE release_id = ? AND status = 'done'",
+        (release_id,),
+    ).fetchone()
+    if row is None or row["file_size"] is None or row["file_mtime_ns"] is None:
+        return None
+    return row["file_size"], row["file_mtime_ns"]
+
+
+def _same_file(index: tuple[int, int] | None, file_stat: os.stat_result | None) -> bool:
+    return index is not None and file_stat is not None and index == (file_stat.st_size, file_stat.st_mtime_ns)
 
 
 def _require_pdf_import(request: Request) -> None:
