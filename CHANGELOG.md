@@ -2,6 +2,14 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.8.0] - 2026-11-30
+
+### Added
+- Books can now belong to a named **Series** with an optional book number (`series`, `series_order`), editable in the Add/Edit book forms and included in collection search, CSV export, and JSON backup.
+- The book detail drawer shows `Series: <name> (Book N of M)` with a **Filter** pill and a clickable ordered list of every book in the series (with `HC`/`PDF` indicators) so you can jump straight between books in an arc or multi-volume set.
+- Collapsible **Series** filter group with live search in the sidebar, persisted in the URL hash (`#series=...`) with active filter chips.
+- Grouped 751 catalog books across 179 adventure story arcs, trilogies, and multi-volume reference/product series. See [the series list](docs/catalog-series-1.8.0.csv).
+
 ## [1.7.0] - 2026-11-30
 
 ### Added
