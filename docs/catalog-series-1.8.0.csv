@@ -1,21 +1,9 @@
 id,title,edition,series,series_order,source
-1e-monster-manual,Monster Manual,AD&D 1e,1e Monster Manuals,1,TSR Archive / Wikipedia
-1e-fiend-folio,Fiend Folio,AD&D 1e,1e Monster Manuals,2,TSR Archive / Wikipedia
-1e-monster-manual-ii,Monster Manual II,AD&D 1e,1e Monster Manuals,3,TSR Archive / Wikipedia
-1e-dungeoneer-s-survival-guide,Dungeoneer's Survival Guide,AD&D 1e,1e Survival Guides,1,TSR Archive / Wikipedia
-1e-wilderness-survival-guide,Wilderness Survival Guide,AD&D 1e,1e Survival Guides,2,TSR Archive / Wikipedia
-basic-ac3-3d-dragon-tiles,3-D Dragon Tiles featuring The Kidnapping of Princess Arelina (AC3),Basic,3-D Dragon Tiles,1,TSR Archive
-basic-ac8-3d-dragon-tiles,3-D Dragon Tiles featuring The Revenge of Rusak (AC8),Basic,3-D Dragon Tiles,2,TSR Archive
 30-sword-and-fist,Sword and Fist,3.0,3.0 Class Guidebooks,1,Wikipedia
 30-defenders-of-the-faith,Defenders of the Faith,3.0,3.0 Class Guidebooks,2,Wikipedia
 30-tome-and-blood,Tome and Blood,3.0,3.0 Class Guidebooks,3,Wikipedia
 30-song-and-silence,Song and Silence,3.0,3.0 Class Guidebooks,4,Wikipedia
 30-masters-of-the-wild,Masters of the Wild,3.0,3.0 Class Guidebooks,5,Wikipedia
-30-monster-manual,Monster Manual,3.0,3.0 Monster Manuals,1,Wikipedia
-30-monster-manual-ii,Monster Manual II,3.0,3.0 Monster Manuals,2,Wikipedia
-35-spell-compendium,Spell Compendium,3.5,3.5 Compendium Series,1,Wikipedia
-35-magic-item-compendium,Magic Item Compendium,3.5,3.5 Compendium Series,2,Wikipedia
-35-rules-compendium,Rules Compendium,3.5,3.5 Compendium Series,3,Wikipedia
 35-complete-warrior,Complete Warrior,3.5,3.5 Complete Series,1,Wikipedia
 35-complete-divine,Complete Divine,3.5,3.5 Complete Series,2,Wikipedia
 35-complete-arcane,Complete Arcane,3.5,3.5 Complete Series,3,Wikipedia
@@ -24,35 +12,20 @@ basic-ac8-3d-dragon-tiles,3-D Dragon Tiles featuring The Revenge of Rusak (AC8),
 35-complete-mage,Complete Mage,3.5,3.5 Complete Series,6,Wikipedia
 35-complete-scoundrel,Complete Scoundrel,3.5,3.5 Complete Series,7,Wikipedia
 35-complete-champion,Complete Champion,3.5,3.5 Complete Series,8,Wikipedia
-35-dungeon-master-s-guide,Dungeon Master's Guide,3.5,3.5 Dungeon Master's Guides,1,Wikipedia
-35-dungeon-master-s-guide-ii,Dungeon Master's Guide II,3.5,3.5 Dungeon Master's Guides,2,Wikipedia
-35-dt1-dungeon-tiles,DT1 Dungeon Tiles,3.5,3.5 Dungeon Tiles,1,TSR Archive / Wikipedia
-35-dt2-dungeon-tiles-ii-arcane-corridors,DT2 Dungeon Tiles II: Arcane Corridors,3.5,3.5 Dungeon Tiles,2,TSR Archive / Wikipedia
-35-dt3-dungeon-tiles-iii-hidden-crypts,DT3 Dungeon Tiles III: Hidden Crypts,3.5,3.5 Dungeon Tiles,3,TSR Archive / Wikipedia
-35-dt4-dungeon-tiles-iv-ruins-of-the-wild,DT4 Dungeon Tiles IV: Ruins of the Wild,3.5,3.5 Dungeon Tiles,4,TSR Archive / Wikipedia
-35-dt5-dungeon-tiles-v-lost-caverns-of-the-underdark,DT5 Dungeon Tiles V: Lost Caverns of the Underdark,3.5,3.5 Dungeon Tiles,5,TSR Archive / Wikipedia
-35-dt6-dungeon-tiles-vi-dire-tombs,DT6 Dungeon Tiles VI: Dire Tombs,3.5,3.5 Dungeon Tiles,6,TSR Archive / Wikipedia
-35-dt7-dungeon-tiles-vii-fane-of-the-forgotten-gods,DT7 Dungeon Tiles VII: Fane of the Forgotten Gods,3.5,3.5 Dungeon Tiles,7,TSR Archive / Wikipedia
 35-frostburn,Frostburn,3.5,3.5 Environment Series,1,Wikipedia
 35-sandstorm,Sandstorm,3.5,3.5 Environment Series,2,Wikipedia
 35-stormwrack,Stormwrack,3.5,3.5 Environment Series,3,Wikipedia
 35-cityscape,Cityscape,3.5,3.5 Environment Series,4,Wikipedia
 35-dungeonscape,Dungeonscape,3.5,3.5 Environment Series,5,Wikipedia
-35-heroes-of-battle,Heroes of Battle,3.5,3.5 Heroes Series,1,Wikipedia
-35-heroes-of-horror,Heroes of Horror,3.5,3.5 Heroes Series,2,Wikipedia
 35-monster-manual,Monster Manual,3.5,3.5 Monster Manuals,1,Wikipedia
 35-monster-manual-iii,Monster Manual III,3.5,3.5 Monster Manuals,3,Wikipedia
 35-monster-manual-iv,Monster Manual IV,3.5,3.5 Monster Manuals,4,Wikipedia
 35-monster-manual-v,Monster Manual V,3.5,3.5 Monster Manuals,5,Wikipedia
-35-player-s-handbook,Player's Handbook,3.5,3.5 Player's Handbooks,1,Wikipedia
-35-player-s-handbook-ii,Player's Handbook II,3.5,3.5 Player's Handbooks,2,Wikipedia
 35-races-of-stone,Races of Stone,3.5,3.5 Races Series,1,Wikipedia
 35-races-of-destiny,Races of Destiny,3.5,3.5 Races Series,2,Wikipedia
 35-races-of-the-wild,Races of the Wild,3.5,3.5 Races Series,3,Wikipedia
 35-races-of-eberron,Races of Eberron,3.5,3.5 Races Series,4,Wikipedia
 35-races-of-the-dragon,Races of the Dragon,3.5,3.5 Races Series,5,Wikipedia
-35-tome-of-magic,Tome of Magic,3.5,3.5 Tome Series,1,Wikipedia
-35-tome-of-battle-the-book-of-nine-swords,Tome of Battle: The Book of Nine Swords,3.5,3.5 Tome Series,2,Wikipedia
 30-the-sunless-citadel,The Sunless Citadel,3.0,3e Adventure Path,1,Wikipedia / TSR Archive
 30-the-forge-of-fury,The Forge of Fury,3.0,3e Adventure Path,2,Wikipedia / TSR Archive
 30-the-speaker-in-dreams,The Speaker in Dreams,3.0,3e Adventure Path,3,Wikipedia / TSR Archive
@@ -61,10 +34,6 @@ basic-ac8-3d-dragon-tiles,3-D Dragon Tiles featuring The Revenge of Rusak (AC8),
 30-deep-horizon,Deep Horizon,3.0,3e Adventure Path,6,Wikipedia / TSR Archive
 30-lord-of-the-iron-fortress,Lord of the Iron Fortress,3.0,3e Adventure Path,7,Wikipedia / TSR Archive
 30-bastion-of-broken-souls,Bastion of Broken Souls,3.0,3e Adventure Path,8,Wikipedia / TSR Archive
-4e-hammerfast,Hammerfast,4e,4e Adventure Sites,1,Wikipedia / TSR Archive
-4e-vor-rukoth,Vor Rukoth,4e,4e Adventure Sites,2,Wikipedia / TSR Archive
-4e-adventurer-s-vault,Adventurer's Vault,4e,4e Adventurer's Vault,1,Wikipedia / Wizards of the Coast
-4e-adventurer-s-vault-2,Adventurer's Vault 2,4e,4e Adventurer's Vault,2,Wikipedia / Wizards of the Coast
 4e-encounters-undermountain-halaster-s-lost-apprentice,Encounters: Undermountain: Halaster's Lost Apprentice,4e,4e D&D Encounters,1,Forgotten Realms Wiki / TSR Archive
 4e-encounters-fury-of-the-wastewalker-chapter-1-an-obsidian-rain,Encounters: Fury of the Wastewalker Chapter 1: An Obsidian Rain,4e,4e D&D Encounters,2,Forgotten Realms Wiki / TSR Archive
 4e-encounters-fury-of-the-wastewalker-chapter-2-tomb-of-a-long-lost-age,"Encounters: Fury of the Wastewalker Chapter 2: Tomb of a Long, Lost Age",4e,4e D&D Encounters,3,Forgotten Realms Wiki / TSR Archive
@@ -85,27 +54,6 @@ basic-ac8-3d-dragon-tiles,3-D Dragon Tiles featuring The Revenge of Rusak (AC8),
 4e-encounters-against-the-cult-of-chaos,Encounters: Against the Cult of Chaos,4e,4e D&D Encounters,18,Forgotten Realms Wiki / TSR Archive
 4e-encounters-storm-over-neverwinter,Encounters: Storm Over Neverwinter,4e,4e D&D Encounters,19,Forgotten Realms Wiki / TSR Archive
 4e-encounters-search-for-the-diamond-staff,Encounters: Search for the Diamond Staff,4e,4e D&D Encounters,20,Forgotten Realms Wiki / TSR Archive
-4e-delve-night-company-of-the-griffon,Delve Night: Company of the Griffon,4e,4e Delve Night,,TSR Archive / RPGA
-4e-delve-night-deepwater-rising,Delve Night: Deepwater Rising,4e,4e Delve Night,,TSR Archive / RPGA
-4e-delve-night-into-the-shadow,Delve Night: Into the Shadow,4e,4e Delve Night,,TSR Archive / RPGA
-4e-delve-night-sanity-s-precipice,Delve Night: Sanity's Precipice,4e,4e Delve Night,,TSR Archive / RPGA
-4e-delve-night-the-disquiet-spirits,Delve Night: The Disquiet Spirits,4e,4e Delve Night,,TSR Archive / RPGA
-4e-delve-night-the-dragon-twins-lair,Delve Night: The Dragon Twins' Lair,4e,4e Delve Night,,TSR Archive / RPGA
-4e-delve-night-the-sewers-of-silence,Delve Night: The Sewers of Silence,4e,4e Delve Night,,TSR Archive / RPGA
-4e-delve-night-the-tower-of-maraj,Delve Night: The Tower of Maraj,4e,4e Delve Night,,TSR Archive / RPGA
-4e-delve-night-what-you-wish-for,Delve Night: What You Wish For,4e,4e Delve Night,,TSR Archive / RPGA
-4e-draconomicon-chromatic-dragons,Draconomicon: Chromatic Dragons,4e,4e Draconomicon,1,Wikipedia / Wizards of the Coast
-4e-draconomicon-metallic-dragons,Draconomicon: Metallic Dragons,4e,4e Draconomicon,2,Wikipedia / Wizards of the Coast
-4e-dungeon-master-s-guide,Dungeon Master's Guide,4e,4e Dungeon Master's Guides,1,Wikipedia / Wizards of the Coast
-4e-dungeon-master-s-guide-2,Dungeon Master's Guide 2,4e,4e Dungeon Master's Guides,2,Wikipedia / Wizards of the Coast
-4e-khyber-s-harvest,Khyber's Harvest,4e,4e Free RPG Day,1,TSR Archive / Wizards of the Coast
-4e-bloodsand-arena,Bloodsand Arena,4e,4e Free RPG Day,2,TSR Archive / Wizards of the Coast
-4e-domain-of-dread-histaven,Domain of Dread: Histaven,4e,4e Free RPG Day,3,TSR Archive / Wizards of the Coast
-4e-heroes-of-the-fallen-lands,Heroes of the Fallen Lands,4e,4e Heroes Series,1,Wikipedia / Wizards of the Coast
-4e-heroes-of-the-forgotten-kingdoms,Heroes of the Forgotten Kingdoms,4e,4e Heroes Series,2,Wikipedia / Wizards of the Coast
-4e-heroes-of-shadow,Heroes of Shadow,4e,4e Heroes Series,3,Wikipedia / Wizards of the Coast
-4e-heroes-of-the-feywild,Heroes of the Feywild,4e,4e Heroes Series,4,Wikipedia / Wizards of the Coast
-4e-heroes-of-the-elemental-chaos,Heroes of the Elemental Chaos,4e,4e Heroes Series,5,Wikipedia / Wizards of the Coast
 4e-h1-keep-on-the-shadowfell,H1 Keep on the Shadowfell,4e,4e Heroic–Epic Path,1,Wikipedia / Wizards of the Coast
 4e-h2-thunderspire-labyrinth,H2 Thunderspire Labyrinth,4e,4e Heroic–Epic Path,2,Wikipedia / Wizards of the Coast
 4e-h3-pyramid-of-shadows,H3 Pyramid of Shadows,4e,4e Heroic–Epic Path,3,Wikipedia / Wizards of the Coast
@@ -115,98 +63,18 @@ basic-ac8-3d-dragon-tiles,3-D Dragon Tiles featuring The Revenge of Rusak (AC8),
 4e-e1-death-s-reach,E1 Death's Reach,4e,4e Heroic–Epic Path,7,Wikipedia / Wizards of the Coast
 4e-e2-kingdom-of-the-ghouls,E2 Kingdom of the Ghouls,4e,4e Heroic–Epic Path,8,Wikipedia / Wizards of the Coast
 4e-e3-prince-of-undeath,E3 Prince of Undeath,4e,4e Heroic–Epic Path,9,Wikipedia / Wizards of the Coast
-4e-lair-assault-forge-of-the-dawn-titan,Lair Assault: Forge of the Dawn Titan,4e,4e Lair Assault,1,Forgotten Realms Wiki / TSR Archive
-4e-lair-assault-talon-of-umberlee,Lair Assault: Talon of Umberlee,4e,4e Lair Assault,2,Forgotten Realms Wiki / TSR Archive
-4e-lair-assault-attack-of-the-tyrantclaw,Lair Assault: Attack of the Tyrantclaw,4e,4e Lair Assault,3,Forgotten Realms Wiki / TSR Archive
-4e-lair-assault-spiderkiller,Lair Assault: Spiderkiller,4e,4e Lair Assault,4,Forgotten Realms Wiki / TSR Archive
-4e-lair-assault-kill-the-wizard,Lair Assault: Kill the Wizard,4e,4e Lair Assault,5,Forgotten Realms Wiki / TSR Archive
-4e-lair-assault-temple-of-the-sky-god,Lair Assault: Temple of the Sky God,4e,4e Lair Assault,6,Forgotten Realms Wiki / TSR Archive
-4e-lair-assault-into-the-pit-of-madness,Lair Assault: Into the Pit of Madness,4e,4e Lair Assault,7,Forgotten Realms Wiki / TSR Archive
-4e-monster-manual,Monster Manual,4e,4e Monster Manuals,1,Wikipedia / Wizards of the Coast
-4e-monster-manual-2,Monster Manual 2,4e,4e Monster Manuals,2,Wikipedia / Wizards of the Coast
-4e-monster-manual-3,Monster Manual 3,4e,4e Monster Manuals,3,Wikipedia / Wizards of the Coast
-4e-monster-vault,Monster Vault,4e,4e Monster Vault,1,Wikipedia / Wizards of the Coast
-4e-monster-vault-threats-to-the-nentir-vale,Monster Vault: Threats to the Nentir Vale,4e,4e Monster Vault,2,Wikipedia / Wizards of the Coast
-4e-manual-of-the-planes,Manual of the Planes,4e,4e Planes Series,1,Wikipedia / Wizards of the Coast
-4e-the-plane-below-secrets-of-the-elemental-chaos,The Plane Below: Secrets of the Elemental Chaos,4e,4e Planes Series,2,Wikipedia / Wizards of the Coast
-4e-the-plane-above-secrets-of-the-astral-sea,The Plane Above: Secrets of the Astral Sea,4e,4e Planes Series,3,Wikipedia / Wizards of the Coast
-4e-player-s-handbook-races-dragonborn,Player's Handbook Races: Dragonborn,4e,4e Player's Handbook Races,1,Wikipedia / Wizards of the Coast
-4e-player-s-handbook-races-tieflings,Player's Handbook Races: Tieflings,4e,4e Player's Handbook Races,2,Wikipedia / Wizards of the Coast
-4e-player-s-handbook,Player's Handbook,4e,4e Player's Handbooks,1,Wikipedia / Wizards of the Coast
-4e-player-s-handbook-2,Player's Handbook 2,4e,4e Player's Handbooks,2,Wikipedia / Wizards of the Coast
-4e-player-s-handbook-3,Player's Handbook 3,4e,4e Player's Handbooks,3,Wikipedia / Wizards of the Coast
 4e-martial-power,Martial Power,4e,4e Power Books,1,Wikipedia / Wizards of the Coast
 4e-arcane-power,Arcane Power,4e,4e Power Books,2,Wikipedia / Wizards of the Coast
 4e-divine-power,Divine Power,4e,4e Power Books,3,Wikipedia / Wizards of the Coast
 4e-primal-power,Primal Power,4e,4e Power Books,4,Wikipedia / Wizards of the Coast
 4e-martial-power-2,Martial Power 2,4e,4e Power Books,5,Wikipedia / Wizards of the Coast
 4e-psionic-power,Psionic Power,4e,4e Power Books,6,Wikipedia / Wizards of the Coast
-4e-the-village-of-hommlet,The Village of Hommlet,4e,4e RPGA DM Rewards,1,TSR Archive / Wikipedia
-4e-tomb-of-horrors-rpga-reward,Tomb of Horrors (RPGA Reward),4e,4e RPGA DM Rewards,2,TSR Archive / Wikipedia
-4e-hidden-shrine-of-tamoachan,Hidden Shrine of Tamoachan,4e,4e RPGA DM Rewards,3,TSR Archive / Wikipedia
-4e-into-the-shadowhaunt,Into the Shadowhaunt,4e,4e Worldwide D&D Game Day,1,TSR Archive / Wizards of the Coast
-4e-one-dark-night-in-weeping-briar,One Dark Night in Weeping Briar,4e,4e Worldwide D&D Game Day,2,TSR Archive / Wizards of the Coast
-4e-journey-through-the-silver-caves,Journey Through the Silver Caves,4e,4e Worldwide D&D Game Day,3,TSR Archive / Wizards of the Coast
-4e-a-passage-into-mystery,A Passage Into Mystery,4e,4e Worldwide D&D Game Day,4,TSR Archive / Wizards of the Coast
-4e-beneath-the-lonely-tower,Beneath the Lonely Tower,4e,4e Worldwide D&D Game Day,5,TSR Archive / Wizards of the Coast
-4e-sunderpeak-temple,Sunderpeak Temple,4e,4e Worldwide D&D Game Day,6,TSR Archive / Wizards of the Coast
-4e-the-lost-cistern-of-aravek,The Lost Cistern of Aravek,4e,4e Worldwide D&D Game Day,7,TSR Archive / Wizards of the Coast
-4e-gates-of-neverdeath,Gates of Neverdeath,4e,4e Worldwide D&D Game Day,8,TSR Archive / Wizards of the Coast
-5e-player-s-handbook,Player's Handbook,5e (2014),5e Core Rulebooks (2014),1,Wikipedia / Wizards of the Coast
-5e-monster-manual,Monster Manual,5e (2014),5e Core Rulebooks (2014),2,Wikipedia / Wizards of the Coast
-5e-dungeon-master-s-guide,Dungeon Master's Guide,5e (2014),5e Core Rulebooks (2014),3,Wikipedia / Wizards of the Coast
-5r-player-s-handbook,Player's Handbook,5e (2024),5e Core Rulebooks (2024),1,Wikipedia / Wizards of the Coast
-5r-dungeon-master-s-guide,Dungeon Master's Guide,5e (2024),5e Core Rulebooks (2024),2,Wikipedia / Wizards of the Coast
-5r-monster-manual,Monster Manual,5e (2024),5e Core Rulebooks (2024),3,Wikipedia / Wizards of the Coast
-5e-lost-tales-of-myth-drannor,Lost Tales of Myth Drannor,5e (2014),5e Extra Life Charity Adventures,1,DMsGuild / Wizards of the Coast
-5e-x-marks-the-spot,X Marks the Spot,5e (2014),5e Extra Life Charity Adventures,2,DMsGuild / Wizards of the Coast
-5e-lost-laboratory-of-kwalish,Lost Laboratory of Kwalish,5e (2014),5e Extra Life Charity Adventures,3,DMsGuild / Wizards of the Coast
-5e-locathah-rising,Locathah Rising,5e (2014),5e Extra Life Charity Adventures,4,DMsGuild / Wizards of the Coast
-5e-infernal-machine-rebuild,Infernal Machine Rebuild,5e (2014),5e Extra Life Charity Adventures,5,DMsGuild / Wizards of the Coast
-5e-guildmasters-guide-to-ravnica,Guildmasters' Guide to Ravnica,5e (2014),5e Magic: The Gathering Settings,1,Wikipedia / Wizards of the Coast
-5e-mythic-odysseys-of-theros,Mythic Odysseys of Theros,5e (2014),5e Magic: The Gathering Settings,2,Wikipedia / Wizards of the Coast
-5e-strixhaven-a-curriculum-of-chaos,Strixhaven: A Curriculum of Chaos,5e (2014),5e Magic: The Gathering Settings,3,Wikipedia / Wizards of the Coast
-5e-volo-s-guide-to-monsters,Volo's Guide to Monsters,5e (2014),5e Monster Supplements,1,Wikipedia / Wizards of the Coast
-5e-mordenkainen-s-tome-of-foes,Mordenkainen's Tome of Foes,5e (2014),5e Monster Supplements,2,Wikipedia / Wizards of the Coast
-5e-mordenkainen-presents-monsters-of-the-multiverse,Mordenkainen Presents: Monsters of the Multiverse,5e (2014),5e Monster Supplements,3,Wikipedia / Wizards of the Coast
-5e-xanathar-s-guide-to-everything,Xanathar's Guide to Everything,5e (2014),5e Rules Expansions,1,Wikipedia / Wizards of the Coast
-5e-tasha-s-cauldron-of-everything,Tasha's Cauldron of Everything,5e (2014),5e Rules Expansions,2,Wikipedia / Wizards of the Coast
-2e-player-s-option-combat-tactics,Player's Option: Combat & Tactics,AD&D 2e,AD&D 2e Option Series,1,TSR Archive (add-opt.html)
-2e-player-s-option-skills-powers,Player's Option: Skills & Powers,AD&D 2e,AD&D 2e Option Series,2,TSR Archive (add-opt.html)
-2e-dungeon-master-option-high-level-campaigns,DUNGEON MASTER Option: High-Level Campaigns,AD&D 2e,AD&D 2e Option Series,3,TSR Archive (add-opt.html)
-2e-player-s-option-spells-magic,Player's Option: Spells & Magic,AD&D 2e,AD&D 2e Option Series,4,TSR Archive (add-opt.html)
-2e-fighters-player-pack,Fighter's Player Pack,AD&D 2e,AD&D 2e Player Packs,1,TSR Archive (add.html)
-2e-wizards-player-pack,Wizard's Player Pack,AD&D 2e,AD&D 2e Player Packs,2,TSR Archive (add.html)
-2e-priests-player-pack,Priest's Player Pack,AD&D 2e,AD&D 2e Player Packs,3,TSR Archive (add.html)
-2e-thiefs-player-pack,Thief's Player Pack,AD&D 2e,AD&D 2e Player Packs,4,TSR Archive (add.html)
-2e-fighter-s-screen,Fighter's Screen,AD&D 2e,AD&D 2e Player Screens,1,TSR Archive (add-screen.html)
-2e-priest-s-screen,Priest's Screen,AD&D 2e,AD&D 2e Player Screens,2,TSR Archive (add-screen.html)
-2e-thief-s-screen,Thief's Screen,AD&D 2e,AD&D 2e Player Screens,3,TSR Archive (add-screen.html)
-2e-wizard-s-screen,Wizard's Screen,AD&D 2e,AD&D 2e Player Screens,4,TSR Archive (add-screen.html)
-2e-alq1-golden-voyages,ALQ1 Golden Voyages,AD&D 2e,Al-Qadim Adventures (ALQ),1,TSR Archive
-2e-alq2-assassin-mountain,ALQ2 Assassin Mountain,AD&D 2e,Al-Qadim Adventures (ALQ),2,TSR Archive
-2e-alq3-a-dozen-and-one-adventures,ALQ3 A Dozen and One Adventures,AD&D 2e,Al-Qadim Adventures (ALQ),3,TSR Archive
-2e-alq4-secrets-of-the-lamp,ALQ4 Secrets of the Lamp,AD&D 2e,Al-Qadim Adventures (ALQ),4,TSR Archive
-2e-alq5-ruined-kingdoms,ALQ5 Ruined Kingdoms,AD&D 2e,Al-Qadim Adventures (ALQ),5,TSR Archive
-2e-alq6-cities-of-bone,ALQ6 Cities of Bone,AD&D 2e,Al-Qadim Adventures (ALQ),6,TSR Archive
-2e-alq7-corsairs-of-the-great-sea,ALQ7 Corsairs of the Great Sea,AD&D 2e,Al-Qadim Adventures (ALQ),7,TSR Archive
-2e-alq8-caravans,ALQ8 Caravans,AD&D 2e,Al-Qadim Adventures (ALQ),8,TSR Archive
-5r-arcana-unleashed,Arcana Unleashed,5e (2024),Arcana Unleashed,1,Wizards of the Coast
-5r-arcana-unleashed-deadfall,Arcana Unleashed: Deadfall,5e (2024),Arcana Unleashed,2,Wizards of the Coast
-2e-netheril-empire-of-magic,Netheril: Empire of Magic,AD&D 2e,Arcane Age,1,TSR Archive
-2e-how-the-mighty-are-fallen,How the Mighty are Fallen,AD&D 2e,Arcane Age,2,TSR Archive
-2e-cormanthyr-empire-of-the-elves,Cormanthyr: Empire of the Elves,AD&D 2e,Arcane Age,3,TSR Archive
-2e-the-fall-of-myth-drannor,The Fall of Myth Drannor,AD&D 2e,Arcane Age,4,TSR Archive
 2e-fre1-shadowdale,Shadowdale,AD&D 2e,Avatar Trilogy,1,TSR Archive / Wikipedia
 2e-fre2-tantras,Tantras,AD&D 2e,Avatar Trilogy,2,TSR Archive / Wikipedia
 2e-fre3-waterdeep,Waterdeep,AD&D 2e,Avatar Trilogy,3,TSR Archive / Wikipedia
-basic-dungeons-dragons-basic-set-moldvay,Dungeons & Dragons Basic Set (Moldvay),Basic,B/X D&D Rules,1,TSR Archive / Wikipedia
-basic-dungeons-dragons-expert-set-cook-marsh,Dungeons & Dragons Expert Set (Cook/Marsh),Basic,B/X D&D Rules,2,TSR Archive / Wikipedia
 35-barrow-of-the-forgotten-king,Barrow of the Forgotten King,3.5,Barrow of the Forgotten King Trilogy,1,Wikipedia
 35-the-sinister-spire,The Sinister Spire,3.5,Barrow of the Forgotten King Trilogy,2,Wikipedia
 35-fortress-of-the-yuan-ti,Fortress of the Yuan-Ti,3.5,Barrow of the Forgotten King Trilogy,3,Wikipedia
-2e-battlesystem-miniatures-rules,Battlesystem: Miniatures Rules,AD&D 2e,Battlesystem (2e),1,TSR Archive (add-bs.html)
-2e-battlesystem-skirmishes-miniatures-rules,Battlesystem: Skirmishes Miniatures Rules,AD&D 2e,Battlesystem (2e),2,TSR Archive (add-bs.html)
 basic-basic-rules-set-1-mentzer-red-box,"Basic Rules Set 1 (Mentzer, red box)",Basic,BECMI Rules Sets,1,TSR Archive / Wikipedia
 basic-expert-rules-set-2-mentzer-blue-box,"Expert Rules Set 2 (Mentzer, blue box)",Basic,BECMI Rules Sets,2,TSR Archive / Wikipedia
 basic-companion-rules-set-3,Companion Rules Set 3,Basic,BECMI Rules Sets,3,TSR Archive / Wikipedia
@@ -227,9 +95,6 @@ basic-immortals-rules-set-5,Immortals Rules Set 5,Basic,BECMI Rules Sets,5,TSR A
 2e-player-s-secrets-of-stjordvik,Player's Secrets of Stjordvik,AD&D 2e,Birthright Player's Secrets,13,Wikipedia (Birthright campaign setting)
 2e-player-s-secrets-of-muden,Player's Secrets of Müden,AD&D 2e,Birthright Player's Secrets,14,Wikipedia (Birthright campaign setting) / EN World Birthright Collector's Guide
 2e-player-s-secrets-of-hogunmark,Player's Secrets of Hogunmark,AD&D 2e,Birthright Player's Secrets,15,Wikipedia (Birthright campaign setting) / EN World Birthright Collector's Guide
-2e-the-book-of-magecraft,The Book of Magecraft,AD&D 2e,Birthright Rules Supplements,1,Wikipedia (Birthright campaign setting)
-2e-the-book-of-priestcraft,The Book of Priestcraft,AD&D 2e,Birthright Rules Supplements,2,Wikipedia (Birthright campaign setting)
-2e-the-book-of-regency,The Book of Regency,AD&D 2e,Birthright Rules Supplements,3,Wikipedia (Birthright campaign setting)
 basic-da1-adventures-in-blackmoor,Adventures in Blackmoor,Basic,Blackmoor (DA Series),1,Wikipedia / TSR Archive
 basic-da2-temple-of-the-frog,Temple of the Frog,Basic,Blackmoor (DA Series),2,Wikipedia / TSR Archive
 basic-da3-city-of-the-gods,City of the Gods,Basic,Blackmoor (DA Series),3,Wikipedia / TSR Archive
@@ -241,36 +106,10 @@ basic-hwa3-nightstorm,Nightstorm,Basic,Blood Brethren Trilogy,3,TSR Archive / Dr
 1e-h2-the-mines-of-bloodstone,The Mines of Bloodstone,AD&D 1e,Bloodstone,2,TSR Archive / Wikipedia
 1e-h3-the-bloodstone-wars,The Bloodstone Wars,AD&D 1e,Bloodstone,3,TSR Archive / Wikipedia
 1e-h4-the-throne-of-bloodstone,The Throne of Bloodstone,AD&D 1e,Bloodstone,4,TSR Archive / Wikipedia
-1e-ref3-the-book-of-lairs,The Book of Lairs,AD&D 1e,Book of Lairs,1,TSR Archive / Wikipedia
-1e-ref4-the-book-of-lairs-ii,The Book of Lairs II,AD&D 1e,Book of Lairs,2,TSR Archive / Wikipedia
-2e-world-builders-guidebook,World Builder's Guidebook,AD&D 2e,Builder's Guidebooks,1,TSR Archive (add-acc.html)
-2e-dungeon-builders-guidebook,Dungeon Builder's Guidebook,AD&D 2e,Builder's Guidebooks,2,TSR Archive (add-acc.html)
-2e-cgr1-the-complete-spacefarers-handbook,The Complete Spacefarer's Handbook,AD&D 2e,Campaign Guide Reference (CGR),1,TSR Archive
-2e-cgr2-the-complete-gladiator-s-handbook,CGR2 The Complete Gladiator's Handbook,AD&D 2e,Campaign Guide Reference (CGR),2,TSR Archive
-basic-the-dragons-den,The Dragon's Den,Basic,Challenger Series Adventure Packs,1,TSR Archive
-basic-the-goblins-lair,The Goblin's Lair,Basic,Challenger Series Adventure Packs,2,TSR Archive
-basic-the-haunted-tower,The Haunted Tower,Basic,Challenger Series Adventure Packs,3,TSR Archive
-35-champions-of-ruin,Champions of Ruin,3.5,Champions of Faerûn,1,Wikipedia / Forgotten Realms Wiki
-35-champions-of-valor,Champions of Valor,3.5,Champions of Faerûn,2,Wikipedia / Forgotten Realms Wiki
-2e-cotn1-children-of-the-night-vampires,Children of the Night: Vampires,AD&D 2e,Children of the Night,1,Wikipedia (List of Ravenloft publications)
-2e-cotn2-children-of-the-night-ghosts,Children of the Night: Ghosts,AD&D 2e,Children of the Night,2,Wikipedia (List of Ravenloft publications)
-2e-cotn3-children-of-the-night-werebeasts,Children of the Night: Werebeasts,AD&D 2e,Children of the Night,3,Wikipedia (List of Ravenloft publications)
-2e-cotn4-children-of-the-night-the-created,Children of the Night: The Created,AD&D 2e,Children of the Night,4,Wikipedia (List of Ravenloft publications)
-1e-cb1-conan-unchained,Conan Unchained!,AD&D 1e,Conan (AD&D),1,TSR Archive / Wikipedia
-1e-cb2-conan-against-darkness,Conan Against Darkness!,AD&D 1e,Conan (AD&D),2,TSR Archive / Wikipedia
 basic-tall-tales-of-the-wee-folk,Tall Tales of the Wee Folk,Basic,Creature Crucible,1,TSR Archive
 basic-top-ballista,Top Ballista,Basic,Creature Crucible,2,TSR Archive
 basic-the-sea-people,The Sea People,Basic,Creature Crucible,3,TSR Archive
 basic-night-howlers,Night Howlers,Basic,Creature Crucible,4,TSR Archive
-5e-explorer-s-guide-to-wildemount,Explorer's Guide to Wildemount,5e (2014),Critical Role (Exandria),1,Wikipedia / Wizards of the Coast
-5e-critical-role-call-of-the-netherdeep,Critical Role: Call of the Netherdeep,5e (2014),Critical Role (Exandria),2,Wikipedia / Wizards of the Coast
-2e-return-to-the-keep-on-the-borderlands,Return to the Keep on the Borderlands,AD&D 2e,D&D Silver Anniversary Series,1,TSR Archive
-2e-against-the-giants-the-liberation-of-geoff,Against the Giants: The Liberation of Geoff,AD&D 2e,D&D Silver Anniversary Series,2,TSR Archive
-2e-return-to-white-plume-mountain,Return to White Plume Mountain,AD&D 2e,D&D Silver Anniversary Series,3,TSR Archive
-5e-stranger-things-starter-set,Stranger Things Starter Set,5e (2014),D&D × Stranger Things,1,Wikipedia / Wizards of the Coast
-5r-welcome-to-the-hellfire-club,Welcome to the Hellfire Club,5e (2024),D&D × Stranger Things,2,Wizards of the Coast
-2e-mc12-monstrous-compendium-dark-sun-appendix-terrors-of-the-desert,Monstrous Compendium Dark Sun Appendix: Terrors of the Desert (MC12),AD&D 2e,Dark Sun Monstrous Compendium,1,Wikipedia (List of Dark Sun modules and sourcebooks)
-2e-dark-sun-monstrous-compendium-appendix-ii-terrors-beyond-tyr,Dark Sun Monstrous Compendium Appendix II: Terrors Beyond Tyr,AD&D 2e,Dark Sun Monstrous Compendium,2,Wikipedia (List of Dark Sun modules and sourcebooks)
 2e-ds1-freedom,DS1 Freedom,AD&D 2e,Dark Sun Quest Series,1,DriveThruRPG / Shannon Appelcline product history / Wikipedia (List of Dark Sun modules and sourcebooks)
 2e-dsq1-road-to-urik,DSQ1 Road to Urik,AD&D 2e,Dark Sun Quest Series,2,DriveThruRPG / Shannon Appelcline product history / Wikipedia (List of Dark Sun modules and sourcebooks)
 2e-dsq2-arcane-shadows,DSQ2 Arcane Shadows,AD&D 2e,Dark Sun Quest Series,3,DriveThruRPG / Shannon Appelcline product history / Wikipedia (List of Dark Sun modules and sourcebooks)
@@ -282,8 +121,6 @@ basic-x10-red-arrow-black-shield,"X10 Red Arrow, Black Shield",Basic,Desert Noma
 1e-i4-oasis-of-the-white-palm,Oasis of the White Palm,AD&D 1e,Desert of Desolation,2,TSR Archive / Wikipedia
 1e-i5-lost-tomb-of-martek,Lost Tomb of Martek,AD&D 1e,Desert of Desolation,3,TSR Archive / Wikipedia
 1e-i3-5-desert-of-desolation,Desert of Desolation,AD&D 1e,Desert of Desolation,,TSR Archive / Wikipedia
-30-diablo-ii-diablerie,Diablo II: Diablerie,3.0,Diablo II,1,Wikipedia / TSR Archive
-30-diablo-ii-to-hell-and-back,Diablo II: To Hell and Back,3.0,Diablo II,2,Wikipedia / TSR Archive
 1e-dl1-dragons-of-despair,DL1 Dragons of Despair,AD&D 1e,Dragonlance,1,TSR Archive / Wikipedia
 1e-dl2-dragons-of-flame,DL2 Dragons of Flame,AD&D 1e,Dragonlance,2,TSR Archive / Wikipedia
 1e-dl3-dragons-of-hope,DL3 Dragons of Hope,AD&D 1e,Dragonlance,3,TSR Archive / Wikipedia
@@ -310,11 +147,6 @@ basic-x10-red-arrow-black-shield,"X10 Red Arrow, Black Shield",Basic,Desert Noma
 2e-dle1-in-search-of-dragons,In Search of Dragons,AD&D 2e,Dragonlance Epic Trilogy (DLE),1,TSR Archive / Wikipedia
 2e-dle2-dragon-magic,Dragon Magic,AD&D 2e,Dragonlance Epic Trilogy (DLE),2,TSR Archive / Wikipedia
 2e-dle3-dragon-keep,Dragon Keep,AD&D 2e,Dragonlance Epic Trilogy (DLE),3,TSR Archive / Wikipedia
-2e-dlq1-knights-sword,Knight's Sword,AD&D 2e,Dragonlance Quest (DLQ),1,TSR Archive / Wikipedia
-2e-dlq2-flints-axe,Flint's Axe,AD&D 2e,Dragonlance Quest (DLQ),2,TSR Archive / Wikipedia
-2e-dlr1-otherlands,Otherlands,AD&D 2e,Dragonlance Reference (DLR),1,TSR Archive
-2e-dlr2-taladas-the-minotaurs,Taladas: The Minotaurs,AD&D 2e,Dragonlance Reference (DLR),2,TSR Archive
-2e-dlr3-unsung-heroes,Unsung Heroes,AD&D 2e,Dragonlance Reference (DLR),3,TSR Archive
 2e-dls1-new-beginnings,New Beginnings,AD&D 2e,Dragonlance Saga (DLS),1,TSR Archive / Wikipedia
 2e-dls2-tree-lords,Tree Lords,AD&D 2e,Dragonlance Saga (DLS),2,TSR Archive / Wikipedia
 2e-dls3-oak-lords,Oak Lords,AD&D 2e,Dragonlance Saga (DLS),3,TSR Archive / Wikipedia
@@ -328,8 +160,6 @@ basic-x10-red-arrow-black-shield,"X10 Red Arrow, Black Shield",Basic,Desert Noma
 2e-dmgr7-the-complete-book-of-necromancers,DMGR7 The Complete Book of Necromancers,AD&D 2e,Dungeon Master's Guide Rules Supplements (DMGR),7,TSR Archive (add-dmgr.html)
 2e-sages-specialists,Sages and Specialists,AD&D 2e,Dungeon Master's Guide Rules Supplements (DMGR),8,TSR Archive (add-dmgr.html) / Forgotten Realms Wiki
 2e-dmgr9-of-ships-and-the-sea,Of Ships and the Sea,AD&D 2e,Dungeon Master's Guide Rules Supplements (DMGR),9,TSR Archive (add-dmgr.html) / Forgotten Realms Wiki
-1e-ex1-dungeonland,Dungeonland,AD&D 1e,Dungeonland,1,TSR Archive / Wikipedia
-1e-ex2-the-land-beyond-the-magic-mirror,The Land Beyond the Magic Mirror,AD&D 1e,Dungeonland,2,TSR Archive / Wikipedia
 35-the-forgotten-forge,The Forgotten Forge,3.5,Eberron Adventure Path,1,Wikipedia
 35-shadows-of-the-last-war,Shadows of the Last War,3.5,Eberron Adventure Path,2,Wikipedia
 35-whispers-of-the-vampire-s-blade,Whispers of the Vampire's Blade,3.5,Eberron Adventure Path,3,Wikipedia
@@ -339,11 +169,6 @@ basic-x10-red-arrow-black-shield,"X10 Red Arrow, Black Shield",Basic,Desert Noma
 1e-r3-the-egg-of-the-phoenix,The Egg of the Phoenix (R3),AD&D 1e,Egg of the Phoenix,3,Acaeum / TSR Archive
 1e-r4-doc-s-island,Doc's Island,AD&D 1e,Egg of the Phoenix,4,Acaeum / TSR Archive
 1e-i12-egg-of-the-phoenix,Egg of the Phoenix (I12),AD&D 1e,Egg of the Phoenix,,Acaeum / TSR Archive
-5e-elemental-evil-player-s-companion,Elemental Evil Player's Companion,5e (2014),Elemental Evil,1,Wikipedia / Wizards of the Coast
-5e-princes-of-the-apocalypse,Princes of the Apocalypse,5e (2014),Elemental Evil,2,Wikipedia / Wizards of the Coast
-2e-elminsters-ecologies,Elminster's Ecologies,AD&D 2e,Elminster's Ecologies,1,TSR Archive / Wikipedia
-2e-elminsters-ecologies-appendix-i,Elminster's Ecologies Appendix I: The Battle of Bones / Hill of Lost Souls,AD&D 2e,Elminster's Ecologies,2,TSR Archive / Wikipedia
-2e-elminsters-ecologies-appendix-ii,Elminster's Ecologies Appendix II: The High Moor / The Serpent Hills,AD&D 2e,Elminster's Ecologies,3,TSR Archive / Wikipedia
 2e-fra1-storm-riders,Storm Riders,AD&D 2e,Empires Trilogy (FRA),1,TSR Archive / Wikipedia
 2e-fra2-black-courser,Black Courser,AD&D 2e,Empires Trilogy (FRA),2,TSR Archive / Wikipedia
 2e-fra3-blood-charge,Blood Charge,AD&D 2e,Empires Trilogy (FRA),3,TSR Archive / Wikipedia
@@ -351,78 +176,9 @@ basic-x10-red-arrow-black-shield,"X10 Red Arrow, Black Shield",Basic,Desert Noma
 2e-encyclopedia-magica-volume-two,Encyclopedia Magica Volume Two,AD&D 2e,Encyclopedia Magica,2,TSR Archive (add-em.html)
 2e-encyclopedia-magica-volume-three,Encyclopedia Magica Volume Three,AD&D 2e,Encyclopedia Magica,3,TSR Archive (add-em.html)
 2e-encyclopedia-magica-volume-four,Encyclopedia Magica Volume Four,AD&D 2e,Encyclopedia Magica,4,TSR Archive (add-em.html)
-35-expedition-to-castle-ravenloft,Expedition to Castle Ravenloft,3.5,Expedition Series,1,Wikipedia
-35-expedition-to-the-demonweb-pits,Expedition to the Demonweb Pits,3.5,Expedition Series,2,Wikipedia
-35-expedition-to-undermountain,Expedition to Undermountain,3.5,Expedition Series,3,Wikipedia
-35-expedition-to-the-ruins-of-greyhawk,Expedition to the Ruins of Greyhawk,3.5,Expedition Series,4,Wikipedia
-35-fantastic-locations-fane-of-the-drow,Fantastic Locations: Fane of the Drow,3.5,Fantastic Locations,1,Wikipedia / D&D Lore Wiki
-35-fantastic-locations-hellspike-prison,Fantastic Locations: Hellspike Prison,3.5,Fantastic Locations,2,Wikipedia / D&D Lore Wiki
-35-fantastic-locations-fields-of-ruin,Fantastic Locations: Fields of Ruin,3.5,Fantastic Locations,3,Wikipedia / D&D Lore Wiki
-35-fantastic-locations-dragondown-grotto,Fantastic Locations: Dragondown Grotto,3.5,Fantastic Locations,4,Wikipedia / D&D Lore Wiki
-35-fantastic-locations-the-frostfell-rift,Fantastic Locations: The Frostfell Rift,3.5,Fantastic Locations,5,Wikipedia / D&D Lore Wiki
-35-fantastic-locations-city-of-peril,Fantastic Locations: City of Peril,3.5,Fantastic Locations,6,Wikipedia / D&D Lore Wiki
-2e-wrath-of-the-minotaur,Wrath of the Minotaur,AD&D 2e,Fast-Play Adventures,1,TSR Archive (add-fp.html)
-2e-eye-of-the-wyvern,Eye of the Wyvern,AD&D 2e,Fast-Play Adventures,2,TSR Archive (add-fp.html)
-35-fiendish-codex-i-hordes-of-the-abyss,Fiendish Codex I: Hordes of the Abyss,3.5,Fiendish Codex,1,Wikipedia
-35-fiendish-codex-ii-tyrants-of-the-nine-hells,Fiendish Codex II: Tyrants of the Nine Hells,3.5,Fiendish Codex,2,Wikipedia
-5r-forgotten-realms-heroes-of-faer-n,Forgotten Realms: Heroes of Faerûn,5e (2024),Forgotten Realms (2025),1,Wizards of the Coast
-5r-forgotten-realms-adventures-in-faer-n,Forgotten Realms: Adventures in Faerûn,5e (2024),Forgotten Realms (2025),2,Wizards of the Coast
-2e-for1-draconomicon,Draconomicon,AD&D 2e,Forgotten Realms Accessories (FOR),1,TSR Archive / Wikipedia
-2e-for2-the-drow-of-the-underdark,The Drow of the Underdark,AD&D 2e,Forgotten Realms Accessories (FOR),2,TSR Archive / Wikipedia
-2e-for3-pirates-of-the-fallen-stars,Pirates of the Fallen Stars,AD&D 2e,Forgotten Realms Accessories (FOR),3,TSR Archive / Wikipedia
-2e-for4-the-code-of-the-harpers,The Code of the Harpers,AD&D 2e,Forgotten Realms Accessories (FOR),4,TSR Archive / Wikipedia
-2e-for5-elves-of-evermeet,Elves of Evermeet,AD&D 2e,Forgotten Realms Accessories (FOR),5,TSR Archive / Wikipedia
-2e-for6-the-seven-sisters,The Seven Sisters,AD&D 2e,Forgotten Realms Accessories (FOR),6,TSR Archive / Wikipedia
-2e-for7-giantcraft,Giantcraft,AD&D 2e,Forgotten Realms Accessories (FOR),7,TSR Archive / Wikipedia
-2e-for8-pages-from-the-mages,Pages from the Mages,AD&D 2e,Forgotten Realms Accessories (FOR),8,TSR Archive / Wikipedia
-2e-for9-wizards-and-rogues-of-the-realms,Wizards and Rogues of the Realms,AD&D 2e,Forgotten Realms Accessories (FOR),9,TSR Archive / Wikipedia
-2e-for10-warriors-and-priests-of-the-realms,Warriors and Priests of the Realms,AD&D 2e,Forgotten Realms Accessories (FOR),10,TSR Archive / Wikipedia
-2e-for11-cult-of-the-dragon,Cult of the Dragon,AD&D 2e,Forgotten Realms Accessories (FOR),11,TSR Archive / Wikipedia
-2e-for12-demihumans-of-the-realms,Demihumans of the Realms,AD&D 2e,Forgotten Realms Accessories (FOR),12,TSR Archive / Wikipedia
-2e-for13-secrets-of-the-magister,Secrets of the Magister,AD&D 2e,Forgotten Realms Accessories (FOR),13,TSR Archive / Wikipedia
-1e-fr1-waterdeep-and-the-north,Waterdeep and the North,AD&D 1e,Forgotten Realms Accessories (FR),1,TSR Archive / Forgotten Realms Wiki
-1e-fr2-moonshae,Moonshae,AD&D 1e,Forgotten Realms Accessories (FR),2,TSR Archive / Forgotten Realms Wiki
-1e-fr3-empires-of-the-sands,Empires of the Sands,AD&D 1e,Forgotten Realms Accessories (FR),3,TSR Archive / Forgotten Realms Wiki
-1e-fr4-the-magister,The Magister,AD&D 1e,Forgotten Realms Accessories (FR),4,TSR Archive / Forgotten Realms Wiki
-1e-fr5-the-savage-frontier,The Savage Frontier,AD&D 1e,Forgotten Realms Accessories (FR),5,TSR Archive / Forgotten Realms Wiki
-1e-fr6-dreams-of-the-red-wizards,Dreams of the Red Wizards,AD&D 1e,Forgotten Realms Accessories (FR),6,TSR Archive / Forgotten Realms Wiki
-2e-faiths-avatars,Faiths & Avatars,AD&D 2e,Forgotten Realms Deity Handbooks,1,TSR Archive
-2e-powers-pantheons,Powers & Pantheons,AD&D 2e,Forgotten Realms Deity Handbooks,2,TSR Archive
-2e-demihuman-deities,Demihuman Deities,AD&D 2e,Forgotten Realms Deity Handbooks,3,TSR Archive
-2e-undermountain-the-lost-level,Undermountain: The Lost Level,AD&D 2e,Forgotten Realms Dungeon Crawl,1,TSR Archive / Wikipedia
-2e-undermountain-maddgoth-s-castle,Undermountain: Maddgoth's Castle,AD&D 2e,Forgotten Realms Dungeon Crawl,2,TSR Archive / Wikipedia
-2e-undermountain-stardock,Undermountain: Stardock,AD&D 2e,Forgotten Realms Dungeon Crawl,3,TSR Archive / Wikipedia
-2e-xut4-hellgate-keep,Hellgate Keep,AD&D 2e,Forgotten Realms Dungeon Crawl,4,TSR Archive / Wikipedia
-2e-the-lost-shrine-of-bundushatur,The Lost Shrine of Bundushatur,AD&D 2e,Forgotten Realms Dungeon Crawl,5,TSR Archive
-2e-xut5-the-dungeon-of-death,The Dungeon of Death,AD&D 2e,Forgotten Realms Dungeon Crawl,6,TSR Archive / Wikipedia
-2e-heroes-lorebook,Heroes' Lorebook,AD&D 2e,Forgotten Realms Lorebooks,1,TSR Archive
-2e-villains-lorebook,Villains' Lorebook,AD&D 2e,Forgotten Realms Lorebooks,2,TSR Archive
-2e-tsr-9252-fr7-hall-of-heroes,FR7 Hall of Heroes,AD&D 2e,Forgotten Realms Reference (FR),7,TSR Archive / Wikipedia
-2e-fr8-cities-of-mystery,FR8 Cities of Mystery,AD&D 2e,Forgotten Realms Reference (FR),8,TSR Archive / Wikipedia
-2e-fr9-the-bloodstone-lands,The Bloodstone Lands,AD&D 2e,Forgotten Realms Reference (FR),9,TSR Archive / Wikipedia
-2e-fr10-old-empires,Old Empires,AD&D 2e,Forgotten Realms Reference (FR),10,TSR Archive / Wikipedia
-2e-fr11-dwarves-deep,Dwarves Deep,AD&D 2e,Forgotten Realms Reference (FR),11,TSR Archive / Wikipedia
-2e-fr12-horde-campaign,Horde Campaign,AD&D 2e,Forgotten Realms Reference (FR),12,TSR Archive / Wikipedia
-2e-fr13-anauroch,Anauroch,AD&D 2e,Forgotten Realms Reference (FR),13,TSR Archive / Wikipedia
-2e-fr14-the-great-glacier,The Great Glacier,AD&D 2e,Forgotten Realms Reference (FR),14,TSR Archive / Wikipedia
-2e-fr15-gold-glory,Gold & Glory,AD&D 2e,Forgotten Realms Reference (FR),15,TSR Archive / Wikipedia
-2e-fr16-the-shining-south,The Shining South,AD&D 2e,Forgotten Realms Reference (FR),16,TSR Archive / Wikipedia
-2e-gr3-treasure-maps,GR3 Treasure Maps,AD&D 2e,General Reference (GR),3,TSR Archive (add-gr.html)
-2e-gr4-treasure-chest,GR4 Treasure Chest,AD&D 2e,General Reference (GR),4,TSR Archive (add-gr.html)
-2e-treasure-tales,Treasure Tales,AD&D 2e,General Reference (GR),5,TSR Archive (add-gr.html)
-2e-the-great-modron-march,The Great Modron March,AD&D 2e,Great Modron March / Dead Gods,1,TSR Archive / Great Library of Greyhawk (Dead Gods)
-2e-dead-gods,Dead Gods,AD&D 2e,Great Modron March / Dead Gods,2,TSR Archive / Great Library of Greyhawk (Dead Gods)
 2e-death-unchained,Death Unchained,AD&D 2e,Grim Harvest,1,Wikipedia (Requiem: The Grim Harvest / List of Ravenloft publications)
 2e-death-ascendant,Death Ascendant,AD&D 2e,Grim Harvest,2,Wikipedia (Requiem: The Grim Harvest / List of Ravenloft publications)
 2e-requiem-the-grim-harvest,Requiem: The Grim Harvest,AD&D 2e,Grim Harvest,3,Wikipedia (Requiem: The Grim Harvest)
-2e-hhq1-fighters-challenge,Fighter's Challenge,AD&D 2e,Head-to-Head Quest (HHQ),1,TSR Archive (add-hhq.html)
-2e-hhq2-wizards-challenge,Wizard's Challenge,AD&D 2e,Head-to-Head Quest (HHQ),2,TSR Archive (add-hhq.html)
-2e-hhq3-thiefs-challenge,Thief's Challenge,AD&D 2e,Head-to-Head Quest (HHQ),3,TSR Archive (add-hhq.html)
-2e-hhq4-clerics-challenge,Cleric's Challenge,AD&D 2e,Head-to-Head Quest (HHQ),4,TSR Archive (add-hhq.html)
-2e-hhq5-fighters-challenge-ii,Fighter's Challenge II,AD&D 2e,Head-to-Head Quest (HHQ),5,TSR Archive (add-hhq.html)
-2e-hhq6-wizards-challenge-ii,Wizard's Challenge II,AD&D 2e,Head-to-Head Quest (HHQ),6,TSR Archive (add-hhq.html)
-2e-hhq7-thiefs-challenge-ii-beacon-point,Thief's Challenge II: Beacon Point,AD&D 2e,Head-to-Head Quest (HHQ),7,TSR Archive (add-hhq.html)
-2e-hhq8-clerics-challenge-ii,Cleric's Challenge II,AD&D 2e,Head-to-Head Quest (HHQ),8,TSR Archive (add-hhq.html)
 2e-vikings-campaign-sourcebook,Vikings Campaign Sourcebook,AD&D 2e,Historical Reference,1,TSR Archive (HR1–HR7)
 2e-charlemagne-s-paladins-campaign-sourcebook,Charlemagne's Paladins Campaign Sourcebook,AD&D 2e,Historical Reference,2,TSR Archive (HR1–HR7)
 2e-celts-campaign-sourcebook,Celts Campaign Sourcebook,AD&D 2e,Historical Reference,3,TSR Archive (HR1–HR7)
@@ -430,20 +186,9 @@ basic-x10-red-arrow-black-shield,"X10 Red Arrow, Black Shield",Basic,Desert Noma
 2e-the-glory-of-rome-campaign-sourcebook,The Glory of Rome Campaign Sourcebook,AD&D 2e,Historical Reference,5,TSR Archive (HR1–HR7)
 2e-age-of-heroes-campaign-sourcebook,Age of Heroes Campaign Sourcebook,AD&D 2e,Historical Reference,6,TSR Archive (HR1–HR7)
 2e-the-crusades-campaign-sourcebook,The Crusades Campaign Sourcebook,AD&D 2e,Historical Reference,7,TSR Archive (HR1–HR7)
-basic-hwr1-sons-of-azca,Sons of Azca,Basic,Hollow World Reference,1,TSR Archive
-basic-hwr2-kingdom-of-nithia,Kingdom of Nithia,Basic,Hollow World Reference,2,TSR Archive
-basic-hwr3-the-milenian-empire,The Milenian Empire,Basic,Hollow World Reference,3,TSR Archive
-basic-m1-into-the-maelstrom,Into the Maelstrom,Basic,Into the Maelstrom / Vengeance of Alphaks,1,Wikipedia / Heroic Worlds
-basic-m2-vengeance-of-alphaks,Vengeance of Alphaks,Basic,Into the Maelstrom / Vengeance of Alphaks,2,Wikipedia / Heroic Worlds
 2e-jakandor-island-of-war,"Jakandor, Island of War",AD&D 2e,Jakandor Trilogy,1,DMsGuild / Shannon Appelcline product history
 2e-jakandor-isle-of-destiny,"Jakandor, Isle of Destiny",AD&D 2e,Jakandor Trilogy,2,DMsGuild / Shannon Appelcline product history
 2e-jakandor-land-of-legend,Jakandor Land of Legend,AD&D 2e,Jakandor Trilogy,3,DMsGuild / Shannon Appelcline product history
-basic-b11-king-s-festival,B11 King's Festival,Basic,King's Festival / Queen's Harvest,1,Wikipedia / DriveThruRPG
-basic-b12-queen-s-harvest,B12 Queen's Harvest,Basic,King's Festival / Queen's Harvest,2,Wikipedia / DriveThruRPG
-2e-oa6-ronin-challenge,OA6 Ronin Challenge,AD&D 2e,Kozakura Duology (OA6–OA7),1,Wikipedia
-2e-oa7-test-of-the-samurai,Test of the Samurai,AD&D 2e,Kozakura Duology (OA6–OA7),2,Wikipedia
-1e-ca1-swords-of-the-undercity,Swords of the Undercity,AD&D 1e,Lankhmar (CA),1,TSR Archive / Wikipedia
-1e-ca2-swords-of-deceit,Swords of Deceit,AD&D 1e,Lankhmar (CA),2,TSR Archive / Wikipedia
 35-lgr1-extermination,Extermination,3.5,Legacy of the Green Regent,1,Forgotten Realms Wiki / RPGGeek
 35-lgr2-gray-hunt,Gray Hunt,3.5,Legacy of the Green Regent,2,Forgotten Realms Wiki / RPGGeek
 35-lgr3-key-to-phantoms-cloister,Key to Phantoms' Cloister,3.5,Legacy of the Green Regent,3,Forgotten Realms Wiki / RPGGeek
@@ -463,31 +208,9 @@ basic-b12-queen-s-harvest,B12 Queen's Harvest,Basic,King's Festival / Queen's Ha
 35-lgr21-the-truth-of-hearts,The Truth of Hearts,3.5,Legacy of the Green Regent,21,Forgotten Realms Wiki / RPGGeek
 35-lgr22-as-seconds-slip-away,As Seconds Slip Away,3.5,Legacy of the Green Regent,22,Forgotten Realms Wiki / RPGGeek
 35-lgr24-to-sever-the-snakes-head,To Sever the Snake's Head,3.5,Legacy of the Green Regent,24,Forgotten Realms Wiki / RPGGeek
-35-xgr1-under-high-lords-hall,Under High Lord's Hall,3.5,Legacy of the Green Regent: Expeditions,1,Forgotten Realms Wiki / RPGGeek
-35-xgr2-dungeon-of-the-hark,Dungeon of the Hark,3.5,Legacy of the Green Regent: Expeditions,2,Forgotten Realms Wiki / RPGGeek
-35-xgr3-undermountain,Undermountain,3.5,Legacy of the Green Regent: Expeditions,3,Forgotten Realms Wiki / RPGGeek
-35-xgr4-the-ruins-of-karse,The Ruins of Karse,3.5,Legacy of the Green Regent: Expeditions,4,Forgotten Realms Wiki / RPGGeek
 1e-l1-the-secret-of-bone-hill,L1 The Secret of Bone Hill,AD&D 1e,Lendore Isles,1,TSR Archive / Wikipedia
 1e-l2-the-assassins-knot,The Assassin's Knot,AD&D 1e,Lendore Isles,2,TSR Archive / Wikipedia
 1e-tsr-9844-l3-deep-dwarven-delve,L3 Deep Dwarven Delve,AD&D 1e,Lendore Isles,3,TSR Archive / Wikipedia
-2e-lc1-gateway-to-ravens-bluff-the-living-city,"LC1 Gateway to Ravens Bluff, The Living City",AD&D 2e,Living City (LC),1,TSR Archive / Wikipedia
-2e-lc2-inside-ravens-bluff-the-living-city,"Inside Ravens Bluff, The Living City",AD&D 2e,Living City (LC),2,TSR Archive / Wikipedia
-2e-lc3-nightwatch-in-the-living-city,LC3 Nightwatch in the Living City,AD&D 2e,Living City (LC),3,TSR Archive / Wikipedia
-2e-lc4-port-of-ravens-bluff,Port of Ravens Bluff,AD&D 2e,Living City (LC),4,TSR Archive / Wikipedia
-2e-lc7-the-city-of-ravens-bluff,The City of Ravens Bluff,AD&D 2e,Living City (LC),5,TSR Archive / Wikipedia
-2e-lc8-kidnapped,Kidnapped,AD&D 2e,Living City (LC),6,TSR Archive / Wikipedia
-4e-escape-from-sembia,Escape From Sembia,4e,Living Forgotten Realms,1,Forgotten Realms Wiki / TSR Archive
-4e-beneath-haunted-halls,Beneath Haunted Halls,4e,Living Forgotten Realms,2,Forgotten Realms Wiki / TSR Archive
-4e-the-icy-queen-s-crossing,The Icy Queen's Crossing,4e,Living Forgotten Realms,3,Forgotten Realms Wiki / TSR Archive
-35-int7-01-ambitions-folly,Ambition's Folly,3.5,Living Greyhawk Year 7 Intro,1,TSR Archive
-35-int7-02-trial-by-fire,Trial by Fire,3.5,Living Greyhawk Year 7 Intro,2,TSR Archive
-35-cor-intro-7-03-a-dead-mans-job,A Dead Man's Job,3.5,Living Greyhawk Year 7 Intro,3,TSR Archive
-35-cor-intro-7-04-ritual-of-the-damned,Ritual of the Damned,3.5,Living Greyhawk Year 7 Intro,4,TSR Archive
-1e-s4-the-lost-caverns-of-tsojcanth,S4 The Lost Caverns of Tsojcanth,AD&D 1e,Lost Caverns / Tharizdun,1,TSR Archive / Wikipedia
-1e-wg4-the-forgotten-temple-of-tharizdun,WG4 The Forgotten Temple of Tharizdun,AD&D 1e,Lost Caverns / Tharizdun,2,TSR Archive / Wikipedia
-35-map-folio-i,Map Folio I,3.5,Map Folio,1,Wikipedia
-35-map-folio-ii,Map Folio II,3.5,Map Folio,2,Wikipedia
-35-map-folio-3-d,Map Folio 3-D,3.5,Map Folio,3,Wikipedia
 2e-xmv1-marco-volo-departure,Marco Volo: Departure,AD&D 2e,Marco Volo Trilogy,1,TSR Archive / Wikipedia
 2e-xmv2-marco-volo-journey,Marco Volo: Journey,AD&D 2e,Marco Volo Trilogy,2,TSR Archive / Wikipedia
 2e-xmv3-marco-volo-arrival,Marco Volo: Arrival,AD&D 2e,Marco Volo Trilogy,3,TSR Archive / Wikipedia
@@ -505,19 +228,6 @@ basic-b12-queen-s-harvest,B12 Queen's Harvest,Basic,King's Festival / Queen's Ha
 35-emh-12-escape-from-grea-tower,Escape From Grea Tower,3.5,Mark of Heroes,12,TSR Archive / RPG Resource
 35-emh-14-house-of-madness,House of Madness,3.5,Mark of Heroes,14,TSR Archive / RPG Resource
 35-emh-15-price-of-protection,Price of Protection,3.5,Mark of Heroes,15,TSR Archive / RPG Resource
-35-xmh-1-death-in-darguun,Death in Darguun,3.5,Mark of Heroes: Expeditions,1,TSR Archive / RPG Resource
-35-xmh-2-fallen-of-sharn,Fallen of Sharn,3.5,Mark of Heroes: Expeditions,2,TSR Archive / RPG Resource
-35-xmh-3-the-unexpected-gate,The Unexpected Gate,3.5,Mark of Heroes: Expeditions,3,TSR Archive / RPG Resource
-35-xmh-4-to-spurn-the-churning-discord,To Spurn the Churning Discord,3.5,Mark of Heroes: Expeditions,4,TSR Archive / RPG Resource
-2e-masque-of-the-red-death-and-other-tales,Masque of the Red Death and Other Tales,AD&D 2e,Masque of the Red Death,1,Wikipedia (List of Ravenloft publications)
-2e-the-gothic-earth-gazetteer,The Gothic Earth Gazetteer,AD&D 2e,Masque of the Red Death,2,Wikipedia (List of Ravenloft publications)
-2e-a-guide-to-transylvania,A Guide to Transylvania,AD&D 2e,Masque of the Red Death,3,Wikipedia (List of Ravenloft publications)
-2e-fma1-fires-of-zatal,Fires of Zatal,AD&D 2e,Maztica Adventure Series,1,TSR Archive / Wikipedia
-2e-fma2-endless-armies,Endless Armies,AD&D 2e,Maztica Adventure Series,2,TSR Archive / Wikipedia
-1e-monster-cards-set-1,Monster Cards: Set 1,AD&D 1e,Monster Cards,1,TSR Archive / Wikipedia
-1e-monster-cards-set-2,Monster Cards: Set 2,AD&D 1e,Monster Cards,2,TSR Archive / Wikipedia
-1e-monster-cards-set-3,Monster Cards: Set 3,AD&D 1e,Monster Cards,3,TSR Archive / Wikipedia
-1e-monster-cards-set-4,Monster Cards: Set 4,AD&D 1e,Monster Cards,4,TSR Archive / Wikipedia
 2e-i-tyrant,"I, Tyrant",AD&D 2e,Monstrous Arcana,1,TSR Archive (add-ma.html)
 2e-eye-of-pain,Eye of Pain,AD&D 2e,Monstrous Arcana,2,TSR Archive (add-ma.html)
 2e-eye-of-doom,Eye of Doom,AD&D 2e,Monstrous Arcana,3,TSR Archive (add-ma.html)
@@ -558,26 +268,16 @@ basic-gaz11-the-republic-of-darokin,GAZ11 The Republic of Darokin,Basic,Mystara 
 basic-gaz12-the-golden-khan-of-ethengar,GAZ12 The Golden Khan of Ethengar,Basic,Mystara Gazetteers,12,TSR Archive / Wikipedia
 basic-gaz13-the-shadow-elves,GAZ13 The Shadow Elves,Basic,Mystara Gazetteers,13,TSR Archive / Wikipedia
 basic-gaz14-the-atruaghin-clans,GAZ14 The Atruaghin Clans,Basic,Mystara Gazetteers,14,TSR Archive / Wikipedia
-basic-tm1-the-western-countries-trail-map,The Western Countries Trail Map (TM1),Basic,Mystara Trail Maps,1,TSR Archive
-basic-tm2-the-eastern-countries-trail-map,The Eastern Countries Trail Map (TM2),Basic,Mystara Trail Maps,2,TSR Archive
 odd-supplement-i-greyhawk,Supplement I: Greyhawk,OD&D,OD&D Supplements,1,TSR Archive / Wikipedia
 odd-supplement-ii-blackmoor,Supplement II: Blackmoor,OD&D,OD&D Supplements,2,TSR Archive / Wikipedia
 odd-supplement-iii-eldritch-wizardry,Supplement III: Eldritch Wizardry,OD&D,OD&D Supplements,3,TSR Archive / Wikipedia
 odd-supplement-iv-gods-demi-gods-heroes,"Supplement IV: Gods, Demi-Gods & Heroes",OD&D,OD&D Supplements,4,TSR Archive / Wikipedia
-2e-cr1-wizard-spell-cards,CR1 Wizard Spell Cards,AD&D 2e,Official Dungeon Master Decks (CR),1,TSR Archive (add-cr.html)
-2e-cr2-deck-of-priest-spells,CR2 Deck of Priest Spells,AD&D 2e,Official Dungeon Master Decks (CR),2,TSR Archive (add-cr.html)
-2e-deck-of-magical-items,Deck of Magical Items,AD&D 2e,Official Dungeon Master Decks (CR),3,TSR Archive (add-cr.html)
 5e-starter-set-lost-mine-of-phandelver,Starter Set (Lost Mine of Phandelver),5e (2014),Phandelver,1,Wikipedia / Wizards of the Coast
 5e-essentials-kit-dragon-of-icespire-peak,Essentials Kit (Dragon of Icespire Peak),5e (2014),Phandelver,2,Wikipedia / Wizards of the Coast
 5e-phandelver-and-below-the-shattered-obelisk,Phandelver and Below: The Shattered Obelisk,5e (2014),Phandelver,3,Wikipedia / Wizards of the Coast
-2e-monstrous-compendium-planescape-appendix,Monstrous Compendium Planescape Appendix,AD&D 2e,Planescape Monstrous Compendium,1,TSR Archive / Wikipedia (Monstrous Compendium)
-2e-monstrous-compendium-planescape-appendix-ii,Monstrous Compendium Planescape Appendix II,AD&D 2e,Planescape Monstrous Compendium,2,TSR Archive / Wikipedia (Monstrous Compendium)
-2e-monstrous-compendium-planescape-appendix-iii,Monstrous Compendium Planescape Appendix III,AD&D 2e,Planescape Monstrous Compendium,3,TSR Archive / Wikipedia (Monstrous Compendium)
 2e-planes-of-chaos,Planes of Chaos,AD&D 2e,Planescape Outer Planes Trilogy,1,Wikipedia (Planescape)
 2e-planes-of-law,Planes of Law,AD&D 2e,Planescape Outer Planes Trilogy,2,Wikipedia (Planescape)
 2e-planes-of-conflict,Planes of Conflict,AD&D 2e,Planescape Outer Planes Trilogy,3,Wikipedia (Planescape)
-2e-pg1-players-guide-to-the-dragonlance-campaign,Player's Guide to the Dragonlance Campaign,AD&D 2e,Player's Guide Series (PG),1,TSR Archive
-2e-pg2-player-s-guide-to-the-forgotten-realms-campaign,Player's Guide to the Forgotten Realms Campaign,AD&D 2e,Player's Guide Series (PG),2,TSR Archive
 2e-phbr1-the-complete-fighter-s-handbook,PHBR1 The Complete Fighter's Handbook,AD&D 2e,Player's Handbook Rules Supplements (PHBR),1,TSR Archive (add-phbr.html)
 2e-phbr2-the-complete-thief-s-handbook,PHBR2 The Complete Thief's Handbook,AD&D 2e,Player's Handbook Rules Supplements (PHBR),2,TSR Archive (add-phbr.html)
 2e-phbr3-the-complete-priest-s-handbook,PHBR3 The Complete Priest's Handbook,AD&D 2e,Player's Handbook Rules Supplements (PHBR),3,TSR Archive (add-phbr.html)
@@ -600,8 +300,6 @@ basic-ac1011-poor-wizards-almanac-ii-book-of-facts,Poor Wizard's Almanac II & Bo
 2e-priests-spell-compendium-volume-one,Priest's Spell Compendium Volume One,AD&D 2e,Priest's Spell Compendium,1,TSR Archive (add-wsc.html)
 2e-priests-spell-compendium-volume-two,Priest's Spell Compendium Volume Two,AD&D 2e,Priest's Spell Compendium,2,TSR Archive (add-wsc.html)
 2e-priests-spell-compendium-volume-three,Priest's Spell Compendium Volume Three,AD&D 2e,Priest's Spell Compendium,3,TSR Archive (add-wsc.html)
-1e-c4-to-find-a-king,C4 To Find A King,AD&D 1e,Prophecy of Brie,1,Wikipedia / TSR Archive
-1e-c5-the-bane-of-llywelyn,The Bane of Llywelyn,AD&D 1e,Prophecy of Brie,2,Wikipedia / TSR Archive
 1e-g1-steading-of-the-hill-giant-chief,G1 Steading of the Hill Giant Chief,AD&D 1e,Queen of the Spiders (GDQ),1,TSR Archive / Wikipedia
 1e-g2-the-glacial-rift-of-the-frost-giant-jarl,G2 The Glacial Rift of the Frost Giant Jarl,AD&D 1e,Queen of the Spiders (GDQ),2,TSR Archive / Wikipedia
 1e-g3-hall-of-the-fire-giant-king,G3 Hall of the Fire Giant King,AD&D 1e,Queen of the Spiders (GDQ),3,TSR Archive / Wikipedia
@@ -612,71 +310,33 @@ basic-ac1011-poor-wizards-almanac-ii-book-of-facts,Poor Wizard's Almanac II & Bo
 1e-d1-2-descent-into-the-depths-of-the-earth,D1-2 Descent into the Depths of the Earth,AD&D 1e,Queen of the Spiders (GDQ),,TSR Archive / Wikipedia
 1e-g1-2-3-against-the-giants,G1-2-3 Against the Giants,AD&D 1e,Queen of the Spiders (GDQ),,TSR Archive / Wikipedia
 1e-gdq1-7-queen-of-the-spiders,GDQ1-7 Queen of the Spiders,AD&D 1e,Queen of the Spiders (GDQ),,TSR Archive / Wikipedia
-basic-rpga1-rahasia,Rahasia (RPGA1),Basic,Rahasia (RPGA),1,Wikipedia / Heroic Worlds
-basic-rpga2-black-opal-eye,RPGA2 Black Opal Eye,Basic,Rahasia (RPGA),2,Wikipedia / Heroic Worlds
 2e-the-sword-of-the-dales,The Sword of the Dales,AD&D 2e,Randal Morn Trilogy,1,TSR Archive / Wikipedia
 2e-the-secret-of-spiderhaunt,The Secret of Spiderhaunt,AD&D 2e,Randal Morn Trilogy,2,TSR Archive / Wikipedia
 2e-the-return-of-randal-morn,The Return of Randal Morn,AD&D 2e,Randal Morn Trilogy,3,TSR Archive / Wikipedia
-1e-i6-ravenloft,I6 Ravenloft,AD&D 1e,Ravenloft (Original),1,TSR Archive / Wikipedia
-1e-i10-ravenloft-ii-the-house-on-gryphon-hill,I10 Ravenloft II: The House on Gryphon Hill,AD&D 1e,Ravenloft (Original),2,TSR Archive / Wikipedia
 2e-ra1-feast-of-goblyns,Feast of Goblyns,AD&D 2e,Ravenloft Grand Conjunction,1,Mistipedia / Wikipedia (List of Ravenloft publications)
 2e-ra2-ship-of-horror,Ship of Horror,AD&D 2e,Ravenloft Grand Conjunction,2,Mistipedia / Wikipedia (List of Ravenloft publications)
 2e-ra3-touch-of-death,Touch of Death,AD&D 2e,Ravenloft Grand Conjunction,3,Mistipedia / Wikipedia (List of Ravenloft publications)
 2e-rq1-night-of-the-walking-dead,Night of the Walking Dead,AD&D 2e,Ravenloft Grand Conjunction,4,Mistipedia / Wikipedia (List of Ravenloft publications)
 2e-rq3-from-the-shadows,From the Shadows,AD&D 2e,Ravenloft Grand Conjunction,5,Mistipedia / Wikipedia (List of Ravenloft publications)
 2e-rm1-roots-of-evil,Roots of Evil,AD&D 2e,Ravenloft Grand Conjunction,6,Mistipedia / Wikipedia (List of Ravenloft publications)
-2e-mc10-monstrous-compendium-ravenloft-appendix,Monstrous Compendium Ravenloft Appendix (MC10),AD&D 2e,Ravenloft Monstrous Compendium,1,Wikipedia (List of Ravenloft publications)
-2e-mc15-monstrous-compendium-ravenloft-appendix-ii-children-of-the-night,Monstrous Compendium Ravenloft Appendix II: Children of the Night,AD&D 2e,Ravenloft Monstrous Compendium,2,Wikipedia (List of Ravenloft publications)
-2e-ravenloft-monstrous-compendium-appendix-iii-creatures-of-darkness,Ravenloft Monstrous Compendium Appendix III: Creatures of Darkness,AD&D 2e,Ravenloft Monstrous Compendium,3,Wikipedia (List of Ravenloft publications)
-2e-ravenloft-monstrous-compendium-appendices-i-ii,Ravenloft Monstrous Compendium Appendices I & II,AD&D 2e,Ravenloft Monstrous Compendium,,Wikipedia (List of Ravenloft publications — reprint compilation of Appendices I & II)
-1e-rpga3-the-forgotten-king,The Forgotten King,AD&D 1e,RPGA Prophecy of Brie,1,TSR Archive / RPGGeek
-1e-rpga4-the-elixir-of-life,RPGA4 The Elixir of Life,AD&D 1e,RPGA Prophecy of Brie,2,TSR Archive / RPGGeek
-1e-rpga5-the-riddle-of-dolmen-moor,RPGA5 The Riddle of Dolmen Moor,AD&D 1e,RPGA Prophecy of Brie,3,TSR Archive / RPGGeek
-1e-rpga6-the-incants-of-ishcabeble,RPGA6 The Incants of Ishcabeble,AD&D 1e,RPGA Prophecy of Brie,4,TSR Archive / RPGGeek
-1e-rpga7-llywelyn-s-tomb,RPGA7 Llywelyn's Tomb,AD&D 1e,RPGA Prophecy of Brie,5,TSR Archive / RPGGeek
-1e-rpga8-and-the-gods-will-have-their-way,RPGA8 ...And the Gods Will Have Their Way,AD&D 1e,RPGA Prophecy of Brie,6,TSR Archive / RPGGeek
-2e-ruins-of-undermountain,Ruins of Undermountain,AD&D 2e,Ruins of Undermountain,1,TSR Archive / Wikipedia
-2e-ruins-of-undermountain-ii-the-deep-levels,Ruins of Undermountain II: The Deep Levels,AD&D 2e,Ruins of Undermountain,2,TSR Archive / Wikipedia
 1e-u1-the-sinister-secret-of-saltmarsh,U1 The Sinister Secret of Saltmarsh,AD&D 1e,Saltmarsh,1,TSR Archive / Wikipedia
 1e-u2-danger-at-dunwater,U2 Danger at Dunwater,AD&D 1e,Saltmarsh,2,TSR Archive / Wikipedia
 1e-u3-the-final-enemy,U3 The Final Enemy,AD&D 1e,Saltmarsh,3,TSR Archive / Wikipedia
 35-cormyr-the-tearing-of-the-weave,Cormyr: The Tearing of the Weave,3.5,Shade Trilogy,1,Wikipedia / Forgotten Realms Wiki
 35-shadowdale-the-scouring-of-the-land,Shadowdale: The Scouring of the Land,3.5,Shade Trilogy,2,Wikipedia / Forgotten Realms Wiki
 35-anauroch-the-empire-of-shade,Anauroch: The Empire of Shade,3.5,Shade Trilogy,3,Wikipedia / Forgotten Realms Wiki
-2e-servants-of-darkness,Servants of Darkness,AD&D 2e,Shadow Rift,1,DriveThruRPG / Shannon Appelcline product history
-2e-the-shadow-rift,The Shadow Rift,AD&D 2e,Shadow Rift,2,DriveThruRPG / Shannon Appelcline product history
-2e-city-sites,City Sites,AD&D 2e,Sites Series,1,TSR Archive (add-site.html)
-2e-castle-sites,Castle Sites,AD&D 2e,Sites Series,2,TSR Archive (add-site.html)
-2e-country-sites,Country Sites,AD&D 2e,Sites Series,3,TSR Archive (add-site.html)
 1e-a1-slave-pits-of-the-undercity,A1 Slave Pits of the Undercity,AD&D 1e,Slavelords,1,TSR Archive / Wikipedia
 1e-a2-secret-of-the-slavers-stockade,A2 Secret of the Slavers Stockade,AD&D 1e,Slavelords,2,TSR Archive / Wikipedia
 1e-a3-assault-on-the-aerie-of-the-slave-lords,A3 Assault on the Aerie of the Slave Lords,AD&D 1e,Slavelords,3,TSR Archive / Wikipedia
 1e-a4-in-the-dungeons-of-the-slave-lords,A4 In the Dungeons of the Slave Lords,AD&D 1e,Slavelords,4,TSR Archive / Wikipedia
 1e-a1-4-scourge-of-the-slave-lords,A1-4 Scourge of the Slave Lords,AD&D 1e,Slavelords,,TSR Archive / Wikipedia
 1e-against-the-slave-lords,Against the Slave Lords,AD&D 1e,Slavelords,,TSR Archive / Wikipedia
-2e-sjr2-realmspace,Realmspace,AD&D 2e,Spelljammer Crystal Spheres,1,Wikipedia (Spelljammer)
-2e-sjr6-greyspace,Greyspace,AD&D 2e,Spelljammer Crystal Spheres,2,Wikipedia (Spelljammer)
-2e-sjr7-krynnspace,Krynnspace,AD&D 2e,Spelljammer Crystal Spheres,3,Wikipedia (Spelljammer)
-2e-mc7-monstrous-compendium-spelljammer-appendix,Monstrous Compendium Spelljammer Appendix (MC7),AD&D 2e,Spelljammer Monstrous Compendium,1,Wikipedia (Spelljammer)
-2e-mc9-monstrous-compendium-spelljammer-appendix,Monstrous Compendium Spelljammer Appendix (MC9),AD&D 2e,Spelljammer Monstrous Compendium,2,Wikipedia (Spelljammer)
-2e-sjs1-goblins-return,Goblins' Return,AD&D 2e,Spelljammer: Return of the Unhuman Wars,1,Spelljammer Wiki / TSR Archive
-2e-sjq1-heart-of-the-enemy,Heart of the Enemy,AD&D 2e,Spelljammer: Return of the Unhuman Wars,2,Spelljammer Wiki / TSR Archive
-5e-storm-king-s-thunder,Storm King's Thunder,5e (2014),Storm King's Thunder,1,Forgotten Realms Wiki / Wizards of the Coast
-5e-cloud-giant-s-bargain,Cloud Giant's Bargain,5e (2014),Storm King's Thunder,2,Forgotten Realms Wiki / Wizards of the Coast
-1e-t1-the-village-of-hommlet,T1 The Village of Hommlet,AD&D 1e,Temple of Elemental Evil,1,TSR Archive / Wikipedia
-1e-t1-4-the-temple-of-elemental-evil,T1-4 The Temple of Elemental Evil,AD&D 1e,Temple of Elemental Evil,2,TSR Archive / Wikipedia
-5e-the-book-of-many-things,The Book of Many Things,5e (2014),The Deck of Many Things,1,Wikipedia / Wizards of the Coast
-5e-the-deck-of-many-things,The Deck of Many Things,5e (2014),The Deck of Many Things,2,Wikipedia / Wizards of the Coast
 2e-wga1-falcons-revenge,Falcon's Revenge,AD&D 2e,The Falcon Trilogy,1,TSR Archive / Wikipedia
 2e-wga2-falconmaster,Falconmaster,AD&D 2e,The Falcon Trilogy,2,TSR Archive / Wikipedia
 2e-wga3-flames-of-the-falcon,Flames of the Falcon,AD&D 2e,The Falcon Trilogy,3,TSR Archive / Wikipedia
 2e-the-star-cairns,The Star Cairns,AD&D 2e,The Lost Tombs,1,TSR Archive
 2e-lt2-crypt-of-lyzandred-the-mad,Crypt of Lyzandred the Mad,AD&D 2e,The Lost Tombs,2,TSR Archive
 2e-lt3-the-doomgrinder,The Doomgrinder,AD&D 2e,The Lost Tombs,3,TSR Archive
-2e-the-magic-encyclopedia-volume-one,The Magic Encyclopedia: Volume One,AD&D 2e,The Magic Encyclopedia,1,TSR Archive (add-me.html)
-2e-the-magic-encyclopedia-volume-two,The Magic Encyclopedia: Volume Two,AD&D 2e,The Magic Encyclopedia,2,TSR Archive (add-me.html)
-1e-uk2-the-sentinel,The Sentinel,AD&D 1e,The Sentinel / The Gauntlet,1,TSR Archive / Wikipedia
-1e-uk3-the-gauntlet,The Gauntlet,AD&D 1e,The Sentinel / The Gauntlet,2,TSR Archive / Wikipedia
 5e-ghosts-of-dragonspear-castle,Ghosts of Dragonspear Castle,5e (2014),The Sundering,1,Forgotten Realms Wiki / DMsGuild
 4e-encounters-murder-in-baldur-s-gate-launch-weekend,Encounters: Murder in Baldur's Gate (Launch Weekend),5e (2014),The Sundering,2,Forgotten Realms Wiki / DMsGuild
 4e-encounters-murder-in-baldur-s-gate,Encounters: Murder in Baldur's Gate,5e (2014),The Sundering,3,Forgotten Realms Wiki / DMsGuild
@@ -691,17 +351,6 @@ basic-trs4-sword-and-shield,Sword and Shield,Basic,Thunder Rift,4,TSR Archive / 
 basic-trs5-the-knight-of-newts,The Knight of Newts,Basic,Thunder Rift,5,TSR Archive / The Piazza
 basic-trs6-rage-of-the-rakasta,Rage of the Rakasta,Basic,Thunder Rift,6,TSR Archive / The Piazza
 basic-in-the-phantoms-wake,In the Phantom's Wake,Basic,Thunder Rift,7,TSR Archive / The Piazza
-basic-dda1-arena-of-thyatis,Arena of Thyatis,Basic,Thyatis Duology,1,Wikipedia / TSR Archive
-basic-dda2-legions-of-thyatis,Legions of Thyatis,Basic,Thyatis Duology,2,Wikipedia / TSR Archive
-2e-tm3-the-world-of-krynn-trail-map,TM3 World of Krynn Trail Map,AD&D 2e,Trail Maps,3,TSR Archive
-2e-tm4-the-city-of-waterdeep-trail-map,TM4 The City of Waterdeep Trail Map,AD&D 2e,Trail Maps,4,TSR Archive
-2e-tm5-kara-tur-trail-map,TM5 Kara-Tur Trail Map,AD&D 2e,Trail Maps,5,TSR Archive
-other-tsr-art-of-the-dungeons-and-dragons-fantasy-game,The Art of the Dungeons & Dragons Fantasy Game,D&D Companions,TSR Art Books,1,TSR Archive / Wikipedia
-other-tsr-art-of-the-dragonlance-saga,The Art of the Dragonlance Saga,D&D Companions,TSR Art Books,2,TSR Archive / Wikipedia
-other-tsr-art-of-dragon-magazine,The Art of Dragon Magazine,D&D Companions,TSR Art Books,3,TSR Archive / Wikipedia
-other-tsr-art-of-the-advanced-dungeons-and-dragons-fantasy-game,The Art of the Advanced Dungeons & Dragons Fantasy Game,D&D Companions,TSR Art Books,4,TSR Archive / Wikipedia
-other-tsr-atlas-of-the-dragonlance-world,The Atlas of the Dragonlance World,D&D Companions,TSR World Atlases,1,TSR Archive / Wikipedia
-other-tsr-forgotten-realms-atlas,The Forgotten Realms Atlas,D&D Companions,TSR World Atlases,2,TSR Archive / Wikipedia
 5e-hoard-of-the-dragon-queen,Hoard of the Dragon Queen,5e (2014),Tyranny of Dragons,1,Wikipedia / Wizards of the Coast
 5e-the-rise-of-tiamat,The Rise of Tiamat,5e (2014),Tyranny of Dragons,2,Wikipedia / Wizards of the Coast
 5e-tyranny-of-dragons,Tyranny of Dragons,5e (2014),Tyranny of Dragons,3,Wikipedia / Wizards of the Coast
@@ -726,27 +375,7 @@ other-tsr-forgotten-realms-atlas,The Forgotten Realms Atlas,D&D Companions,TSR W
 2e-volos-guide-to-the-dalelands,Volo's Guide to the Dalelands,AD&D 2e,Volo's Guides,5,TSR Archive / Wikipedia
 2e-volos-guide-to-all-things-magical,Volo's Guide to All Things Magical,AD&D 2e,Volo's Guides,6,TSR Archive / Wikipedia
 2e-volo-s-guide-to-baldur-s-gate-ii,Volo's Guide to Baldur's Gate II,AD&D 2e,Volo's Guides,7,TSR Archive / Wikipedia
-5e-waterdeep-dragon-heist,Waterdeep: Dragon Heist,5e (2014),Waterdeep,1,Wikipedia / Wizards of the Coast
-5e-waterdeep-dungeon-of-the-mad-mage,Waterdeep: Dungeon of the Mad Mage,5e (2014),Waterdeep,2,Wikipedia / Wizards of the Coast
 2e-wizards-spell-compendium-volume-one,Wizard's Spell Compendium Volume One,AD&D 2e,Wizard's Spell Compendium,1,TSR Archive (add-wsc.html)
 2e-wizards-spell-compendium-volume-two,Wizard's Spell Compendium Volume Two,AD&D 2e,Wizard's Spell Compendium,2,TSR Archive (add-wsc.html)
 2e-wizards-spell-compendium-volume-three,Wizard's Spell Compendium Volume Three,AD&D 2e,Wizard's Spell Compendium,3,TSR Archive (add-wsc.html)
 2e-wizards-spell-compendium-volume-four,Wizard's Spell Compendium Volume Four,AD&D 2e,Wizard's Spell Compendium,4,TSR Archive (add-wsc.html)
-4e-wizards-presents-races-and-classes,Wizards Presents: Races and Classes,4e,Wizards Presents,1,Wikipedia / Wizards of the Coast
-4e-wizards-presents-worlds-and-monsters,Wizards Presents: Worlds and Monsters,4e,Wizards Presents,2,Wikipedia / Wizards of the Coast
-2e-wgr1-greyhawk-ruins,Greyhawk Ruins,AD&D 2e,World of Greyhawk Reference (WGR),1,TSR Archive
-2e-wgr2-treasures-of-greyhawk,Treasures of Greyhawk,AD&D 2e,World of Greyhawk Reference (WGR),2,TSR Archive
-2e-wgr3-rary-the-traitor,Rary the Traitor,AD&D 2e,World of Greyhawk Reference (WGR),3,TSR Archive
-2e-wgr4-the-marklands,The Marklands,AD&D 2e,World of Greyhawk Reference (WGR),4,TSR Archive
-2e-wgr5-iuz-the-evil,Iuz the Evil,AD&D 2e,World of Greyhawk Reference (WGR),5,TSR Archive
-2e-wgr6-the-city-of-skulls,The City of Skulls,AD&D 2e,World of Greyhawk Reference (WGR),6,TSR Archive
-2e-wgs1-five-shall-be-one,Five Shall Be One,AD&D 2e,World of Greyhawk Saga (WGS),1,TSR Archive
-2e-wgs2-howl-from-the-north,Howl from the North,AD&D 2e,World of Greyhawk Saga (WGS),2,TSR Archive
-35-lair-of-the-mad-alchemist,Lair of the Mad Alchemist,3.5,Worldwide D&D Game Day (3.5),1,TSR Archive / Catalog
-35-assault-on-the-fane-of-lolth,Assault on the Fane of Lolth,3.5,Worldwide D&D Game Day (3.5),2,TSR Archive / Catalog
-35-curse-of-gethin-abbey,Curse of Gethin Abbey,3.5,Worldwide D&D Game Day (3.5),3,TSR Archive / Catalog
-35-the-fall-of-frostsilver,The Fall of Frostsilver,3.5,Worldwide D&D Game Day (3.5),4,TSR Archive / Catalog
-35-csh-4-fire-in-the-heart-of-madness,Fire in the Heart of Madness,3.5,Xen'drik Expeditions,,TSR Archive / RPGGeek
-35-bwc-3-marked-man,Marked Man,3.5,Xen'drik Expeditions,,TSR Archive / RPGGeek
-35-cco-1-prophecys-unwitting-servant,Prophecy's Unwitting Servant,3.5,Xen'drik Expeditions,,TSR Archive / RPGGeek
-35-cvn-5-things-fall-apart,Things Fall Apart,3.5,Xen'drik Expeditions,,TSR Archive / RPGGeek

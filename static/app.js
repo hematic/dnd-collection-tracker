@@ -142,8 +142,11 @@ function buildCatalogChecklist(key, names, blankLabel) {
 
 function buildCatalogChecklists() {
   buildCatalogChecklist('setting', meta.settings, 'No setting set');
-  buildCatalogChecklist('series', meta.series, null);
   buildCatalogChecklist('publisher', meta.publishers, 'None');
+  const seriesChoices = [...new Set([...(meta.series || []), ...state.series])]
+    .filter(Boolean).sort((a, b) => a.localeCompare(b));
+  $('#series-select').innerHTML = '<option value="">All series</option>' +
+    seriesChoices.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
 }
 
 function renderActiveFilters() {
@@ -204,6 +207,7 @@ function syncControls() {
   $('#year-max').value = state.ymax;
   $('#level-min').value = state.lmin;
   $('#level-max').value = state.lmax;
+  $('#series-select').value = state.series[0] || '';
   if ($('#search') !== document.activeElement) $('#search').value = state.q;
   $$('[data-hide]').forEach(c => { c.checked = c.dataset.hide.split('|').every(k => state.hide.includes(k)); });
   $$('[data-list]').forEach(c => { c.checked = state[c.dataset.list].includes(c.value); });
@@ -212,7 +216,9 @@ function syncControls() {
       ? [$('#year-min').value, $('#year-max').value].filter(Boolean).length
       : group.dataset.filterGroup === 'level'
         ? [$('#level-min').value, $('#level-max').value].filter(Boolean).length
-        : group.querySelectorAll('input[type="checkbox"]:checked').length;
+        : group.dataset.filterGroup === 'series'
+          ? state.series.length
+          : group.querySelectorAll('input[type="checkbox"]:checked').length;
     const badge = group.querySelector('[data-count-for]');
     badge.textContent = count ? String(count) : '';
     badge.hidden = !count;
@@ -246,6 +252,7 @@ function bindControls() {
   for (const id of ['#level-min', '#level-max']) {
     $(id).addEventListener('change', () => update({ lmin: $('#level-min').value, lmax: $('#level-max').value }));
   }
+  $('#series-select').addEventListener('change', (e) => update({ series: e.target.value ? [e.target.value] : [] }));
   let t;
   $('#search').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => update({ q: e.target.value.trim() }), 200); });
   $('#search').addEventListener('keydown', (e) => {

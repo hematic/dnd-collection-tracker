@@ -250,9 +250,7 @@
    "setting": "Mystara",
    "year": 1981,
    "code": "1011",
-   "description": "The 1981 Basic Set edited by Tom Moldvay, an introductory boxed game covering character levels 1 to 3 with a starter module.",
-   "series": "B/X D&D Rules",
-   "series_order": 1
+   "description": "The 1981 Basic Set edited by Tom Moldvay, an introductory boxed game covering character levels 1 to 3 with a starter module."
   },
   {
    "id": "basic-dungeons-dragons-expert-set-cook-marsh",
@@ -262,9 +260,7 @@
    "setting": "Mystara",
    "year": 1981,
    "code": "1012",
-   "description": "The 1981 Expert Set by Cook and Marsh, extending Basic D&D rules to levels 4–14 with wilderness travel and the Isle of Dread.",
-   "series": "B/X D&D Rules",
-   "series_order": 2
+   "description": "The 1981 Expert Set by Cook and Marsh, extending Basic D&D rules to levels 4–14 with wilderness travel and the Isle of Dread."
   },
   {
    "id": "basic-basic-rules-set-1-mentzer-red-box",
@@ -768,9 +764,7 @@
    "code": "9260",
    "description": "A Basic-level adventure for level 1 characters set in Karameikos, designed as an easy first adventure.",
    "level_min": 1,
-   "level_max": 1,
-   "series": "King's Festival / Queen's Harvest",
-   "series_order": 1
+   "level_max": 1
   },
   {
    "id": "basic-b12-queen-s-harvest",
@@ -783,9 +777,7 @@
    "code": "9261",
    "description": "A Basic-level adventure for low-level characters set in Karameikos, following on from King's Festival.",
    "level_min": 1,
-   "level_max": 3,
-   "series": "King's Festival / Queen's Harvest",
-   "series_order": 2
+   "level_max": 3
   },
   {
    "id": "basic-x1-the-isle-of-dread",
@@ -1019,9 +1011,7 @@
      "publisher": "Wizards of the Coast"
     }
    ],
-   "description": "The original AD&D monster compendium, presenting statistics and descriptions for hundreds of creatures from aarakocra to zombies.",
-   "series": "1e Monster Manuals",
-   "series_order": 1
+   "description": "The original AD&D monster compendium, presenting statistics and descriptions for hundreds of creatures from aarakocra to zombies."
   },
   {
    "id": "1e-players-handbook",
@@ -1123,9 +1113,7 @@
    "setting": "Setting Agnostic",
    "year": 1981,
    "code": "2012",
-   "description": "A monster book collecting creatures largely submitted by readers of the British magazine White Dwarf, including the githyanki and slaadi.",
-   "series": "1e Monster Manuals",
-   "series_order": 2
+   "description": "A monster book collecting creatures largely submitted by readers of the British magazine White Dwarf, including the githyanki and slaadi."
   },
   {
    "id": "1e-monster-manual-ii",
@@ -1135,9 +1123,7 @@
    "setting": "Setting Agnostic",
    "year": 1983,
    "code": "2016",
-   "description": "A second AD&D 1e bestiary adding many new monsters, demons, devils and dragons, plus updated encounter tables.",
-   "series": "1e Monster Manuals",
-   "series_order": 3
+   "description": "A second AD&D 1e bestiary adding many new monsters, demons, devils and dragons, plus updated encounter tables."
   },
   {
    "id": "1e-unearthed-arcana",
@@ -1181,9 +1167,7 @@
    "setting": "Setting Agnostic",
    "year": 1986,
    "code": "2019",
-   "description": "An AD&D 1e sourcebook on underground adventuring, covering caverns, mining, subterranean races and the Underdark.",
-   "series": "1e Survival Guides",
-   "series_order": 1
+   "description": "An AD&D 1e sourcebook on underground adventuring, covering caverns, mining, subterranean races and the Underdark."
   },
   {
    "id": "1e-wilderness-survival-guide",
@@ -1193,9 +1177,7 @@
    "setting": "Setting Agnostic",
    "year": 1986,
    "code": "2020",
-   "description": "An AD&D 1e sourcebook with rules for outdoor adventuring, including weather, terrain, travel, foraging and survival.",
-   "series": "1e Survival Guides",
-   "series_order": 2
+   "description": "An AD&D 1e sourcebook with rules for outdoor adventuring, including weather, terrain, travel, foraging and survival."
   },
   {
    "id": "1e-manual-of-the-planes",
@@ -1360,9 +1342,7 @@
    "setting": "Greyhawk",
    "description": "An adventure for levels 6–10 in which the party crosses a wilderness to find the hidden caverns of a long-dead archmage.",
    "level_min": 6,
-   "level_max": 10,
-   "series": "Lost Caverns / Tharizdun",
-   "series_order": 1
+   "level_max": 10
   },
   {
    "id": "1e-g1-steading-of-the-hill-giant-chief",
@@ -1480,9 +1460,7 @@
    "setting": "Greyhawk",
    "description": "An introductory adventure for levels 1–3 detailing a village and a nearby ruined moathouse with links to a greater evil.",
    "level_min": 1,
-   "level_max": 3,
-   "series": "Temple of Elemental Evil",
-   "series_order": 1
+   "level_max": 3
   },
   {
    "id": "1e-t1-4-the-temple-of-elemental-evil",
@@ -1495,9 +1473,7 @@
    "setting": "Greyhawk",
    "description": "A large campaign adventure for levels 1–8 based in Hommlet and Nulb, centred on an evil temple and its elemental nodes.",
    "level_min": 1,
-   "level_max": 8,
-   "series": "Temple of Elemental Evil",
-   "series_order": 2
+   "level_max": 8
   },
   {
    "id": "1e-a1-slave-pits-of-the-undercity",
@@ -1631,9 +1607,7 @@
    "setting": "Ravenloft",
    "description": "A gothic horror adventure for levels 5–7 in which the party enters Castle Ravenloft to confront the vampire Count Strahd von Zarovich.",
    "level_min": 5,
-   "level_max": 7,
-   "series": "Ravenloft (Original)",
-   "series_order": 1
+   "level_max": 7
   },
   {
    "id": "1e-i10-ravenloft-ii-the-house-on-gryphon-hill",
@@ -1646,9 +1620,7 @@
    "setting": "Ravenloft",
    "description": "A gothic horror sequel adventure for levels 8–10 set in the town of Mordentshire, featuring Strahd and a mad scientist.",
    "level_min": 8,
-   "level_max": 10,
-   "series": "Ravenloft (Original)",
-   "series_order": 2
+   "level_max": 10
   },
   {
    "id": "1e-l1-the-secret-of-bone-hill",
@@ -1747,9 +1719,7 @@
    "setting": "Greyhawk",
    "description": "An adventure for levels 5–10 in which the party explores a remote mountain temple devoted to the imprisoned god Tharizdun.",
    "level_min": 8,
-   "level_max": 10,
-   "series": "Lost Caverns / Tharizdun",
-   "series_order": 2
+   "level_max": 10
   },
   {
    "id": "1e-h1-bloodstone-pass",
@@ -2262,9 +2232,7 @@
    "setting": "Setting Agnostic",
    "year": 1995,
    "description": "An optional AD&D 2nd Edition rules supplement expanding combat with grid-based tactical movement, critical hits, and new maneuvers.",
-   "code": "2149",
-   "series": "AD&D 2e Option Series",
-   "series_order": 1
+   "code": "2149"
   },
   {
    "id": "2e-player-s-option-skills-powers",
@@ -2274,9 +2242,7 @@
    "setting": "Setting Agnostic",
    "year": 1995,
    "description": "An optional AD&D 2nd Edition rules supplement introducing point-based character building, ability subscores, and customizable traits.",
-   "code": "2154",
-   "series": "AD&D 2e Option Series",
-   "series_order": 2
+   "code": "2154"
   },
   {
    "id": "2e-player-s-option-spells-magic",
@@ -2286,9 +2252,7 @@
    "setting": "Setting Agnostic",
    "year": 1996,
    "description": "An optional AD&D 2nd Edition rules supplement offering spell point systems, new schools and specialists, and alternate magic rules.",
-   "code": "2163",
-   "series": "AD&D 2e Option Series",
-   "series_order": 4
+   "code": "2163"
   },
   {
    "id": "2e-dungeon-master-option-high-level-campaigns",
@@ -2298,9 +2262,7 @@
    "setting": "Setting Agnostic",
    "year": 1995,
    "description": "An AD&D 2nd Edition supplement giving DMs rules and advice for running campaigns with characters of very high level.",
-   "code": "2156",
-   "series": "AD&D 2e Option Series",
-   "series_order": 3
+   "code": "2156"
   },
   {
    "id": "2e-phbr1-the-complete-fighter-s-handbook",
@@ -2746,9 +2708,7 @@
    "year": 1991,
    "setting": "Forgotten Realms",
    "description": "A boxed dungeon setting detailing the upper levels of Undermountain, the vast mega-dungeon beneath Waterdeep.",
-   "code": "1060",
-   "series": "Ruins of Undermountain",
-   "series_order": 1
+   "code": "1060"
   },
   {
    "id": "2e-menzoberranzan",
@@ -2850,9 +2810,7 @@
    "description": "An AD&D 2nd Edition adventure revisiting the classic White Plume Mountain dungeon with new challenges for mid-level characters.",
    "code": "11434",
    "level_min": 7,
-   "level_max": 10,
-   "series": "D&D Silver Anniversary Series",
-   "series_order": 3
+   "level_max": 10
   },
   {
    "id": "2e-return-to-the-keep-on-the-borderlands",
@@ -2864,9 +2822,7 @@
    "description": "An AD&D 2nd Edition adventure revisiting the classic Keep on the Borderlands and its Caves of Chaos for low-level characters.",
    "code": "11327",
    "level_min": 1,
-   "level_max": 3,
-   "series": "D&D Silver Anniversary Series",
-   "series_order": 1
+   "level_max": 3
   },
   {
    "id": "2e-axe-of-the-dwarvish-lords",
@@ -3013,9 +2969,7 @@
    "setting": "Setting Agnostic",
    "year": 2000,
    "code": "11552",
-   "description": "The 3rd Edition core bestiary presenting hundreds of creatures with full game statistics for use as foes and allies.",
-   "series": "3.0 Monster Manuals",
-   "series_order": 1
+   "description": "The 3rd Edition core bestiary presenting hundreds of creatures with full game statistics for use as foes and allies."
   },
   {
    "id": "30-defenders-of-the-faith",
@@ -3179,9 +3133,7 @@
     }
    ],
    "description": "A 3rd Edition monster book adding a large new collection of creatures and templates to supplement the core Monster Manual.",
-   "code": "88268",
-   "series": "3.0 Monster Manuals",
-   "series_order": 2
+   "code": "88268"
   },
   {
    "id": "30-epic-level-handbook",
@@ -3438,9 +3390,7 @@
     }
    ],
    "description": "The revised 3.5 core rulebook for players, covering races, classes, skills, feats, equipment, combat, and spells.",
-   "code": "17524",
-   "series": "3.5 Player's Handbooks",
-   "series_order": 1
+   "code": "17524"
   },
   {
    "id": "35-dungeon-master-s-guide",
@@ -3477,9 +3427,7 @@
     }
    ],
    "description": "The revised 3.5 core rulebook for Dungeon Masters, covering adventure design, campaign running, rewards, and magic items.",
-   "code": "17752",
-   "series": "3.5 Dungeon Master's Guides",
-   "series_order": 1
+   "code": "17752"
   },
   {
    "id": "35-monster-manual",
@@ -3528,9 +3476,7 @@
    "setting": "Setting Agnostic",
    "year": 2006,
    "description": "A 3.5 player supplement adding new base classes, feats, spells, and advice on character backgrounds and teamwork.",
-   "code": "95374",
-   "series": "3.5 Player's Handbooks",
-   "series_order": 2
+   "code": "95374"
   },
   {
    "id": "35-dungeon-master-s-guide-ii",
@@ -3540,9 +3486,7 @@
    "setting": "Setting Agnostic",
    "year": 2005,
    "description": "A 3.5 Dungeon Master supplement on running campaigns, with advice, a sample town, organizations, and new rewards.",
-   "code": "86317",
-   "series": "3.5 Dungeon Master's Guides",
-   "series_order": 2
+   "code": "86317"
   },
   {
    "id": "35-monster-manual-iii",
@@ -3904,9 +3848,7 @@
    "setting": "Setting Agnostic",
    "year": 2005,
    "description": "A 3.5 sourcebook for adding horror to D&D games, with taint rules, horror-themed classes, prestige classes, and monsters.",
-   "code": "88522",
-   "series": "3.5 Heroes Series",
-   "series_order": 2
+   "code": "88522"
   },
   {
    "id": "35-heroes-of-battle",
@@ -3916,9 +3858,7 @@
    "setting": "Setting Agnostic",
    "year": 2005,
    "description": "A 3.5 sourcebook for war-focused campaigns, covering battlefield scenarios, military ranks, and mass-combat adventures.",
-   "code": "86090",
-   "series": "3.5 Heroes Series",
-   "series_order": 1
+   "code": "86090"
   },
   {
    "id": "35-weapons-of-legacy",
@@ -3952,9 +3892,7 @@
     }
    ],
    "description": "A 3.5 reference compiling and updating spells from many earlier supplements into a single alphabetical volume.",
-   "code": "88598",
-   "series": "3.5 Compendium Series",
-   "series_order": 1
+   "code": "88598"
   },
   {
    "id": "35-fiendish-codex-i-hordes-of-the-abyss",
@@ -3964,9 +3902,7 @@
    "setting": "Setting Agnostic",
    "year": 2006,
    "description": "A 3.5 sourcebook on demons and the Abyss, describing demon lords, layers of the Abyss, and fiendish options.",
-   "code": "95375",
-   "series": "Fiendish Codex",
-   "series_order": 1
+   "code": "95375"
   },
   {
    "id": "35-fiendish-codex-ii-tyrants-of-the-nine-hells",
@@ -3976,9 +3912,7 @@
    "setting": "Setting Agnostic",
    "year": 2006,
    "description": "A 3.5 sourcebook on devils and the Nine Hells, detailing archdevils, infernal society, and diabolic options.",
-   "code": "95387",
-   "series": "Fiendish Codex",
-   "series_order": 2
+   "code": "95387"
   },
   {
    "id": "35-tome-of-battle-the-book-of-nine-swords",
@@ -3988,9 +3922,7 @@
    "setting": "Setting Agnostic",
    "year": 2006,
    "description": "A 3.5 rulebook introducing martial maneuvers and three new base classes that use them, the crusader, swordsage, and warblade.",
-   "code": "95378",
-   "series": "3.5 Tome Series",
-   "series_order": 2
+   "code": "95378"
   },
   {
    "id": "35-tome-of-magic",
@@ -4000,9 +3932,7 @@
    "setting": "Setting Agnostic",
    "year": 2006,
    "description": "A 3.5 rulebook introducing three new magic systems: pact magic, shadow magic, and truename magic, with classes for each.",
-   "code": "95365",
-   "series": "3.5 Tome Series",
-   "series_order": 1
+   "code": "95365"
   },
   {
    "id": "35-cityscape",
@@ -4050,9 +3980,7 @@
     }
    ],
    "description": "A 3.5 reference that collects and updates magic items from many sources, adding item sets and revised pricing.",
-   "code": "10762",
-   "series": "3.5 Compendium Series",
-   "series_order": 2
+   "code": "10762"
   },
   {
    "id": "35-rules-compendium",
@@ -4062,9 +3990,7 @@
    "setting": "Setting Agnostic",
    "year": 2007,
    "description": "A 3.5 reference collecting the game's core rules and errata alphabetically, with designer commentary.",
-   "code": "21539",
-   "series": "3.5 Compendium Series",
-   "series_order": 3
+   "code": "21539"
   },
   {
    "id": "35-exemplars-of-evil",
@@ -4324,9 +4250,7 @@
    "description": "A 3.5 super-adventure that reimagines the classic Castle Ravenloft, setting the party against Count Strahd in Barovia.",
    "code": "95393",
    "level_min": 6,
-   "level_max": 10,
-   "series": "Expedition Series",
-   "series_order": 1
+   "level_max": 10
   },
   {
    "id": "35-shattered-gates-of-slaughtergarde",
@@ -4377,9 +4301,7 @@
    "description": "A 3.5 super-adventure for levels 9–12 involving schemes of Lolth and Graz'zt, revisiting the classic Demonweb Pits.",
    "code": "95568",
    "level_min": 9,
-   "level_max": 12,
-   "series": "Expedition Series",
-   "series_order": 2
+   "level_max": 12
   },
   {
    "id": "35-expedition-to-undermountain",
@@ -4391,9 +4313,7 @@
    "description": "A 3.5 Forgotten Realms super-adventure for levels 1–10 exploring the vast dungeon of Undermountain beneath Waterdeep.",
    "code": "95732",
    "level_min": 1,
-   "level_max": 10,
-   "series": "Expedition Series",
-   "series_order": 3
+   "level_max": 10
   },
   {
    "id": "35-expedition-to-the-ruins-of-greyhawk",
@@ -4405,9 +4325,7 @@
    "description": "A 3.5 Greyhawk super-adventure in which the party delves into the ruined castle and dungeons of Greyhawk.",
    "code": "10925",
    "level_min": 8,
-   "level_max": 13,
-   "series": "Expedition Series",
-   "series_order": 4
+   "level_max": 13
   },
   {
    "id": "35-fortress-of-the-yuan-ti",
@@ -4460,9 +4378,7 @@
     }
    ],
    "description": "The 4th Edition core rulebook for players, covering character creation, races, classes, powers, feats, equipment, and combat rules.",
-   "code": "21736",
-   "series": "4e Player's Handbooks",
-   "series_order": 1
+   "code": "21736"
   },
   {
    "id": "4e-dungeon-master-s-guide",
@@ -4493,9 +4409,7 @@
     }
    ],
    "description": "The 4th Edition core rulebook for Dungeon Masters, with guidance on running games, building encounters, rewards, and a sample town.",
-   "code": "21750",
-   "series": "4e Dungeon Master's Guides",
-   "series_order": 1
+   "code": "21750"
   },
   {
    "id": "4e-monster-manual",
@@ -4526,9 +4440,7 @@
     }
    ],
    "description": "The first 4th Edition bestiary, providing statistics and lore for hundreds of monsters across the heroic, paragon, and epic tiers.",
-   "code": "21720",
-   "series": "4e Monster Manuals",
-   "series_order": 1
+   "code": "21720"
   },
   {
    "id": "4e-player-s-handbook-2",
@@ -4552,9 +4464,7 @@
     }
    ],
    "description": "A 4th Edition core rulebook adding primal and divine classes, new races such as the gnome and goliath, and further player options.",
-   "code": "21898",
-   "series": "4e Player's Handbooks",
-   "series_order": 2
+   "code": "21898"
   },
   {
    "id": "4e-dungeon-master-s-guide-2",
@@ -4564,9 +4474,7 @@
    "setting": "Setting Agnostic",
    "year": 2009,
    "description": "A second 4th Edition DM rulebook with advanced advice on encounters, skill challenges, campaign building, and paragon-tier play.",
-   "code": "24206",
-   "series": "4e Dungeon Master's Guides",
-   "series_order": 2
+   "code": "24206"
   },
   {
    "id": "4e-monster-manual-2",
@@ -4576,9 +4484,7 @@
    "setting": "Setting Agnostic",
    "year": 2009,
    "description": "The second 4th Edition bestiary, adding new and classic creatures including metallic dragons for all tiers of play.",
-   "code": "23966",
-   "series": "4e Monster Manuals",
-   "series_order": 2
+   "code": "23966"
   },
   {
    "id": "4e-player-s-handbook-3",
@@ -4588,9 +4494,7 @@
    "setting": "Setting Agnostic",
    "year": 2010,
    "description": "A 4th Edition core rulebook introducing psionic classes, new races, hybrid character rules, and additional player options.",
-   "code": "25124",
-   "series": "4e Player's Handbooks",
-   "series_order": 3
+   "code": "25124"
   },
   {
    "id": "4e-monster-manual-3",
@@ -4600,9 +4504,7 @@
    "setting": "Setting Agnostic",
    "year": 2010,
    "description": "The third 4th Edition bestiary, featuring updated monster statistics and a broad range of new creatures for all tiers.",
-   "code": "25384",
-   "series": "4e Monster Manuals",
-   "series_order": 3
+   "code": "25384"
   },
   {
    "id": "4e-martial-power",
@@ -4624,9 +4526,7 @@
    "setting": "Setting Agnostic",
    "year": 2008,
    "description": "A 4th Edition equipment supplement cataloguing hundreds of magic items, mundane gear, mounts, and vehicles.",
-   "code": "21783",
-   "series": "4e Adventurer's Vault",
-   "series_order": 1
+   "code": "21783"
   },
   {
    "id": "4e-manual-of-the-planes",
@@ -4636,9 +4536,7 @@
    "setting": "Setting Agnostic",
    "year": 2008,
    "description": "A 4th Edition sourcebook describing the planes of the cosmology, with planar locations, monsters, and guidance for planar adventures.",
-   "code": "21893",
-   "series": "4e Planes Series",
-   "series_order": 1
+   "code": "21893"
   },
   {
    "id": "4e-draconomicon-chromatic-dragons",
@@ -4648,9 +4546,7 @@
    "setting": "Setting Agnostic",
    "year": 2008,
    "description": "A 4th Edition sourcebook on chromatic dragons, covering their lore, lairs, tactics, and new dragon statistics.",
-   "code": "21788",
-   "series": "4e Draconomicon",
-   "series_order": 1
+   "code": "21788"
   },
   {
    "id": "4e-arcane-power",
@@ -4696,9 +4592,7 @@
    "setting": "Setting Agnostic",
    "year": 2009,
    "description": "A second 4th Edition equipment supplement offering many more magic items, item sets, and alchemical gear.",
-   "code": "24177",
-   "series": "4e Adventurer's Vault",
-   "series_order": 2
+   "code": "24177"
   },
   {
    "id": "4e-open-grave-secrets-of-the-undead",
@@ -4718,9 +4612,7 @@
    "setting": "Setting Agnostic",
    "year": 2009,
    "description": "A 4th Edition sourcebook on metallic dragons, covering their lore, lairs, and statistics, plus related draconic creatures.",
-   "code": "24210",
-   "series": "4e Draconomicon",
-   "series_order": 2
+   "code": "24210"
   },
   {
    "id": "4e-the-plane-below-secrets-of-the-elemental-chaos",
@@ -4730,9 +4622,7 @@
    "setting": "Setting Agnostic",
    "year": 2009,
    "description": "A 4th Edition sourcebook detailing the Elemental Chaos, its locations, inhabitants, and adventure ideas.",
-   "code": "24211",
-   "series": "4e Planes Series",
-   "series_order": 2
+   "code": "24211"
   },
   {
    "id": "4e-martial-power-2",
@@ -4766,9 +4656,7 @@
    "setting": "Setting Agnostic",
    "year": 2010,
    "description": "A 4th Edition sourcebook detailing the Astral Sea, its divine dominions, inhabitants, and adventure opportunities.",
-   "code": "25126",
-   "series": "4e Planes Series",
-   "series_order": 3
+   "code": "25126"
   },
   {
    "id": "4e-underdark",
@@ -4798,9 +4686,7 @@
    "setting": "Setting Agnostic",
    "year": 2010,
    "description": "A 4th Edition race supplement exploring dragonborn culture and history, with new racial options for dragonborn characters.",
-   "code": "25120",
-   "series": "4e Player's Handbook Races",
-   "series_order": 1
+   "code": "25120"
   },
   {
    "id": "4e-player-s-handbook-races-tieflings",
@@ -4810,9 +4696,7 @@
    "setting": "Setting Agnostic",
    "year": 2010,
    "description": "A 4th Edition race supplement exploring tiefling heritage and history, with new racial options for tiefling characters.",
-   "code": "25383",
-   "series": "4e Player's Handbook Races",
-   "series_order": 2
+   "code": "25383"
   },
   {
    "id": "4e-hammerfast",
@@ -4822,9 +4706,7 @@
    "setting": "Points of Light",
    "year": 2010,
    "description": "A 4th Edition adventure-site book detailing the dwarven town of Hammerfast, with locations, NPCs, hooks, and a battle map.",
-   "code": "25519",
-   "series": "4e Adventure Sites",
-   "series_order": 1
+   "code": "25519"
   },
   {
    "id": "4e-vor-rukoth",
@@ -4834,9 +4716,7 @@
    "setting": "Points of Light",
    "year": 2010,
    "description": "A 4th Edition adventure-site book detailing the ruined tiefling fortress city of Vor Rukoth, with encounters and a battle map.",
-   "code": "19740",
-   "series": "4e Adventure Sites",
-   "series_order": 2
+   "code": "19740"
   },
   {
    "id": "4e-heroes-of-the-fallen-lands",
@@ -4846,9 +4726,7 @@
    "setting": "Setting Agnostic",
    "year": 2010,
    "description": "A 4th Edition Essentials player book with streamlined builds for the cleric, fighter, rogue, and wizard and several core races.",
-   "code": "24752",
-   "series": "4e Heroes Series",
-   "series_order": 1
+   "code": "24752"
   },
   {
    "id": "4e-heroes-of-the-forgotten-kingdoms",
@@ -4858,9 +4736,7 @@
    "setting": "Setting Agnostic",
    "year": 2010,
    "description": "A 4th Edition Essentials player book with builds for the druid, paladin, ranger, and warlock and additional races.",
-   "code": "24751",
-   "series": "4e Heroes Series",
-   "series_order": 2
+   "code": "24751"
   },
   {
    "id": "4e-rules-compendium",
@@ -4880,9 +4756,7 @@
    "setting": "Setting Agnostic",
    "year": 2010,
    "description": "A 4th Edition Essentials boxed set of iconic monsters, with a monster book, die-cut tokens, and a short adventure.",
-   "code": "24465",
-   "series": "4e Monster Vault",
-   "series_order": 1
+   "code": "24465"
   },
   {
    "id": "4e-dungeons-dragons-starter-set-red-box",
@@ -4914,9 +4788,7 @@
    "setting": "Setting Agnostic",
    "year": 2011,
    "description": "A 4th Edition player supplement introducing shadow-themed options, including the assassin, vampire, and blackguard and binder builds.",
-   "code": "28088",
-   "series": "4e Heroes Series",
-   "series_order": 3
+   "code": "28088"
   },
   {
    "id": "4e-heroes-of-the-feywild",
@@ -4926,9 +4798,7 @@
    "setting": "Setting Agnostic",
    "year": 2011,
    "description": "A 4th Edition player supplement offering fey-themed races, class builds, and character backgrounds tied to the Feywild.",
-   "code": "31731",
-   "series": "4e Heroes Series",
-   "series_order": 4
+   "code": "31731"
   },
   {
    "id": "4e-monster-vault-threats-to-the-nentir-vale",
@@ -4938,9 +4808,7 @@
    "setting": "Points of Light",
    "year": 2011,
    "description": "A 4th Edition monster collection of creatures and villains tied to the Nentir Vale region, with tokens and a battle map.",
-   "code": "28364",
-   "series": "4e Monster Vault",
-   "series_order": 2
+   "code": "28364"
   },
   {
    "id": "4e-mordenkainen-s-magnificent-emporium",
@@ -4980,9 +4848,7 @@
    "setting": "Setting Agnostic",
    "year": 2012,
    "description": "A 4th Edition player supplement with elemental-themed class options, powers, themes, and feats tied to the Elemental Chaos.",
-   "code": "35617",
-   "series": "4e Heroes Series",
-   "series_order": 5
+   "code": "35617"
   },
   {
    "id": "4e-into-the-unknown-the-dungeon-survival-handbook",
@@ -5279,9 +5145,7 @@
     }
    ],
    "description": "The 2014 fifth edition player rulebook covering character creation, races, classes, equipment, spells, and core rules of play.",
-   "code": "A9217",
-   "series": "5e Core Rulebooks (2014)",
-   "series_order": 1
+   "code": "A9217"
   },
   {
    "id": "5e-monster-manual",
@@ -5304,9 +5168,7 @@
     }
    ],
    "description": "The 2014 fifth edition bestiary of statistics and lore for hundreds of creatures, from aboleths to zombies.",
-   "code": "A9218",
-   "series": "5e Core Rulebooks (2014)",
-   "series_order": 2
+   "code": "A9218"
   },
   {
    "id": "5e-dungeon-master-s-guide",
@@ -5329,9 +5191,7 @@
     }
    ],
    "description": "The 2014 fifth edition guide for Dungeon Masters on world building, running adventures, optional rules, and magic items.",
-   "code": "A9219",
-   "series": "5e Core Rulebooks (2014)",
-   "series_order": 3
+   "code": "A9219"
   },
   {
    "id": "5e-curse-of-strahd",
@@ -5462,9 +5322,7 @@
    "description": "An adventure for levels 1–15 in the Dessarin Valley where the party confronts four elemental cults and their prophets.",
    "code": "B2436",
    "level_min": 1,
-   "level_max": 15,
-   "series": "Elemental Evil",
-   "series_order": 2
+   "level_max": 15
   },
   {
    "id": "5e-out-of-the-abyss",
@@ -5498,9 +5356,7 @@
    "description": "An adventure for levels 1–11 in which giants threaten the North after their ancient social order collapses.",
    "code": "B8669",
    "level_min": 1,
-   "level_max": 11,
-   "series": "Storm King's Thunder",
-   "series_order": 1
+   "level_max": 11
   },
   {
    "id": "5e-volo-s-guide-to-monsters",
@@ -5523,9 +5379,7 @@
     }
    ],
    "description": "A monster supplement with in-depth lore on iconic creature types, new playable races, and a large bestiary of new creatures.",
-   "code": "B8682",
-   "series": "5e Monster Supplements",
-   "series_order": 1
+   "code": "B8682"
   },
   {
    "id": "5e-tales-from-the-yawning-portal",
@@ -5610,9 +5464,7 @@
     }
    ],
    "description": "A rules expansion with new subclasses, spells, character options, and DM tools such as downtime, traps, and tool rules.",
-   "code": "C2209",
-   "series": "5e Rules Expansions",
-   "series_order": 1
+   "code": "C2209"
   },
   {
    "id": "5e-mordenkainen-s-tome-of-foes",
@@ -5635,9 +5487,7 @@
     }
    ],
    "description": "A monster supplement exploring conflicts like the Blood War and elf–drow schism, with lore, playable races, and new creatures.",
-   "code": "C4594",
-   "series": "5e Monster Supplements",
-   "series_order": 2
+   "code": "C4594"
   },
   {
    "id": "5e-waterdeep-dragon-heist",
@@ -5674,9 +5524,7 @@
    "description": "An urban adventure for levels 1–5 in Waterdeep centered on a hunt for a hidden fortune in gold, with seasonal villain options.",
    "code": "C4658",
    "level_min": 1,
-   "level_max": 5,
-   "series": "Waterdeep",
-   "series_order": 1
+   "level_max": 5
   },
   {
    "id": "5e-waterdeep-dungeon-of-the-mad-mage",
@@ -5701,9 +5549,7 @@
    "description": "A megadungeon adventure for levels 5–20 exploring the many levels of Undermountain beneath Waterdeep.",
    "code": "C4659",
    "level_min": 5,
-   "level_max": 20,
-   "series": "Waterdeep",
-   "series_order": 2
+   "level_max": 20
   },
   {
    "id": "5e-guildmasters-guide-to-ravnica",
@@ -5726,9 +5572,7 @@
     }
    ],
    "description": "A campaign setting book for the Magic: The Gathering city-world of Ravnica, detailing its ten guilds and new character options.",
-   "code": "C5835",
-   "series": "5e Magic: The Gathering Settings",
-   "series_order": 1
+   "code": "C5835"
   },
   {
    "id": "5e-ghosts-of-saltmarsh",
@@ -5884,9 +5728,7 @@
     }
    ],
    "description": "A campaign setting book for Wildemount, the Exandria continent from Critical Role, with new subclasses, spells, and adventures.",
-   "code": "C7270",
-   "series": "Critical Role (Exandria)",
-   "series_order": 1
+   "code": "C7270"
   },
   {
    "id": "5e-mythic-odysseys-of-theros",
@@ -5909,9 +5751,7 @@
     }
    ],
    "description": "A campaign setting book for Theros, a Greek-myth-inspired Magic: The Gathering world shaped by gods, heroes, and fate.",
-   "code": "C7875",
-   "series": "5e Magic: The Gathering Settings",
-   "series_order": 2
+   "code": "C7875"
   },
   {
    "id": "5e-icewind-dale-rime-of-the-frostmaiden",
@@ -5983,9 +5823,7 @@
     }
    ],
    "description": "A rules expansion offering new subclasses, spells, magic items, customizable origins, group patrons, and optional class features.",
-   "code": "C7878",
-   "series": "5e Rules Expansions",
-   "series_order": 2
+   "code": "C7878"
   },
   {
    "id": "5e-candlekeep-mysteries",
@@ -6099,9 +5937,7 @@
     }
    ],
    "description": "A setting and adventure book for the magic university of Strixhaven, with campaign play spanning four school years.",
-   "code": "D0147",
-   "series": "5e Magic: The Gathering Settings",
-   "series_order": 3
+   "code": "D0147"
   },
   {
    "id": "5e-fizban-s-treasury-of-dragons",
@@ -6165,9 +6001,7 @@
     }
    ],
    "description": "A revised compilation of monsters and playable races drawn from Volo's Guide to Monsters and Mordenkainen's Tome of Foes.",
-   "code": "D0868",
-   "series": "5e Monster Supplements",
-   "series_order": 3
+   "code": "D0868"
   },
   {
    "id": "5e-critical-role-call-of-the-netherdeep",
@@ -6179,9 +6013,7 @@
    "description": "An Exandria adventure for levels 3–12 in which the party competes with rival adventurers to uncover a buried ancient mystery.",
    "code": "D0867",
    "level_min": 3,
-   "level_max": 12,
-   "series": "Critical Role (Exandria)",
-   "series_order": 2
+   "level_max": 12
   },
   {
    "id": "5e-journeys-through-the-radiant-citadel",
@@ -6466,9 +6298,7 @@
      "label": "Alternate (hobby store) cover"
     }
    ],
-   "description": "A sourcebook inspired by the Deck of Many Things, with locations, characters, creatures, and options tied to each card.",
-   "series": "The Deck of Many Things",
-   "series_order": 1
+   "description": "A sourcebook inspired by the Deck of Many Things, with locations, characters, creatures, and options tied to each card."
   },
   {
    "id": "5e-quests-from-the-infinite-staircase",
@@ -6553,9 +6383,7 @@
     }
    ],
    "description": "The 2024 revised fifth edition player rulebook, updating classes, species, backgrounds, feats, spells, and the core rules.",
-   "code": "D3709",
-   "series": "5e Core Rulebooks (2024)",
-   "series_order": 1
+   "code": "D3709"
   },
   {
    "id": "5r-dungeon-master-s-guide",
@@ -6578,9 +6406,7 @@
     }
    ],
    "description": "The 2024 revised Dungeon Master's Guide, with advice on running games, building campaigns, the Greyhawk setting, and magic items.",
-   "code": "D3710",
-   "series": "5e Core Rulebooks (2024)",
-   "series_order": 2
+   "code": "D3710"
   },
   {
    "id": "5r-monster-manual",
@@ -6603,9 +6429,7 @@
     }
    ],
    "description": "The 2025 revised fifth edition bestiary, with updated and new stat blocks and lore for hundreds of creatures.",
-   "code": "D3711",
-   "series": "5e Core Rulebooks (2024)",
-   "series_order": 3
+   "code": "D3711"
   },
   {
    "id": "5r-forgotten-realms-heroes-of-faer-n",
@@ -6628,9 +6452,7 @@
     }
    ],
    "description": "A Forgotten Realms player sourcebook for the 2024 rules, with regional lore, subclasses, backgrounds, feats, and factions.",
-   "code": "D4712",
-   "series": "Forgotten Realms (2025)",
-   "series_order": 1
+   "code": "D4712"
   },
   {
    "id": "5r-forgotten-realms-adventures-in-faer-n",
@@ -6655,9 +6477,7 @@
    "description": "A Forgotten Realms DM sourcebook for the 2024 rules, with regional gazetteers, adventure hooks, monsters, and adventures.",
    "code": "D4714",
    "level_min": 1,
-   "level_max": 15,
-   "series": "Forgotten Realms (2025)",
-   "series_order": 2
+   "level_max": 15
   },
   {
    "id": "5r-starter-set-heroes-of-the-borderlands",
@@ -6742,9 +6562,7 @@
     }
    ],
    "description": "A 2026 sourcebook for the 2024 rules focused on high-magic campaigns, with arcane subclasses, spells, factions, and magic items.",
-   "code": "D6031",
-   "series": "Arcana Unleashed",
-   "series_order": 1
+   "code": "D6031"
   },
   {
    "id": "5r-arcana-unleashed-deadfall",
@@ -6769,9 +6587,7 @@
    "description": "A 2026 adventure for the 2024 rules published as a companion to the Arcana Unleashed sourcebook.",
    "code": "D6119",
    "level_min": 11,
-   "level_max": 20,
-   "series": "Arcana Unleashed",
-   "series_order": 2
+   "level_max": 20
   },
   {
    "id": "5r-world-of-warcraft",
@@ -6979,9 +6795,7 @@
    ],
    "description": "A Master-level adventure for levels 25–30 involving sea travel and threats to the Known World.",
    "level_min": 25,
-   "level_max": 30,
-   "series": "Into the Maelstrom / Vengeance of Alphaks",
-   "series_order": 1
+   "level_max": 30
   },
   {
    "id": "basic-cm5-mystery-of-the-snow-pearls",
@@ -7192,9 +7006,7 @@
    ],
    "description": "A Master-level adventure for very high-level characters who face the vengeful schemes of Alphaks.",
    "level_min": 28,
-   "level_max": 32,
-   "series": "Into the Maelstrom / Vengeance of Alphaks",
-   "series_order": 2
+   "level_max": 32
   },
   {
    "id": "basic-m3-twilight-calling",
@@ -7314,9 +7126,7 @@
    ],
    "description": "A Basic D&D adventure for low-level characters set in the gladiatorial arenas of the city of Thyatis.",
    "level_min": 2,
-   "level_max": 3,
-   "series": "Thyatis Duology",
-   "series_order": 1
+   "level_max": 3
   },
   {
    "id": "basic-dda2-legions-of-thyatis",
@@ -7334,9 +7144,7 @@
    ],
    "description": "A Basic D&D adventure following on from Arena of Thyatis, involving the legions of the Thyatian Empire.",
    "level_min": 3,
-   "level_max": 4,
-   "series": "Thyatis Duology",
-   "series_order": 2
+   "level_max": 4
   },
   {
    "id": "basic-dda3-eye-of-traldar",
@@ -7989,9 +7797,7 @@
    ],
    "description": "A Dragonlance quest adventure for AD&D 2nd Edition, the first of the two-part DLQ series set on Krynn.",
    "level_min": 1,
-   "level_max": 3,
-   "series": "Dragonlance Quest (DLQ)",
-   "series_order": 1
+   "level_max": 3
   },
   {
    "id": "2e-dlq2-flints-axe",
@@ -8009,9 +7815,7 @@
    ],
    "description": "A Dragonlance quest adventure for AD&D 2nd Edition, the second of the two-part DLQ series set on Krynn.",
    "level_min": 2,
-   "level_max": 4,
-   "series": "Dragonlance Quest (DLQ)",
-   "series_order": 2
+   "level_max": 4
   },
   {
    "id": "2e-hhq1-fighters-challenge",
@@ -8029,9 +7833,7 @@
    ],
    "description": "A solo AD&D 2nd Edition adventure for a single fighter character, playable without a DM or alongside one.",
    "level_min": 2,
-   "level_max": 4,
-   "series": "Head-to-Head Quest (HHQ)",
-   "series_order": 1
+   "level_max": 4
   },
   {
    "id": "2e-hhq2-wizards-challenge",
@@ -8049,9 +7851,7 @@
    ],
    "description": "A solo AD&D 2nd Edition adventure for a single wizard character, playable without a DM or alongside one.",
    "level_min": 2,
-   "level_max": 5,
-   "series": "Head-to-Head Quest (HHQ)",
-   "series_order": 2
+   "level_max": 5
   },
   {
    "id": "2e-hhq3-thiefs-challenge",
@@ -8069,9 +7869,7 @@
    ],
    "description": "A solo AD&D 2nd Edition adventure for a single thief character, playable without a DM or alongside one.",
    "level_min": 2,
-   "level_max": 4,
-   "series": "Head-to-Head Quest (HHQ)",
-   "series_order": 3
+   "level_max": 4
   },
   {
    "id": "2e-hhq4-clerics-challenge",
@@ -8089,9 +7887,7 @@
    ],
    "description": "A solo AD&D 2nd Edition adventure for a single cleric character, playable without a DM or alongside one.",
    "level_min": 2,
-   "level_max": 4,
-   "series": "Head-to-Head Quest (HHQ)",
-   "series_order": 4
+   "level_max": 4
   },
   {
    "id": "2e-hhq5-fighters-challenge-ii",
@@ -8109,9 +7905,7 @@
    ],
    "description": "A second solo AD&D 2nd Edition adventure for a single fighter character, playable with or without a DM.",
    "level_min": 4,
-   "level_max": 6,
-   "series": "Head-to-Head Quest (HHQ)",
-   "series_order": 5
+   "level_max": 6
   },
   {
    "id": "2e-hhq6-wizards-challenge-ii",
@@ -8129,9 +7923,7 @@
    ],
    "description": "A second solo AD&D 2nd Edition adventure for a single wizard character, playable with or without a DM.",
    "level_min": 4,
-   "level_max": 6,
-   "series": "Head-to-Head Quest (HHQ)",
-   "series_order": 6
+   "level_max": 6
   },
   {
    "id": "2e-hhq7-thiefs-challenge-ii-beacon-point",
@@ -8149,9 +7941,7 @@
    ],
    "description": "A second solo AD&D 2nd Edition adventure for a single thief character, playable with or without a DM.",
    "level_min": 4,
-   "level_max": 6,
-   "series": "Head-to-Head Quest (HHQ)",
-   "series_order": 7
+   "level_max": 6
   },
   {
    "id": "2e-hhq8-clerics-challenge-ii",
@@ -8169,9 +7959,7 @@
    ],
    "description": "A second solo AD&D 2nd Edition adventure for a single cleric character, playable with or without a DM.",
    "level_min": 4,
-   "level_max": 6,
-   "series": "Head-to-Head Quest (HHQ)",
-   "series_order": 8
+   "level_max": 6
   },
   {
    "id": "2e-wga1-falcons-revenge",
@@ -8269,9 +8057,7 @@
    ],
    "description": "A Greyhawk adventure in which characters pursue a quest involving five lost dwarven swords.",
    "level_min": 7,
-   "level_max": 10,
-   "series": "World of Greyhawk Saga (WGS)",
-   "series_order": 1
+   "level_max": 10
   },
   {
    "id": "2e-wgs2-howl-from-the-north",
@@ -8289,9 +8075,7 @@
    ],
    "description": "A Greyhawk adventure set in the northern Flanaess, continuing the story begun in Five Shall Be One.",
    "level_min": 8,
-   "level_max": 10,
-   "series": "World of Greyhawk Saga (WGS)",
-   "series_order": 2
+   "level_max": 10
   },
   {
    "id": "2e-fa1-halls-of-the-high-king",
@@ -8414,9 +8198,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-fr.html"
    ],
-   "description": "A Forgotten Realms sourcebook detailing the Bloodstone Lands of Vaasa and Damara in the northeastern Realms.",
-   "series": "Forgotten Realms Reference (FR)",
-   "series_order": 9
+   "description": "A Forgotten Realms sourcebook detailing the Bloodstone Lands of Vaasa and Damara in the northeastern Realms."
   },
   {
    "id": "2e-fr10-old-empires",
@@ -8432,9 +8214,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-fr.html"
    ],
-   "description": "A Forgotten Realms sourcebook detailing the ancient southern empires of Mulhorand, Unther, and Chessenta.",
-   "series": "Forgotten Realms Reference (FR)",
-   "series_order": 10
+   "description": "A Forgotten Realms sourcebook detailing the ancient southern empires of Mulhorand, Unther, and Chessenta."
   },
   {
    "id": "2e-fr11-dwarves-deep",
@@ -8450,9 +8230,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-fr.html"
    ],
-   "description": "A Forgotten Realms sourcebook on the dwarves of the Realms, their kingdoms, clans, gods, and culture.",
-   "series": "Forgotten Realms Reference (FR)",
-   "series_order": 11
+   "description": "A Forgotten Realms sourcebook on the dwarves of the Realms, their kingdoms, clans, gods, and culture."
   },
   {
    "id": "2e-fr12-horde-campaign",
@@ -8468,9 +8246,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-fr.html"
    ],
-   "description": "A Forgotten Realms campaign sourcebook for adventures set during the Tuigan Horde's invasion of the western lands.",
-   "series": "Forgotten Realms Reference (FR)",
-   "series_order": 12
+   "description": "A Forgotten Realms campaign sourcebook for adventures set during the Tuigan Horde's invasion of the western lands."
   },
   {
    "id": "2e-fr14-the-great-glacier",
@@ -8486,9 +8262,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-fr.html"
    ],
-   "description": "A Forgotten Realms sourcebook detailing the frozen land of the Great Glacier and its peoples in the far north.",
-   "series": "Forgotten Realms Reference (FR)",
-   "series_order": 14
+   "description": "A Forgotten Realms sourcebook detailing the frozen land of the Great Glacier and its peoples in the far north."
   },
   {
    "id": "2e-fr15-gold-glory",
@@ -8504,9 +8278,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-fr.html"
    ],
-   "description": "A Forgotten Realms sourcebook detailing famous mercenary companies of the Realms and rules for running them.",
-   "series": "Forgotten Realms Reference (FR)",
-   "series_order": 15
+   "description": "A Forgotten Realms sourcebook detailing famous mercenary companies of the Realms and rules for running them."
   },
   {
    "id": "2e-for3-pirates-of-the-fallen-stars",
@@ -8522,9 +8294,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-for.html"
    ],
-   "description": "A Forgotten Realms sourcebook on the pirates and ports of the Sea of Fallen Stars, with naval adventure material.",
-   "series": "Forgotten Realms Accessories (FOR)",
-   "series_order": 3
+   "description": "A Forgotten Realms sourcebook on the pirates and ports of the Sea of Fallen Stars, with naval adventure material."
   },
   {
    "id": "2e-for4-the-code-of-the-harpers",
@@ -8540,9 +8310,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-for.html"
    ],
-   "description": "A Forgotten Realms sourcebook on the Harpers, their history, members, codes, and methods of operation.",
-   "series": "Forgotten Realms Accessories (FOR)",
-   "series_order": 4
+   "description": "A Forgotten Realms sourcebook on the Harpers, their history, members, codes, and methods of operation."
   },
   {
    "id": "2e-for5-elves-of-evermeet",
@@ -8558,9 +8326,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-for.html"
    ],
-   "description": "A Forgotten Realms sourcebook detailing Evermeet, the island homeland of the elves, and its society.",
-   "series": "Forgotten Realms Accessories (FOR)",
-   "series_order": 5
+   "description": "A Forgotten Realms sourcebook detailing Evermeet, the island homeland of the elves, and its society."
   },
   {
    "id": "2e-for6-the-seven-sisters",
@@ -8576,9 +8342,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-for.html"
    ],
-   "description": "A Forgotten Realms sourcebook detailing the Seven Sisters, the powerful daughters of Mystra, and their histories.",
-   "series": "Forgotten Realms Accessories (FOR)",
-   "series_order": 6
+   "description": "A Forgotten Realms sourcebook detailing the Seven Sisters, the powerful daughters of Mystra, and their histories."
   },
   {
    "id": "2e-for7-giantcraft",
@@ -8594,9 +8358,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-for.html"
    ],
-   "description": "A Forgotten Realms sourcebook on the giants of the Realms, their history, culture, and magic.",
-   "series": "Forgotten Realms Accessories (FOR)",
-   "series_order": 7
+   "description": "A Forgotten Realms sourcebook on the giants of the Realms, their history, culture, and magic."
   },
   {
    "id": "2e-for8-pages-from-the-mages",
@@ -8612,9 +8374,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-for.html"
    ],
-   "description": "A Forgotten Realms sourcebook presenting famous spellbooks of the Realms with their histories and new spells.",
-   "series": "Forgotten Realms Accessories (FOR)",
-   "series_order": 8
+   "description": "A Forgotten Realms sourcebook presenting famous spellbooks of the Realms with their histories and new spells."
   },
   {
    "id": "2e-for9-wizards-and-rogues-of-the-realms",
@@ -8630,9 +8390,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-for.html"
    ],
-   "description": "A Forgotten Realms sourcebook with kits, options, and background for wizard and rogue characters in the Realms.",
-   "series": "Forgotten Realms Accessories (FOR)",
-   "series_order": 9
+   "description": "A Forgotten Realms sourcebook with kits, options, and background for wizard and rogue characters in the Realms."
   },
   {
    "id": "2e-for10-warriors-and-priests-of-the-realms",
@@ -8648,9 +8406,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-for.html"
    ],
-   "description": "A Forgotten Realms sourcebook with kits, options, and background for warrior and priest characters in the Realms.",
-   "series": "Forgotten Realms Accessories (FOR)",
-   "series_order": 10
+   "description": "A Forgotten Realms sourcebook with kits, options, and background for warrior and priest characters in the Realms."
   },
   {
    "id": "2e-volos-guide-to-waterdeep",
@@ -8830,9 +8586,7 @@
    ],
    "description": "A Maztica adventure for the Forgotten Realms set in the New World continent amid the arrival of conquering Amnian legions.",
    "level_min": 1,
-   "level_max": 3,
-   "series": "Maztica Adventure Series",
-   "series_order": 1
+   "level_max": 3
   },
   {
    "id": "2e-fma2-endless-armies",
@@ -8850,9 +8604,7 @@
    ],
    "description": "The second Maztica adventure for the Forgotten Realms, continuing the conflict between native nations and invading legions.",
    "level_min": 4,
-   "level_max": 6,
-   "series": "Maztica Adventure Series",
-   "series_order": 2
+   "level_max": 6
   },
   {
    "id": "2e-fmq1-city-of-gold",
@@ -8922,9 +8674,7 @@
    ],
    "description": "A large Greyhawk dungeon adventure exploring the many levels of the ruined castle of the mad archmage Zagyg near the City of Greyhawk.",
    "level_min": 2,
-   "level_max": 15,
-   "series": "World of Greyhawk Reference (WGR)",
-   "series_order": 1
+   "level_max": 15
   },
   {
    "id": "2e-wgr2-treasures-of-greyhawk",
@@ -8942,9 +8692,7 @@
    ],
    "description": "A Greyhawk collection of short adventures, each built around a notable magic item or treasure of the Flanaess.",
    "level_min": 4,
-   "level_max": 18,
-   "series": "World of Greyhawk Reference (WGR)",
-   "series_order": 2
+   "level_max": 18
   },
   {
    "id": "2e-wgr3-rary-the-traitor",
@@ -8961,9 +8709,7 @@
     "https://www.tsrarchive.com/gh/gh-wgr.html"
    ],
    "description": "A Greyhawk adventure set in the Bright Desert after the archmage Rary's betrayal of the Circle of Eight at the end of the Greyhawk Wars.",
-   "level_min": 8,
-   "series": "World of Greyhawk Reference (WGR)",
-   "series_order": 3
+   "level_min": 8
   },
   {
    "id": "2e-wgr6-the-city-of-skulls",
@@ -8981,9 +8727,7 @@
    ],
    "description": "A high-level Greyhawk adventure requiring a daring infiltration of Dorakaa, the capital of the demigod Iuz.",
    "level_min": 9,
-   "level_max": 12,
-   "series": "World of Greyhawk Reference (WGR)",
-   "series_order": 6
+   "level_max": 12
   },
   {
    "id": "2e-wgr4-the-marklands",
@@ -8999,9 +8743,7 @@
    "sources": [
     "https://www.tsrarchive.com/gh/gh-wgr.html"
    ],
-   "description": "A Greyhawk sourcebook detailing Furyondy, Veluna, Highfolk, and the Shield Lands in the aftermath of the Greyhawk Wars.",
-   "series": "World of Greyhawk Reference (WGR)",
-   "series_order": 4
+   "description": "A Greyhawk sourcebook detailing Furyondy, Veluna, Highfolk, and the Shield Lands in the aftermath of the Greyhawk Wars."
   },
   {
    "id": "2e-wgr5-iuz-the-evil",
@@ -9017,9 +8759,7 @@
    "sources": [
     "https://www.tsrarchive.com/gh/gh-wgr.html"
    ],
-   "description": "A Greyhawk sourcebook detailing the empire of the demigod Iuz, its lands, armies, servants, and fiendish allies after the Greyhawk Wars.",
-   "series": "World of Greyhawk Reference (WGR)",
-   "series_order": 5
+   "description": "A Greyhawk sourcebook detailing the empire of the demigod Iuz, its lands, armies, servants, and fiendish allies after the Greyhawk Wars."
   },
   {
    "id": "2e-wg8-fate-of-istus",
@@ -9149,9 +8889,7 @@
    "sources": [
     "https://www.tsrarchive.com/sj/sj-sjr.html"
    ],
-   "description": "A Spelljammer sourcebook detailing Realmspace, the crystal sphere containing Toril and the other worlds of the Forgotten Realms system.",
-   "series": "Spelljammer Crystal Spheres",
-   "series_order": 1
+   "description": "A Spelljammer sourcebook detailing Realmspace, the crystal sphere containing Toril and the other worlds of the Forgotten Realms system."
   },
   {
    "id": "2e-sjr4-practical-planetology",
@@ -9215,9 +8953,7 @@
    "sources": [
     "https://www.tsrarchive.com/dl/dl-dlr.html"
    ],
-   "description": "A Dragonlance sourcebook detailing three remote regions of Krynn: the polar underworld Chorane, the island Selasia, and undersea Watermere.",
-   "series": "Dragonlance Reference (DLR)",
-   "series_order": 1
+   "description": "A Dragonlance sourcebook detailing three remote regions of Krynn: the polar underworld Chorane, the island Selasia, and undersea Watermere."
   },
   {
    "id": "2e-dlr2-taladas-the-minotaurs",
@@ -9233,9 +8969,7 @@
    "sources": [
     "https://www.tsrarchive.com/dl/dl-dlr.html"
    ],
-   "description": "A Dragonlance sourcebook detailing the minotaurs of Taladas, their empire, culture, and role in the continent's affairs.",
-   "series": "Dragonlance Reference (DLR)",
-   "series_order": 2
+   "description": "A Dragonlance sourcebook detailing the minotaurs of Taladas, their empire, culture, and role in the continent's affairs."
   },
   {
    "id": "2e-dlr3-unsung-heroes",
@@ -9251,9 +8985,7 @@
    "sources": [
     "https://www.tsrarchive.com/dl/dl-dlr.html"
    ],
-   "description": "A Dragonlance sourcebook presenting lesser-known heroes and characters of Krynn for use as NPCs or campaign inspiration.",
-   "series": "Dragonlance Reference (DLR)",
-   "series_order": 3
+   "description": "A Dragonlance sourcebook presenting lesser-known heroes and characters of Krynn for use as NPCs or campaign inspiration."
   },
   {
    "id": "2e-ga1-the-murky-deep",
@@ -9476,9 +9208,7 @@
    ],
    "description": "A UK-produced adventure for levels 2–5 in which the party seeks a magical gauntlet in a ruined keep, first of a two-part series.",
    "level_min": 2,
-   "level_max": 5,
-   "series": "The Sentinel / The Gauntlet",
-   "series_order": 1
+   "level_max": 5
   },
   {
    "id": "1e-uk3-the-gauntlet",
@@ -9496,9 +9226,7 @@
    ],
    "description": "A UK-produced adventure for levels 3–6 that continues the story begun in UK2 The Sentinel.",
    "level_min": 3,
-   "level_max": 6,
-   "series": "The Sentinel / The Gauntlet",
-   "series_order": 2
+   "level_max": 6
   },
   {
    "id": "1e-uk4-when-a-star-falls",
@@ -9588,9 +9316,7 @@
    ],
    "description": "An adventure for levels 9–12 that transports the party into a strange realm inspired by Lewis Carroll's Wonderland.",
    "level_min": 9,
-   "level_max": 12,
-   "series": "Dungeonland",
-   "series_order": 1
+   "level_max": 12
   },
   {
    "id": "1e-ex2-the-land-beyond-the-magic-mirror",
@@ -9608,9 +9334,7 @@
    ],
    "description": "An adventure for levels 9–12 continuing EX1, sending characters into an Alice Through the Looking-Glass inspired realm.",
    "level_min": 9,
-   "level_max": 12,
-   "series": "Dungeonland",
-   "series_order": 2
+   "level_max": 12
   },
   {
    "id": "1e-h2-the-mines-of-bloodstone",
@@ -9757,9 +9481,7 @@
    ],
    "description": "An AD&D adventure set in Robert E. Howard's Hyborian Age, with pregenerated characters led by Conan the barbarian.",
    "level_min": 10,
-   "level_max": 14,
-   "series": "Conan (AD&D)",
-   "series_order": 1
+   "level_max": 14
   },
   {
    "id": "1e-cb2-conan-against-darkness",
@@ -9777,9 +9499,7 @@
    ],
    "description": "A second Hyborian Age adventure in which Conan and companions confront a sorcerer, using AD&D rules adapted for the setting.",
    "level_min": 10,
-   "level_max": 14,
-   "series": "Conan (AD&D)",
-   "series_order": 2
+   "level_max": 14
   },
   {
    "id": "1e-ca1-swords-of-the-undercity",
@@ -9797,9 +9517,7 @@
    ],
    "description": "An adventure for levels 5–8 set in the sewers and tunnels beneath Lankhmar, the city of Fritz Leiber's fiction.",
    "level_min": 8,
-   "level_max": 12,
-   "series": "Lankhmar (CA)",
-   "series_order": 1
+   "level_max": 12
   },
   {
    "id": "1e-ca2-swords-of-deceit",
@@ -9817,9 +9535,7 @@
    ],
    "description": "An adventure for levels 6–10 in Lankhmar, featuring intrigue, thieves and rival factions in the City of the Black Toga.",
    "level_min": 10,
-   "level_max": 15,
-   "series": "Lankhmar (CA)",
-   "series_order": 2
+   "level_max": 15
   },
   {
    "id": "1e-c3-the-lost-island-of-castanamir",
@@ -9951,9 +9667,7 @@
    ],
    "description": "An RPGA tournament adventure for levels 4–7 originally run at conventions and later published for general play.",
    "level_min": 4,
-   "level_max": 7,
-   "series": "RPGA Prophecy of Brie",
-   "series_order": 1
+   "level_max": 7
   },
   {
    "id": "1e-rs1-red-sonja-unconquered",
@@ -10079,9 +9793,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-fr.html"
    ],
-   "description": "A Forgotten Realms sourcebook detailing the city of Waterdeep and the surrounding northern regions of Faerûn.",
-   "series": "Forgotten Realms Accessories (FR)",
-   "series_order": 1
+   "description": "A Forgotten Realms sourcebook detailing the city of Waterdeep and the surrounding northern regions of Faerûn."
   },
   {
    "id": "1e-fr3-empires-of-the-sands",
@@ -10097,9 +9809,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-fr.html"
    ],
-   "description": "A Forgotten Realms sourcebook covering the southern lands of Amn, Tethyr and Calimshan.",
-   "series": "Forgotten Realms Accessories (FR)",
-   "series_order": 3
+   "description": "A Forgotten Realms sourcebook covering the southern lands of Amn, Tethyr and Calimshan."
   },
   {
    "id": "1e-fr4-the-magister",
@@ -10115,9 +9825,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-fr.html"
    ],
-   "description": "A Forgotten Realms sourcebook on spellcasting in the Realms, with notable wizards, spellbooks, magic items and mage societies.",
-   "series": "Forgotten Realms Accessories (FR)",
-   "series_order": 4
+   "description": "A Forgotten Realms sourcebook on spellcasting in the Realms, with notable wizards, spellbooks, magic items and mage societies."
   },
   {
    "id": "1e-fr5-the-savage-frontier",
@@ -10133,9 +9841,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-fr.html"
    ],
-   "description": "A Forgotten Realms sourcebook describing the wild northern lands between Waterdeep and the Spine of the World.",
-   "series": "Forgotten Realms Accessories (FR)",
-   "series_order": 5
+   "description": "A Forgotten Realms sourcebook describing the wild northern lands between Waterdeep and the Spine of the World."
   },
   {
    "id": "1e-fr6-dreams-of-the-red-wizards",
@@ -10151,9 +9857,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-fr.html"
    ],
-   "description": "A Forgotten Realms sourcebook detailing the magocracy of Thay, its Red Wizards and the surrounding lands.",
-   "series": "Forgotten Realms Accessories (FR)",
-   "series_order": 6
+   "description": "A Forgotten Realms sourcebook detailing the magocracy of Thay, its Red Wizards and the surrounding lands."
   },
   {
    "id": "2e-rr1-darklords",
@@ -10636,9 +10340,7 @@
    ],
    "description": "A Planescape campaign adventure that follows the rare mass procession of modrons across the Outer Planes.",
    "level_min": 1,
-   "level_max": 10,
-   "series": "Great Modron March / Dead Gods",
-   "series_order": 1
+   "level_max": 10
   },
   {
    "id": "2e-dead-gods",
@@ -10655,9 +10357,7 @@
    ],
    "description": "A high-level Planescape campaign adventure dealing with the possible return of a deity long believed destroyed.",
    "level_min": 6,
-   "level_max": 9,
-   "series": "Great Modron March / Dead Gods",
-   "series_order": 2
+   "level_max": 9
   },
   {
    "id": "2e-faction-war",
@@ -10743,9 +10443,7 @@
    ],
    "description": "A Spelljammer adventure involving goblinoid forces in wildspace, published by TSR in 1991.",
    "level_min": 7,
-   "level_max": 10,
-   "series": "Spelljammer: Return of the Unhuman Wars",
-   "series_order": 1
+   "level_max": 10
   },
   {
    "id": "2e-sjq1-heart-of-the-enemy",
@@ -10763,9 +10461,7 @@
    ],
    "description": "A Spelljammer quest adventure in which the party strikes against the neogi in their own territory.",
    "level_min": 8,
-   "level_max": 11,
-   "series": "Spelljammer: Return of the Unhuman Wars",
-   "series_order": 2
+   "level_max": 11
   },
   {
    "id": "2e-cgr1-the-complete-spacefarers-handbook",
@@ -10781,9 +10477,7 @@
    "sources": [
     "https://www.tsrarchive.com/add/add-cgr.html"
    ],
-   "description": "A Spelljammer player's handbook with character kits, proficiencies, and ship rules for adventurers who travel wildspace.",
-   "series": "Campaign Guide Reference (CGR)",
-   "series_order": 1
+   "description": "A Spelljammer player's handbook with character kits, proficiencies, and ship rules for adventurers who travel wildspace."
   },
   {
    "id": "2e-frc2-curse-of-the-azure-bonds",
@@ -10839,9 +10533,7 @@
    ],
    "description": "An Oriental Adventures scenario set in the Kara-Tur islands of Kozakura, testing characters in a samurai-themed adventure.",
    "level_min": 6,
-   "level_max": 9,
-   "series": "Kozakura Duology (OA6–OA7)",
-   "series_order": 2
+   "level_max": 9
   },
   {
    "id": "2e-froa1-ninja-wars",
@@ -11403,9 +11095,7 @@
     "https://www.tsrarchive.com/add/add-ref-2e.html",
     "https://dungeonsdragons.fandom.com/wiki/The_Book_of_Lairs_II"
    ],
-   "description": "A second collection of short, ready-to-run monster lair encounters for AD&D 1e across a range of levels.",
-   "series": "Book of Lairs",
-   "series_order": 2
+   "description": "A second collection of short, ready-to-run monster lair encounters for AD&D 1e across a range of levels."
   },
   {
    "id": "2e-the-gates-of-firestorm-peak",
@@ -11764,9 +11454,7 @@
     "https://www.tsrarchive.com/fr/fr-acc.html",
     "https://dungeonsdragons.fandom.com/wiki/The_City_of_Ravens_Bluff"
    ],
-   "description": "A Forgotten Realms sourcebook detailing the Living City of Ravens Bluff, its districts, government, and citizens.",
-   "series": "Living City (LC)",
-   "series_order": 5
+   "description": "A Forgotten Realms sourcebook detailing the Living City of Ravens Bluff, its districts, government, and citizens."
   },
   {
    "id": "2e-sea-of-fallen-stars",
@@ -11847,9 +11535,7 @@
     "https://www.tsrarchive.com/fr/fr-lc.html",
     "https://dungeonsdragons.fandom.com/wiki/Inside_Ravens_Bluff,_The_Living_City"
    ],
-   "description": "A Forgotten Realms sourcebook for the RPGA's Living City campaign, detailing the people and places of Ravens Bluff.",
-   "series": "Living City (LC)",
-   "series_order": 2
+   "description": "A Forgotten Realms sourcebook for the RPGA's Living City campaign, detailing the people and places of Ravens Bluff."
   },
   {
    "id": "2e-lc4-port-of-ravens-bluff",
@@ -11866,9 +11552,7 @@
     "https://www.tsrarchive.com/fr/fr-lc.html",
     "https://dungeonsdragons.fandom.com/wiki/Port_of_Ravens_Bluff"
    ],
-   "description": "A Living City sourcebook for the Forgotten Realms focusing on the harbor district and merchants of Ravens Bluff.",
-   "series": "Living City (LC)",
-   "series_order": 4
+   "description": "A Living City sourcebook for the Forgotten Realms focusing on the harbor district and merchants of Ravens Bluff."
   },
   {
    "id": "2e-forgotten-realms-adventures",
@@ -11901,9 +11585,7 @@
     "https://www.tsrarchive.com/fr/fr-for.html",
     "https://dungeonsdragons.fandom.com/wiki/Demihumans_of_the_Realms"
    ],
-   "description": "A Forgotten Realms sourcebook on elves, dwarves, gnomes, halflings, and other demihuman peoples of Faerûn.",
-   "series": "Forgotten Realms Accessories (FOR)",
-   "series_order": 12
+   "description": "A Forgotten Realms sourcebook on elves, dwarves, gnomes, halflings, and other demihuman peoples of Faerûn."
   },
   {
    "id": "2e-for13-secrets-of-the-magister",
@@ -11920,9 +11602,7 @@
     "https://www.tsrarchive.com/fr/fr-for.html",
     "https://dungeonsdragons.fandom.com/wiki/Secrets_of_the_Magister"
    ],
-   "description": "A Forgotten Realms sourcebook about the Magister, Mystra's chosen champion of magic, and related arcane lore.",
-   "series": "Forgotten Realms Accessories (FOR)",
-   "series_order": 13
+   "description": "A Forgotten Realms sourcebook about the Magister, Mystra's chosen champion of magic, and related arcane lore."
   },
   {
    "id": "2e-faiths-avatars",
@@ -11938,9 +11618,7 @@
     "https://www.tsrarchive.com/fr/fr-deity.html",
     "https://dungeonsdragons.fandom.com/wiki/Faiths_%26_Avatars"
    ],
-   "description": "A Forgotten Realms sourcebook detailing many of Faerûn's deities, their avatars, churches, and specialty priests.",
-   "series": "Forgotten Realms Deity Handbooks",
-   "series_order": 1
+   "description": "A Forgotten Realms sourcebook detailing many of Faerûn's deities, their avatars, churches, and specialty priests."
   },
   {
    "id": "2e-powers-pantheons",
@@ -11956,9 +11634,7 @@
     "https://www.tsrarchive.com/fr/fr-deity.html",
     "https://dungeonsdragons.fandom.com/wiki/Powers_%26_Pantheons"
    ],
-   "description": "A Forgotten Realms sourcebook covering deities of Faerûn's non-human and regional pantheons, from Mulhorand to Maztica.",
-   "series": "Forgotten Realms Deity Handbooks",
-   "series_order": 2
+   "description": "A Forgotten Realms sourcebook covering deities of Faerûn's non-human and regional pantheons, from Mulhorand to Maztica."
   },
   {
    "id": "2e-demihuman-deities",
@@ -11974,9 +11650,7 @@
     "https://www.tsrarchive.com/fr/fr-deity.html",
     "https://dungeonsdragons.fandom.com/wiki/Demihuman_Deities"
    ],
-   "description": "A Forgotten Realms sourcebook detailing the gods of elves, dwarves, gnomes, halflings, and other demihuman races.",
-   "series": "Forgotten Realms Deity Handbooks",
-   "series_order": 3
+   "description": "A Forgotten Realms sourcebook detailing the gods of elves, dwarves, gnomes, halflings, and other demihuman races."
   },
   {
    "id": "2e-heroes-lorebook",
@@ -11992,9 +11666,7 @@
     "https://www.tsrarchive.com/fr/fr-lore.html",
     "https://dungeonsdragons.fandom.com/wiki/Heroes%27_Lorebook"
    ],
-   "description": "A Forgotten Realms reference presenting profiles and statistics of famous heroes and good-aligned figures of Faerûn.",
-   "series": "Forgotten Realms Lorebooks",
-   "series_order": 1
+   "description": "A Forgotten Realms reference presenting profiles and statistics of famous heroes and good-aligned figures of Faerûn."
   },
   {
    "id": "2e-villains-lorebook",
@@ -12010,9 +11682,7 @@
     "https://www.tsrarchive.com/fr/fr-lore.html",
     "https://dungeonsdragons.fandom.com/wiki/Villains%27_Lorebook"
    ],
-   "description": "A Forgotten Realms reference presenting profiles and statistics of notorious villains and evil organizations of Faerûn.",
-   "series": "Forgotten Realms Lorebooks",
-   "series_order": 2
+   "description": "A Forgotten Realms reference presenting profiles and statistics of notorious villains and evil organizations of Faerûn."
   },
   {
    "id": "2e-xmv1-marco-volo-departure",
@@ -12146,9 +11816,7 @@
     "https://www.tsrarchive.com/fr/fr-adv.html",
     "https://dungeonsdragons.fandom.com/wiki/List_of_Dungeons_%26_Dragons_books"
    ],
-   "description": "An RPGA member-exclusive adventure set in the Living City of Ravens Bluff, in which the party investigates an abduction.",
-   "series": "Living City (LC)",
-   "series_order": 6
+   "description": "An RPGA member-exclusive adventure set in the Living City of Ravens Bluff, in which the party investigates an abduction."
   },
   {
    "id": "2e-the-accursed-tower",
@@ -12184,9 +11852,7 @@
    ],
    "description": "An Arcane Age adventure set in ancient Netheril during the empire's final days, before its catastrophic fall.",
    "level_min": 13,
-   "level_max": 14,
-   "series": "Arcane Age",
-   "series_order": 2
+   "level_max": 14
   },
   {
    "id": "2e-the-fall-of-myth-drannor",
@@ -12202,9 +11868,7 @@
     "https://www.tsrarchive.com/fr/fr-aa.html",
     "https://dungeonsdragons.fandom.com/wiki/List_of_Dungeons_%26_Dragons_books"
    ],
-   "description": "An Arcane Age adventure for the Forgotten Realms set during the siege and fall of the elven city of Myth Drannor.",
-   "series": "Arcane Age",
-   "series_order": 4
+   "description": "An Arcane Age adventure for the Forgotten Realms set during the siege and fall of the elven city of Myth Drannor."
   },
   {
    "id": "2e-cormanthyr-empire-of-the-elves",
@@ -12220,9 +11884,7 @@
     "https://www.tsrarchive.com/fr/fr-aa.html",
     "https://dungeonsdragons.fandom.com/wiki/Cormanthyr:_Empire_of_the_Elves"
    ],
-   "description": "An Arcane Age sourcebook detailing the ancient elven realm of Cormanthyr and the founding of Myth Drannor.",
-   "series": "Arcane Age",
-   "series_order": 3
+   "description": "An Arcane Age sourcebook detailing the ancient elven realm of Cormanthyr and the founding of Myth Drannor."
   },
   {
    "id": "2e-xut4-hellgate-keep",
@@ -12241,9 +11903,7 @@
    ],
    "description": "A Forgotten Realms Dungeon Crawl adventure for levels 9–12 in the ruins of Hellgate Keep, a fortress overrun by fiends.",
    "level_min": 9,
-   "level_max": 12,
-   "series": "Forgotten Realms Dungeon Crawl",
-   "series_order": 4
+   "level_max": 12
   },
   {
    "id": "2e-the-lost-shrine-of-bundushatur",
@@ -12261,9 +11921,7 @@
    ],
    "description": "A Forgotten Realms Dungeon Crawl adventure exploring a long-lost dwarven shrine and its perils.",
    "level_min": 8,
-   "level_max": 10,
-   "series": "Forgotten Realms Dungeon Crawl",
-   "series_order": 5
+   "level_max": 10
   },
   {
    "id": "2e-xut5-the-dungeon-of-death",
@@ -12282,9 +11940,7 @@
    ],
    "description": "A Forgotten Realms Dungeon Crawl adventure published in 2000, centered on a deadly dungeon complex.",
    "level_min": 5,
-   "level_max": 9,
-   "series": "Forgotten Realms Dungeon Crawl",
-   "series_order": 6
+   "level_max": 9
   },
   {
    "id": "2e-cotn1-children-of-the-night-vampires",
@@ -12301,9 +11957,7 @@
     "https://www.tsrarchive.com/rv/rv-cotn.html",
     "https://dungeonsdragons.fandom.com/wiki/Children_of_the_Night:_Vampires"
    ],
-   "description": "A Ravenloft sourcebook presenting a collection of unique vampires, each with history, lair, and adventure hooks.",
-   "series": "Children of the Night",
-   "series_order": 1
+   "description": "A Ravenloft sourcebook presenting a collection of unique vampires, each with history, lair, and adventure hooks."
   },
   {
    "id": "2e-cotn2-children-of-the-night-ghosts",
@@ -12320,9 +11974,7 @@
     "https://www.tsrarchive.com/rv/rv-cotn.html",
     "https://dungeonsdragons.fandom.com/wiki/Children_of_the_Night:_Ghosts"
    ],
-   "description": "A Ravenloft sourcebook presenting a collection of unique ghosts, each with history, haunt, and adventure hooks.",
-   "series": "Children of the Night",
-   "series_order": 2
+   "description": "A Ravenloft sourcebook presenting a collection of unique ghosts, each with history, haunt, and adventure hooks."
   },
   {
    "id": "2e-cotn3-children-of-the-night-werebeasts",
@@ -12339,9 +11991,7 @@
     "https://www.tsrarchive.com/rv/rv-cotn.html",
     "https://dungeonsdragons.fandom.com/wiki/Children_of_the_Night:_Werebeasts"
    ],
-   "description": "A Ravenloft sourcebook presenting a collection of unique lycanthropes, each with background and adventure hooks.",
-   "series": "Children of the Night",
-   "series_order": 3
+   "description": "A Ravenloft sourcebook presenting a collection of unique lycanthropes, each with background and adventure hooks."
   },
   {
    "id": "2e-cotn4-children-of-the-night-the-created",
@@ -12358,9 +12008,7 @@
     "https://www.tsrarchive.com/rv/rv-cotn.html",
     "https://dungeonsdragons.fandom.com/wiki/Children_of_the_Night:_The_Created"
    ],
-   "description": "A Ravenloft sourcebook presenting a collection of unique golems and constructed beings, each with adventure hooks.",
-   "series": "Children of the Night",
-   "series_order": 4
+   "description": "A Ravenloft sourcebook presenting a collection of unique golems and constructed beings, each with adventure hooks."
   },
   {
    "id": "2e-the-gothic-earth-gazetteer",
@@ -12376,9 +12024,7 @@
     "https://www.tsrarchive.com/rv/rv-red.html",
     "https://dungeonsdragons.fandom.com/wiki/The_Gothic_Earth_Gazetteer"
    ],
-   "description": "A Masque of the Red Death sourcebook surveying the nations and regions of the 1890s Gothic Earth setting for Ravenloft campaigns.",
-   "series": "Masque of the Red Death",
-   "series_order": 2
+   "description": "A Masque of the Red Death sourcebook surveying the nations and regions of the 1890s Gothic Earth setting for Ravenloft campaigns."
   },
   {
    "id": "2e-a-guide-to-transylvania",
@@ -12394,9 +12040,7 @@
     "https://www.tsrarchive.com/rv/rv-red.html",
     "https://dungeonsdragons.fandom.com/wiki/A_Guide_to_Transylvania"
    ],
-   "description": "A Masque of the Red Death sourcebook detailing Transylvania in the 1890s, its locales, people, and supernatural threats.",
-   "series": "Masque of the Red Death",
-   "series_order": 3
+   "description": "A Masque of the Red Death sourcebook detailing Transylvania in the 1890s, its locales, people, and supernatural threats."
   },
   {
    "id": "2e-rr13-champions-of-the-mists",
@@ -12625,9 +12269,7 @@
     "https://www.tsrarchive.com/add/add-site.html",
     "https://dungeonsdragons.fandom.com/wiki/City_Sites"
    ],
-   "description": "A generic AD&D 2nd Edition supplement of ready-to-use urban locations, such as shops and inns, with maps and adventure hooks.",
-   "series": "Sites Series",
-   "series_order": 1
+   "description": "A generic AD&D 2nd Edition supplement of ready-to-use urban locations, such as shops and inns, with maps and adventure hooks."
   },
   {
    "id": "2e-castle-sites",
@@ -12643,9 +12285,7 @@
     "https://www.tsrarchive.com/add/add-site.html",
     "https://dungeonsdragons.fandom.com/wiki/Castle_Sites"
    ],
-   "description": "A generic AD&D 2nd Edition supplement offering mapped castles and fortifications that DMs can drop into any campaign.",
-   "series": "Sites Series",
-   "series_order": 2
+   "description": "A generic AD&D 2nd Edition supplement offering mapped castles and fortifications that DMs can drop into any campaign."
   },
   {
    "id": "2e-country-sites",
@@ -12661,9 +12301,7 @@
     "https://www.tsrarchive.com/add/add-site.html",
     "https://dungeonsdragons.fandom.com/wiki/Country_Sites"
    ],
-   "description": "A generic AD&D 2nd Edition supplement of mapped rural locations such as farms, mills, and inns for use in any campaign.",
-   "series": "Sites Series",
-   "series_order": 3
+   "description": "A generic AD&D 2nd Edition supplement of mapped rural locations such as farms, mills, and inns for use in any campaign."
   },
   {
    "id": "2e-world-builders-guidebook",
@@ -12679,9 +12317,7 @@
     "https://www.tsrarchive.com/add/add-acc.html",
     "https://dungeonsdragons.fandom.com/wiki/World_Builder%27s_Guidebook"
    ],
-   "description": "A DM's guide with procedures and tables for designing a campaign world, from continents and climates to nations and cultures.",
-   "series": "Builder's Guidebooks",
-   "series_order": 1
+   "description": "A DM's guide with procedures and tables for designing a campaign world, from continents and climates to nations and cultures."
   },
   {
    "id": "2e-dungeon-builders-guidebook",
@@ -12697,9 +12333,7 @@
     "https://www.tsrarchive.com/add/add-acc.html",
     "https://dungeonsdragons.fandom.com/wiki/Dungeon_Builder%27s_Guidebook"
    ],
-   "description": "A DM's guide with tables and advice for designing dungeons, their inhabitants, and their purpose, for any AD&D campaign.",
-   "series": "Builder's Guidebooks",
-   "series_order": 2
+   "description": "A DM's guide with tables and advice for designing dungeons, their inhabitants, and their purpose, for any AD&D campaign."
   },
   {
    "id": "2e-warriors-of-heaven",
@@ -12855,8 +12489,7 @@
     "https://www.tsrarchive.com/add/add-mc.html",
     "https://dungeonsdragons.fandom.com/wiki/List_of_Dungeons_%26_Dragons_books"
    ],
-   "description": "A softcover reprint combining the first two Ravenloft Monstrous Compendium appendices of Demiplane of Dread creatures.",
-   "series": "Ravenloft Monstrous Compendium"
+   "description": "A softcover reprint combining the first two Ravenloft Monstrous Compendium appendices of Demiplane of Dread creatures."
   },
   {
    "id": "2e-ravenloft-monstrous-compendium-appendix-iii-creatures-of-darkness",
@@ -12872,9 +12505,7 @@
     "https://www.tsrarchive.com/add/add-mc.html",
     "https://dungeonsdragons.fandom.com/wiki/List_of_Dungeons_%26_Dragons_books"
    ],
-   "description": "A softcover Monstrous Compendium appendix presenting new horror monsters for Ravenloft campaigns.",
-   "series": "Ravenloft Monstrous Compendium",
-   "series_order": 3
+   "description": "A softcover Monstrous Compendium appendix presenting new horror monsters for Ravenloft campaigns."
   },
   {
    "id": "2e-against-the-giants-the-liberation-of-geoff",
@@ -12890,9 +12521,7 @@
     "https://www.tsrarchive.com/add/add-25.html",
     "https://dungeonsdragons.fandom.com/wiki/Against_the_Giants:_The_Liberation_of_Geoff"
    ],
-   "description": "An adventure for mid-level characters set in the Greyhawk land of Geoff, where the party fights invading giants.",
-   "series": "D&D Silver Anniversary Series",
-   "series_order": 2
+   "description": "An adventure for mid-level characters set in the Greyhawk land of Geoff, where the party fights invading giants."
   },
   {
    "id": "2e-the-scarlet-brotherhood",
@@ -12925,9 +12554,7 @@
     "https://www.tsrarchive.com/add/add-pg.html",
     "https://dungeonsdragons.fandom.com/wiki/Player%27s_Guide_to_the_Dragonlance_Campaign"
    ],
-   "description": "A player-oriented sourcebook introducing the world of Krynn, its races, classes, and history for Dragonlance campaigns.",
-   "series": "Player's Guide Series (PG)",
-   "series_order": 1
+   "description": "A player-oriented sourcebook introducing the world of Krynn, its races, classes, and history for Dragonlance campaigns."
   },
   {
    "id": "2e-dlt2-dragonlance-book-of-lairs",
@@ -13290,9 +12917,7 @@
    "sources": [
     "https://www.tsrarchive.com/3f/3f-hb.html"
    ],
-   "description": "A Forgotten Realms sourcebook on playing and running evil characters, with villainous organizations, races, prestige classes, and spells.",
-   "series": "Champions of Faerûn",
-   "series_order": 1
+   "description": "A Forgotten Realms sourcebook on playing and running evil characters, with villainous organizations, races, prestige classes, and spells."
   },
   {
    "id": "35-champions-of-valor",
@@ -13317,9 +12942,7 @@
      "isbn": "0-7869-3697-5"
     }
    ],
-   "description": "A Forgotten Realms sourcebook on heroic, good-aligned characters, covering virtuous orders, prestige classes, spells, and notable heroes.",
-   "series": "Champions of Faerûn",
-   "series_order": 2
+   "description": "A Forgotten Realms sourcebook on heroic, good-aligned characters, covering virtuous orders, prestige classes, spells, and notable heroes."
   },
   {
    "id": "35-city-of-splendors-waterdeep",
@@ -13399,9 +13022,7 @@
    "sources": [
     "https://www.tsrarchive.com/3e/3e2-dt.html"
    ],
-   "description": "A pack of double-sided cardstock tiles depicting dungeon rooms, corridors, and features for building battle maps with miniatures.",
-   "series": "3.5 Dungeon Tiles",
-   "series_order": 1
+   "description": "A pack of double-sided cardstock tiles depicting dungeon rooms, corridors, and features for building battle maps with miniatures."
   },
   {
    "id": "35-dt2-dungeon-tiles-ii-arcane-corridors",
@@ -13419,9 +13040,7 @@
     "https://dmdavid.com/dt-arcane-corridoors/",
     "https://www.tsrarchive.com/3e/3e2.html"
    ],
-   "description": "The second Dungeon Tiles pack, with cardstock tiles of magical chambers, corridors, circles, and other arcane dungeon features.",
-   "series": "3.5 Dungeon Tiles",
-   "series_order": 2
+   "description": "The second Dungeon Tiles pack, with cardstock tiles of magical chambers, corridors, circles, and other arcane dungeon features."
   },
   {
    "id": "35-dt3-dungeon-tiles-iii-hidden-crypts",
@@ -13439,9 +13058,7 @@
     "https://dmdavid.com/dt3-hidden-crypts/",
     "https://www.tsrarchive.com/3e/3e2.html"
    ],
-   "description": "The third Dungeon Tiles pack, offering cardstock tiles of crypts, tombs, and burial chambers for miniatures play.",
-   "series": "3.5 Dungeon Tiles",
-   "series_order": 3
+   "description": "The third Dungeon Tiles pack, offering cardstock tiles of crypts, tombs, and burial chambers for miniatures play."
   },
   {
    "id": "35-dt4-dungeon-tiles-iv-ruins-of-the-wild",
@@ -13457,9 +13074,7 @@
    "sources": [
     "https://www.tsrarchive.com/3e/3e2-dt.html"
    ],
-   "description": "The fourth Dungeon Tiles pack, with outdoor terrain tiles of forests, ruins, roads, and wilderness features for miniatures play.",
-   "series": "3.5 Dungeon Tiles",
-   "series_order": 4
+   "description": "The fourth Dungeon Tiles pack, with outdoor terrain tiles of forests, ruins, roads, and wilderness features for miniatures play."
   },
   {
    "id": "35-eberron-deluxe-dungeon-master-s-screen",
@@ -13494,9 +13109,7 @@
    ],
    "description": "A Fantastic Locations product pairing double-sided poster battle maps with a short adventure set in a dragon-haunted grotto.",
    "level_min": 10,
-   "level_max": 10,
-   "series": "Fantastic Locations",
-   "series_order": 4
+   "level_max": 10
   },
   {
    "id": "35-fantastic-locations-fane-of-the-drow",
@@ -13515,9 +13128,7 @@
    ],
    "description": "A Fantastic Locations product with poster battle maps and encounters set in a drow temple complex in the Underdark.",
    "level_min": 4,
-   "level_max": 4,
-   "series": "Fantastic Locations",
-   "series_order": 1
+   "level_max": 4
   },
   {
    "id": "35-fantastic-locations-fields-of-ruin",
@@ -13535,9 +13146,7 @@
    ],
    "description": "A Fantastic Locations product combining poster battle maps with an adventure set among ruined battlefields and fortifications.",
    "level_min": 8,
-   "level_max": 8,
-   "series": "Fantastic Locations",
-   "series_order": 3
+   "level_max": 8
   },
   {
    "id": "35-fantastic-locations-hellspike-prison",
@@ -13556,9 +13165,7 @@
    ],
    "description": "A Fantastic Locations product with poster battle maps and a scenario set within a grim prison fortress.",
    "level_min": 9,
-   "level_max": 9,
-   "series": "Fantastic Locations",
-   "series_order": 2
+   "level_max": 9
   },
   {
    "id": "35-fantastic-locations-the-frostfell-rift",
@@ -13576,9 +13183,7 @@
    ],
    "description": "A Fantastic Locations product with poster battle maps and encounters set in a frozen chasm of the Frostfell.",
    "level_min": 4,
-   "level_max": 18,
-   "series": "Fantastic Locations",
-   "series_order": 5
+   "level_max": 18
   },
   {
    "id": "35-magic-of-incarnum",
@@ -13620,9 +13225,7 @@
     "https://www.tsrarchive.com/3e/3e2-folio.html",
     "https://en.wikipedia.org/wiki/Map_Folio"
    ],
-   "description": "A set of punch-out cardstock buildings and terrain pieces for creating three-dimensional scenery for miniatures play.",
-   "series": "Map Folio",
-   "series_order": 3
+   "description": "A set of punch-out cardstock buildings and terrain pieces for creating three-dimensional scenery for miniatures play."
   },
   {
    "id": "35-map-folio-i",
@@ -13639,9 +13242,7 @@
     "https://www.tsrarchive.com/3e/3e2-folio.html",
     "https://en.wikipedia.org/wiki/Map_Folio"
    ],
-   "description": "A collection of ready-to-use maps of dungeons, buildings, and locations for Dungeon Masters to drop into their campaigns.",
-   "series": "Map Folio",
-   "series_order": 1
+   "description": "A collection of ready-to-use maps of dungeons, buildings, and locations for Dungeon Masters to drop into their campaigns."
   },
   {
    "id": "35-map-folio-ii",
@@ -13658,9 +13259,7 @@
     "https://www.tsrarchive.com/3e/3e2-folio.html",
     "https://en.wikipedia.org/wiki/Map_Folio"
    ],
-   "description": "A second collection of maps of dungeons, structures, and sites for Dungeon Masters to use in their own adventures.",
-   "series": "Map Folio",
-   "series_order": 2
+   "description": "A second collection of maps of dungeons, structures, and sites for Dungeon Masters to use in their own adventures."
   },
   {
    "id": "35-mysteries-of-the-moonsea",
@@ -13900,9 +13499,7 @@
      "isbn": "1-56076-145-8"
     }
    ],
-   "description": "A Hollow World accessory describing the Nithian Empire, an ancient Egyptian-inspired culture preserved in the Hollow World.",
-   "series": "Hollow World Reference",
-   "series_order": 2
+   "description": "A Hollow World accessory describing the Nithian Empire, an ancient Egyptian-inspired culture preserved in the Hollow World."
   },
   {
    "id": "basic-ac7-master-player-screen",
@@ -13935,9 +13532,7 @@
    "sources": [
     "https://www.tsrarchive.com/hw/hw-acc.html"
    ],
-   "description": "A Hollow World accessory describing the Azcan Empire, a Mesoamerican-inspired culture of the Hollow World.",
-   "series": "Hollow World Reference",
-   "series_order": 1
+   "description": "A Hollow World accessory describing the Azcan Empire, a Mesoamerican-inspired culture of the Hollow World."
   },
   {
    "id": "basic-tm2-the-eastern-countries-trail-map",
@@ -13954,9 +13549,7 @@
     "https://www.tsrarchive.com/add/add-tm.html",
     "https://www.acaeum.com/indexes/miscellaneous/tm.html"
    ],
-   "description": "A trail map of the eastern Known World nations of Mystara with accompanying reference notes.",
-   "series": "Mystara Trail Maps",
-   "series_order": 2
+   "description": "A trail map of the eastern Known World nations of Mystara with accompanying reference notes."
   },
   {
    "id": "basic-o1-the-gem-and-the-staff",
@@ -14000,9 +13593,7 @@
    "sources": [
     "https://www.tsrarchive.com/hw/hw-acc.html"
    ],
-   "description": "A Hollow World accessory describing the Milenian Empire, a Greek-inspired culture preserved in the Hollow World.",
-   "series": "Hollow World Reference",
-   "series_order": 3
+   "description": "A Hollow World accessory describing the Milenian Empire, a Greek-inspired culture preserved in the Hollow World."
   },
   {
    "id": "basic-tm1-the-western-countries-trail-map",
@@ -14019,9 +13610,7 @@
     "https://www.tsrarchive.com/add/add-tm.html",
     "https://www.acaeum.com/indexes/miscellaneous/tm.html"
    ],
-   "description": "A trail map of the western Known World and Savage Coast regions of Mystara with reference notes.",
-   "series": "Mystara Trail Maps",
-   "series_order": 1
+   "description": "A trail map of the western Known World and Savage Coast regions of Mystara with reference notes."
   },
   {
    "id": "1e-c5-the-bane-of-llywelyn",
@@ -14049,9 +13638,7 @@
    ],
    "description": "A tournament adventure for mid-level characters, a sequel to C4 To Find a King, centred on the legacy of Llywelyn.",
    "level_min": 4,
-   "level_max": 7,
-   "series": "Prophecy of Brie",
-   "series_order": 2
+   "level_max": 7
   },
   {
    "id": "1e-c6-the-official-rpga-tournament-handbook",
@@ -14136,9 +13723,7 @@
      "isbn": "0-88038-494-8"
     }
    ],
-   "description": "A Forgotten Realms sourcebook detailing the Moonshae Isles, their kingdoms, druids and Celtic-inspired cultures.",
-   "series": "Forgotten Realms Accessories (FR)",
-   "series_order": 2
+   "description": "A Forgotten Realms sourcebook detailing the Moonshae Isles, their kingdoms, druids and Celtic-inspired cultures."
   },
   {
    "id": "1e-i11-needle",
@@ -14199,9 +13784,7 @@
    "sources": [
     "https://www.tsrarchive.com/add/add-mcard.html"
    ],
-   "description": "A boxed set of monster cards with art on one side and AD&D statistics on the other for quick reference during play.",
-   "series": "Monster Cards",
-   "series_order": 1
+   "description": "A boxed set of monster cards with art on one side and AD&D statistics on the other for quick reference during play."
   },
   {
    "id": "1e-monster-cards-set-2",
@@ -14216,9 +13799,7 @@
    "sources": [
     "https://www.tsrarchive.com/add/add-mcard.html"
    ],
-   "description": "A second set of illustrated monster reference cards with AD&D 1e statistics for use at the gaming table.",
-   "series": "Monster Cards",
-   "series_order": 2
+   "description": "A second set of illustrated monster reference cards with AD&D 1e statistics for use at the gaming table."
   },
   {
    "id": "1e-monster-cards-set-3",
@@ -14233,9 +13814,7 @@
    "sources": [
     "https://www.tsrarchive.com/add/add-mcard.html"
    ],
-   "description": "A third set of illustrated monster reference cards with AD&D 1e statistics for use at the gaming table.",
-   "series": "Monster Cards",
-   "series_order": 3
+   "description": "A third set of illustrated monster reference cards with AD&D 1e statistics for use at the gaming table."
   },
   {
    "id": "1e-monster-cards-set-4",
@@ -14250,9 +13829,7 @@
    "sources": [
     "https://www.tsrarchive.com/add/add-mcard.html"
    ],
-   "description": "A fourth set of illustrated monster reference cards with AD&D 1e statistics for use at the gaming table.",
-   "series": "Monster Cards",
-   "series_order": 4
+   "description": "A fourth set of illustrated monster reference cards with AD&D 1e statistics for use at the gaming table."
   },
   {
    "id": "1e-n3-destiny-of-kings",
@@ -14353,9 +13930,7 @@
      "isbn": "0-88038-319-4"
     }
    ],
-   "description": "A collection of short, ready-to-run monster lair encounters for AD&D 1e, designed for quick use across many levels.",
-   "series": "Book of Lairs",
-   "series_order": 1
+   "description": "A collection of short, ready-to-run monster lair encounters for AD&D 1e, designed for quick use across many levels."
   },
   {
    "id": "1e-ref5-lords-of-darkness",
@@ -14423,9 +13998,7 @@
    "sources": [
     "https://tsrarchive.com/add/add-bs.html"
    ],
-   "description": "A rulebook for fighting mass battles with miniatures in AD&D, supporting large armies, heroes, and magic on the battlefield.",
-   "series": "Battlesystem (2e)",
-   "series_order": 1
+   "description": "A rulebook for fighting mass battles with miniatures in AD&D, supporting large armies, heroes, and magic on the battlefield."
   },
   {
    "id": "2e-calimport",
@@ -14485,9 +14058,7 @@
    "sources": [
     "https://tsrarchive.com/add/add-mc.html"
    ],
-   "description": "A softcover Monstrous Compendium appendix of creatures found in the Athasian wilds beyond the Tyr region.",
-   "series": "Dark Sun Monstrous Compendium",
-   "series_order": 2
+   "description": "A softcover Monstrous Compendium appendix of creatures found in the Athasian wilds beyond the Tyr region."
   },
   {
    "id": "2e-dle2-dragon-magic",
@@ -14541,9 +14112,7 @@
    "sources": [
     "https://tsrarchive.com/fr/fr-for.html"
    ],
-   "description": "A Forgotten Realms sourcebook detailing dragons of the Realms, their biology, behavior, and dragon-related lore.",
-   "series": "Forgotten Realms Accessories (FOR)",
-   "series_order": 1
+   "description": "A Forgotten Realms sourcebook detailing dragons of the Realms, their biology, behavior, and dragon-related lore."
   },
   {
    "id": "2e-for11-cult-of-the-dragon",
@@ -14559,9 +14128,7 @@
    "sources": [
     "https://tsrarchive.com/fr/fr-for.html"
    ],
-   "description": "A Forgotten Realms sourcebook on the Cult of the Dragon, its history, cells, dracoliches, and plots.",
-   "series": "Forgotten Realms Accessories (FOR)",
-   "series_order": 11
+   "description": "A Forgotten Realms sourcebook on the Cult of the Dragon, its history, cells, dracoliches, and plots."
   },
   {
    "id": "2e-for2-the-drow-of-the-underdark",
@@ -14577,9 +14144,7 @@
    "sources": [
     "https://tsrarchive.com/fr/fr-for.html"
    ],
-   "description": "A sourcebook on the dark elves of the Forgotten Realms, covering their society, religion, magic, and cities.",
-   "series": "Forgotten Realms Accessories (FOR)",
-   "series_order": 2
+   "description": "A sourcebook on the dark elves of the Forgotten Realms, covering their society, religion, magic, and cities."
   },
   {
    "id": "2e-forged-of-darkness",
@@ -14610,9 +14175,7 @@
    "sources": [
     "https://tsrarchive.com/fr/fr-fr.html"
    ],
-   "description": "A Forgotten Realms sourcebook describing the great desert of Anauroch, its Bedine tribes, and its buried secrets.",
-   "series": "Forgotten Realms Reference (FR)",
-   "series_order": 13
+   "description": "A Forgotten Realms sourcebook describing the great desert of Anauroch, its Bedine tribes, and its buried secrets."
   },
   {
    "id": "2e-fr16-the-shining-south",
@@ -14628,9 +14191,7 @@
    "sources": [
     "https://tsrarchive.com/fr/fr-fr.html"
    ],
-   "description": "A Forgotten Realms sourcebook covering the southern lands of Halruaa, Dambrath, the Great Rift, and their neighbors.",
-   "series": "Forgotten Realms Reference (FR)",
-   "series_order": 16
+   "description": "A Forgotten Realms sourcebook covering the southern lands of Halruaa, Dambrath, the Great Rift, and their neighbors."
   },
   {
    "id": "2e-fre1-shadowdale",
@@ -14788,9 +14349,7 @@
    "sources": [
     "https://tsrarchive.com/add/add-2e-core-mc.html"
    ],
-   "description": "A loose-leaf Monstrous Compendium appendix of creatures native to the desert world of Athas.",
-   "series": "Dark Sun Monstrous Compendium",
-   "series_order": 1
+   "description": "A loose-leaf Monstrous Compendium appendix of creatures native to the desert world of Athas."
   },
   {
    "id": "2e-mc14-monstrous-compendium-fiend-folio-appendix",
@@ -14897,9 +14456,7 @@
     "https://tsrarchive.com/ps/ps-mc.html",
     "https://forgottenrealms.fandom.com/wiki/Monstrous_Compendium_Planescape_Appendix"
    ],
-   "description": "A Monstrous Compendium appendix of planar creatures for Planescape campaigns.",
-   "series": "Planescape Monstrous Compendium",
-   "series_order": 1
+   "description": "A Monstrous Compendium appendix of planar creatures for Planescape campaigns."
   },
   {
    "id": "2e-monstrous-compendium-planescape-appendix-ii",
@@ -14915,9 +14472,7 @@
     "https://tsrarchive.com/ps/ps-mc.html",
     "https://forgottenrealms.fandom.com/wiki/Monstrous_Compendium_Planescape_Appendix_II"
    ],
-   "description": "The second Planescape Monstrous Compendium appendix, adding further planar creatures and fiends.",
-   "series": "Planescape Monstrous Compendium",
-   "series_order": 2
+   "description": "The second Planescape Monstrous Compendium appendix, adding further planar creatures and fiends."
   },
   {
    "id": "2e-monstrous-compendium-planescape-appendix-iii",
@@ -14933,9 +14488,7 @@
     "https://tsrarchive.com/ps/ps-mc.html",
     "https://forgottenrealms.fandom.com/wiki/Monstrous_Compendium_Planescape_Appendix_III"
    ],
-   "description": "The third Planescape Monstrous Compendium appendix, presenting additional creatures of the planes.",
-   "series": "Planescape Monstrous Compendium",
-   "series_order": 3
+   "description": "The third Planescape Monstrous Compendium appendix, presenting additional creatures of the planes."
   },
   {
    "id": "2e-mc10-monstrous-compendium-ravenloft-appendix",
@@ -14951,9 +14504,7 @@
    "sources": [
     "https://tsrarchive.com/add/add-2e-core-mc.html"
    ],
-   "description": "A loose-leaf Monstrous Compendium appendix of horror creatures for Ravenloft campaigns.",
-   "series": "Ravenloft Monstrous Compendium",
-   "series_order": 1
+   "description": "A loose-leaf Monstrous Compendium appendix of horror creatures for Ravenloft campaigns."
   },
   {
    "id": "2e-mc15-monstrous-compendium-ravenloft-appendix-ii-children-of-the-night",
@@ -14969,9 +14520,7 @@
    "sources": [
     "https://tsrarchive.com/add/add-2e-core-mc.html"
    ],
-   "description": "A loose-leaf Ravenloft appendix presenting individual named monsters of the Demiplane of Dread.",
-   "series": "Ravenloft Monstrous Compendium",
-   "series_order": 2
+   "description": "A loose-leaf Ravenloft appendix presenting individual named monsters of the Demiplane of Dread."
   },
   {
    "id": "2e-mc7-monstrous-compendium-spelljammer-appendix",
@@ -14987,9 +14536,7 @@
    "sources": [
     "https://tsrarchive.com/add/add-2e-core-mc.html"
    ],
-   "description": "A loose-leaf Monstrous Compendium appendix of creatures of wildspace and the phlogiston for Spelljammer.",
-   "series": "Spelljammer Monstrous Compendium",
-   "series_order": 1
+   "description": "A loose-leaf Monstrous Compendium appendix of creatures of wildspace and the phlogiston for Spelljammer."
   },
   {
    "id": "2e-mc9-monstrous-compendium-spelljammer-appendix",
@@ -15005,9 +14552,7 @@
    "sources": [
     "https://tsrarchive.com/add/add-2e-core-mc.html"
    ],
-   "description": "The second loose-leaf Spelljammer Monstrous Compendium appendix of space-faring creatures.",
-   "series": "Spelljammer Monstrous Compendium",
-   "series_order": 2
+   "description": "The second loose-leaf Spelljammer Monstrous Compendium appendix of space-faring creatures."
   },
   {
    "id": "2e-mystara-monstrous-compendium-appendix",
@@ -15038,9 +14583,7 @@
    "sources": [
     "https://tsrarchive.com/add/add-pg.html"
    ],
-   "description": "A player-oriented sourcebook introducing the Forgotten Realms, its lands, races, and deities for new campaigns.",
-   "series": "Player's Guide Series (PG)",
-   "series_order": 2
+   "description": "A player-oriented sourcebook introducing the Forgotten Realms, its lands, races, and deities for new campaigns."
   },
   {
    "id": "2e-priest-s-screen",
@@ -15055,9 +14598,7 @@
    "sources": [
     "https://tsrarchive.com/add/add-screen.html"
    ],
-   "description": "A DM screen and accompanying booklet of reference material focused on priest characters for AD&D 2nd Edition.",
-   "series": "AD&D 2e Player Screens",
-   "series_order": 2
+   "description": "A DM screen and accompanying booklet of reference material focused on priest characters for AD&D 2nd Edition."
   },
   {
    "id": "2e-shaman",
@@ -15088,9 +14629,7 @@
    "sources": [
     "https://tsrarchive.com/sj/sj-sjr.html"
    ],
-   "description": "A Spelljammer sourcebook describing Greyspace, the crystal sphere containing the World of Greyhawk.",
-   "series": "Spelljammer Crystal Spheres",
-   "series_order": 2
+   "description": "A Spelljammer sourcebook describing Greyspace, the crystal sphere containing the World of Greyhawk."
   },
   {
    "id": "2e-sjr7-krynnspace",
@@ -15106,9 +14645,7 @@
    "sources": [
     "https://tsrarchive.com/sj/sj-sjr.html"
    ],
-   "description": "A Spelljammer sourcebook describing Krynnspace, the crystal sphere containing the Dragonlance world of Krynn.",
-   "series": "Spelljammer Crystal Spheres",
-   "series_order": 3
+   "description": "A Spelljammer sourcebook describing Krynnspace, the crystal sphere containing the Dragonlance world of Krynn."
   },
   {
    "id": "2e-skullport",
@@ -15185,9 +14722,7 @@
    "sources": [
     "https://tsrarchive.com/add/add-screen.html"
    ],
-   "description": "A DM screen and accompanying booklet of reference material focused on thief characters for AD&D 2nd Edition.",
-   "series": "AD&D 2e Player Screens",
-   "series_order": 3
+   "description": "A DM screen and accompanying booklet of reference material focused on thief characters for AD&D 2nd Edition."
   },
   {
    "id": "2e-wg9-gargoyle",
@@ -15230,9 +14765,7 @@
    "sources": [
     "https://tsrarchive.com/add/add-screen.html"
    ],
-   "description": "A DM screen and accompanying booklet of reference material focused on wizard characters for AD&D 2nd Edition.",
-   "series": "AD&D 2e Player Screens",
-   "series_order": 4
+   "description": "A DM screen and accompanying booklet of reference material focused on wizard characters for AD&D 2nd Edition."
   },
   {
    "id": "5e-infernal-machine-rebuild",
@@ -15260,9 +14793,7 @@
    ],
    "description": "A short adventure released through DMsGuild in which players rebuild a mysterious machine assembled from parts across the multiverse.",
    "level_min": 5,
-   "level_max": 10,
-   "series": "5e Extra Life Charity Adventures",
-   "series_order": 5
+   "level_max": 10
   },
   {
    "id": "5e-locathah-rising",
@@ -15290,9 +14821,7 @@
    ],
    "description": "A short adventure, released digitally in 2019, in which players take on the roles of locathah fighting to reclaim their underwater home.",
    "level_min": 9,
-   "level_max": 9,
-   "series": "5e Extra Life Charity Adventures",
-   "series_order": 4
+   "level_max": 9
   },
   {
    "id": "5e-lost-laboratory-of-kwalish",
@@ -15320,9 +14849,7 @@
    ],
    "description": "A short digital adventure in which the party explores the long-hidden laboratory of the artificer Kwalish and its strange devices.",
    "level_min": 5,
-   "level_max": 10,
-   "series": "5e Extra Life Charity Adventures",
-   "series_order": 3
+   "level_max": 10
   },
   {
    "id": "basic-dungeons-dragons-basic-rulebook-moldvay",
@@ -15427,9 +14954,7 @@
     "https://tsrarchive.com/add/add-gr.html"
    ],
    "module": "GR3",
-   "description": "A generic accessory of treasure maps and short adventures leading to hidden hoards, usable in any campaign.",
-   "series": "General Reference (GR)",
-   "series_order": 3
+   "description": "A generic accessory of treasure maps and short adventures leading to hidden hoards, usable in any campaign."
   },
   {
    "id": "2e-lc3-nightwatch-in-the-living-city",
@@ -15449,9 +14974,7 @@
    "module": "LC3",
    "description": "An adventure set in the Forgotten Realms city of Ravens Bluff, where characters serve with the city watch.",
    "level_min": 1,
-   "level_max": 3,
-   "series": "Living City (LC)",
-   "series_order": 3
+   "level_max": 3
   },
   {
    "id": "2e-oa6-ronin-challenge",
@@ -15471,9 +14994,7 @@
    "module": "OA6",
    "description": "An Oriental Adventures scenario set in Kara-Tur, involving ronin, honor, and intrigue.",
    "level_min": 5,
-   "level_max": 8,
-   "series": "Kozakura Duology (OA6–OA7)",
-   "series_order": 1
+   "level_max": 8
   },
   {
    "id": "2e-sages-specialists",
@@ -15599,9 +15120,7 @@
     "https://www.nobleknight.com/P/2125/World-of-Krynn-Trail-Map"
    ],
    "module": "TM3",
-   "description": "A large fold-out trail map of the world of Krynn for Dragonlance campaigns.",
-   "series": "Trail Maps",
-   "series_order": 3
+   "description": "A large fold-out trail map of the world of Krynn for Dragonlance campaigns."
   },
   {
    "id": "2e-tm4-the-city-of-waterdeep-trail-map",
@@ -15619,9 +15138,7 @@
     "https://www.nobleknight.com/P/2126/City-of-Waterdeep-Trail-Map"
    ],
    "module": "TM4",
-   "description": "A large fold-out trail map of the city of Waterdeep for Forgotten Realms campaigns.",
-   "series": "Trail Maps",
-   "series_order": 4
+   "description": "A large fold-out trail map of the city of Waterdeep for Forgotten Realms campaigns."
   },
   {
    "id": "2e-tm5-kara-tur-trail-map",
@@ -15639,9 +15156,7 @@
     "https://www.nobleknight.com/P/2127/Kara-Tur-Trail-Map"
    ],
    "module": "TM5",
-   "description": "A large fold-out trail map of the eastern continent of Kara-Tur for Oriental Adventures campaigns.",
-   "series": "Trail Maps",
-   "series_order": 5
+   "description": "A large fold-out trail map of the eastern continent of Kara-Tur for Oriental Adventures campaigns."
   },
   {
    "id": "2e-treasure-tales",
@@ -15657,9 +15172,7 @@
    "sources": [
     "https://tsrarchive.com/add/add-gr.html"
    ],
-   "description": "A supplement of short adventures, each centered on a distinctive treasure, for AD&D 2nd Edition campaigns.",
-   "series": "General Reference (GR)",
-   "series_order": 5
+   "description": "A supplement of short adventures, each centered on a distinctive treasure, for AD&D 2nd Edition campaigns."
   },
   {
    "id": "2e-ref2-character-record-sheets",
@@ -15881,9 +15394,7 @@
    "metadata_repair_id": "title-only-2e-undermountain-maddgoth-s-castle",
    "description": "An Undermountain adventure in which the party explores a wizard's strange castle within the dungeons beneath Waterdeep.",
    "level_min": 7,
-   "level_max": 10,
-   "series": "Forgotten Realms Dungeon Crawl",
-   "series_order": 2
+   "level_max": 10
   },
   {
    "id": "2e-monstrous-compendium-volume-three-forgotten-realms-appendix-mc3",
@@ -15929,9 +15440,7 @@
    "metadata_repair_id": "title-only-2e-undermountain-stardock",
    "description": "An Undermountain adventure that sends the party from the dungeons beneath Waterdeep to an asteroid fortress.",
    "level_min": 10,
-   "level_max": 14,
-   "series": "Forgotten Realms Dungeon Crawl",
-   "series_order": 3
+   "level_max": 14
   },
   {
    "id": "2e-the-crusades-campaign-sourcebook",
@@ -16014,9 +15523,7 @@
    "metadata_repair_id": "title-only-2e-undermountain-the-lost-level",
    "description": "An Undermountain adventure exploring a forgotten section of the dungeons beneath Waterdeep.",
    "level_min": 7,
-   "level_max": 9,
-   "series": "Forgotten Realms Dungeon Crawl",
-   "series_order": 1
+   "level_max": 9
   },
   {
    "id": "2e-the-magic-encyclopedia-volume-one",
@@ -16032,9 +15539,7 @@
     "https://tsrarchive.com/add/add-me.html"
    ],
    "metadata_repair_id": "title-only-2e-the-magic-encyclopedia-volume-one",
-   "description": "A reference listing magic items from AD&D products alphabetically with brief summaries and source citations.",
-   "series": "The Magic Encyclopedia",
-   "series_order": 1
+   "description": "A reference listing magic items from AD&D products alphabetically with brief summaries and source citations."
   },
   {
    "id": "2e-the-magic-encyclopedia-volume-two",
@@ -16050,9 +15555,7 @@
     "https://tsrarchive.com/add/add-me.html"
    ],
    "metadata_repair_id": "title-only-2e-the-magic-encyclopedia-volume-two",
-   "description": "The second magic item reference, continuing the catalog of AD&D items with summaries and source citations.",
-   "series": "The Magic Encyclopedia",
-   "series_order": 2
+   "description": "The second magic item reference, continuing the catalog of AD&D items with summaries and source citations."
   },
   {
    "id": "2e-vikings-campaign-sourcebook",
@@ -16163,9 +15666,7 @@
    "review_notes": "The complete standalone 1998 adventure, using the separately reviewed publication-year and classification repair. Mapping preserves the corrected local metadata and original release without merging this adventure with The Shadow Rift.",
    "description": "A Ravenloft adventure in which the heroes confront a sinister plot by those who serve the dark powers.",
    "level_min": 4,
-   "level_max": 6,
-   "series": "Shadow Rift",
-   "series_order": 1
+   "level_max": 6
   },
   {
    "id": "2e-the-shadow-rift",
@@ -16185,9 +15686,7 @@
    "review_notes": "The complete standalone 1998 adventure, using the separately reviewed publication-year and classification repair. Mapping preserves the corrected local metadata and original release without merging this adventure with Servants of Darkness.",
    "description": "A Ravenloft boxed set detailing the Shadow Rift, a mysterious realm within the Demiplane of Dread, with adventure material.",
    "level_min": 7,
-   "level_max": 9,
-   "series": "Shadow Rift",
-   "series_order": 2
+   "level_max": 9
   },
   {
    "id": "2e-the-wyrmskull-throne",
@@ -16250,9 +15749,7 @@
    "review_notes": "The original standalone RPGA4 adventure, not a later C4/C5 compilation. The separately reviewed title-only repair corrects Elixer to Elixir; mapping changes no local title, release metadata, exact stock-code formatting, filenames, or links.",
    "description": "An RPGA tournament adventure for levels 4–7 originally run at conventions, centred on the search for a magical elixir.",
    "level_min": 4,
-   "level_max": 7,
-   "series": "RPGA Prophecy of Brie",
-   "series_order": 2
+   "level_max": 7
   },
   {
    "id": "3e-hero-builders-guidebook",
@@ -16296,9 +15793,7 @@
     }
    ],
    "review_notes": "The complete 32-sheet original GR4 accessory, using the separately reviewed title and missing-year repair. Preserve the exact existing ISBN and local release metadata. No adventures, illustrations, or handouts are split out; filenames and links are unchanged.",
-   "description": "A generic accessory of unusual treasures and magic items with ideas for using them in any AD&D campaign.",
-   "series": "General Reference (GR)",
-   "series_order": 4
+   "description": "A generic accessory of unusual treasures and magic items with ideas for using them in any AD&D campaign."
   },
   {
    "id": "2e-bleak-house-the-death-of-rudolph-van-richten",
@@ -16448,9 +15943,7 @@
     "https://www.nobleknight.com/P/144/Elminsters-Ecologies"
    ],
    "review_notes": "The complete original boxed product, not any individual booklet, map, screen, or other component. The public bibliography supports product identity, stock code, year, edition, publisher, and box format; it does not verify the contents or completeness of a local PDF or identify a specific printing. Mapping requires an additional whole-product confirmation and preserves local metadata, exact ISBN/code formatting, IDs, files, links, ownership, notes, defaults, provenance, and indexes. No component records or relationships are created, merged, or reparented.",
-   "description": "A Forgotten Realms boxed set examining the ecology, creatures, and inhabitants of several regions of the North.",
-   "series": "Elminster's Ecologies",
-   "series_order": 1
+   "description": "A Forgotten Realms boxed set examining the ecology, creatures, and inhabitants of several regions of the North."
   },
   {
    "id": "2e-empires-of-the-shining-sea",
@@ -16507,9 +16000,7 @@
    ],
    "review_notes": "The complete original boxed product, not any individual booklet, map, screen, or other component. The public bibliography supports product identity, stock code, year, edition, publisher, and box format; it does not verify the contents or completeness of a local PDF or identify a specific printing. Mapping requires an additional whole-product confirmation and preserves local metadata, exact ISBN/code formatting, IDs, files, links, ownership, notes, defaults, provenance, and indexes. No component records or relationships are created, merged, or reparented. The Realms bibliography identifies second edition; the general encyclopedia labels AD&D without an edition number.",
    "module": "FR8",
-   "description": "A Forgotten Realms boxed set with fold-up building models and guidance for staging city adventures.",
-   "series": "Forgotten Realms Reference (FR)",
-   "series_order": 8
+   "description": "A Forgotten Realms boxed set with fold-up building models and guidance for staging city adventures."
   },
   {
    "id": "2e-greyhawk-wars",
@@ -16622,9 +16113,7 @@
     "https://www.nobleknight.com/P/135/Masque-of-the-Red-Death"
    ],
    "review_notes": "The complete original boxed product, not any individual booklet, map, screen, or other component. The public bibliography supports product identity, stock code, year, edition, publisher, and box format; it does not verify the contents or completeness of a local PDF or identify a specific printing. Mapping requires an additional whole-product confirmation and preserves local metadata, exact ISBN/code formatting, IDs, files, links, ownership, notes, defaults, provenance, and indexes. No component records or relationships are created, merged, or reparented.",
-   "description": "A boxed set introducing the Gothic Earth setting, an 1890s horror campaign variant for Ravenloft.",
-   "series": "Masque of the Red Death",
-   "series_order": 1
+   "description": "A boxed set introducing the Gothic Earth setting, an 1890s horror campaign variant for Ravenloft."
   },
   {
    "id": "2e-maztica-campaign-set",
@@ -16662,9 +16151,7 @@
     "https://en.wikipedia.org/wiki/Netheril:_Empire_of_Magic"
    ],
    "review_notes": "The complete original boxed product, not any individual booklet, map, screen, or other component. The public bibliography supports product identity, stock code, year, edition, publisher, and box format; it does not verify the contents or completeness of a local PDF or identify a specific printing. Mapping requires an additional whole-product confirmation and preserves local metadata, exact ISBN/code formatting, IDs, files, links, ownership, notes, defaults, provenance, and indexes. No component records or relationships are created, merged, or reparented. Use the documented October 1996 original, not the current storefront's inconsistent 1997 heading.",
-   "description": "A boxed set detailing ancient Netheril, the flying-city empire of mighty archwizards, for campaigns set in the Realms' distant past.",
-   "series": "Arcane Age",
-   "series_order": 1
+   "description": "A boxed set detailing ancient Netheril, the flying-city empire of mighty archwizards, for campaigns set in the Realms' distant past."
   },
   {
    "id": "2e-red-steel",
@@ -16722,9 +16209,7 @@
     "https://www.drivethrurpg.com/product/16789/Ruins-of-Undermountain-II-The-Deep-Levels-2e"
    ],
    "review_notes": "The complete original boxed product, not any individual booklet, map, screen, or other component. The public bibliography supports product identity, stock code, year, edition, publisher, and box format; it does not verify the contents or completeness of a local PDF or identify a specific printing. Mapping requires an additional whole-product confirmation and preserves local metadata, exact ISBN/code formatting, IDs, files, links, ownership, notes, defaults, provenance, and indexes. No component records or relationships are created, merged, or reparented.",
-   "description": "A boxed expansion to Undermountain that maps and stocks the lower levels of Waterdeep's great dungeon for higher-level parties.",
-   "series": "Ruins of Undermountain",
-   "series_order": 2
+   "description": "A boxed expansion to Undermountain that maps and stocks the lower levels of Waterdeep's great dungeon for higher-level parties."
   },
   {
    "id": "2e-ruins-of-zhentil-keep",
@@ -16819,9 +16304,7 @@
     "https://dungeonsdragons.fandom.com/wiki/The_Goblin%27s_Lair"
    ],
    "review_notes": "The complete original boxed product, not any individual booklet, map, screen, or other component. The public bibliography supports product identity, stock code, year, edition, publisher, and box format; it does not verify the contents or completeness of a local PDF or identify a specific printing. Mapping requires an additional whole-product confirmation and preserves local metadata, exact ISBN/code formatting, IDs, files, links, ownership, notes, defaults, provenance, and indexes. No component records or relationships are created, merged, or reparented.",
-   "description": "A 1992 introductory boxed game for new players, with a beginner adventure against goblins.",
-   "series": "Challenger Series Adventure Packs",
-   "series_order": 2
+   "description": "A 1992 introductory boxed game for new players, with a beginner adventure against goblins."
   },
   {
    "id": "basic-the-haunted-tower",
@@ -16840,9 +16323,7 @@
     "https://dungeonsdragons.fandom.com/wiki/The_Haunted_Tower"
    ],
    "review_notes": "The complete original boxed product, not any individual booklet, map, screen, or other component. The public bibliography supports product identity, stock code, year, edition, publisher, and box format; it does not verify the contents or completeness of a local PDF or identify a specific printing. Mapping requires an additional whole-product confirmation and preserves local metadata, exact ISBN/code formatting, IDs, files, links, ownership, notes, defaults, provenance, and indexes. No component records or relationships are created, merged, or reparented.",
-   "description": "A 1992 introductory boxed adventure in which beginners explore a haunted tower.",
-   "series": "Challenger Series Adventure Packs",
-   "series_order": 3
+   "description": "A 1992 introductory boxed adventure in which beginners explore a haunted tower."
   },
   {
    "id": "2e-the-horde",
@@ -17039,9 +16520,7 @@
     "https://dungeonsdragons.fandom.com/wiki/The_Dragon%27s_Den"
    ],
    "review_notes": "Original TSR publisher, stock code, year, and boxed-product scope are now independently corroborated by the retailer bibliography, alongside the archive and edition sources. Requires the existing additional whole-product confirmation and no local component relationships. PDF contents and completeness are unverified. No metadata repair, file rename/relink, component creation, merge, split, or reparenting is authorized. Existing IDs, local metadata, ownership, notes, defaults, provenance, repair history, and indexes are preserved. The complete Basic adventure expansion contains three adventures and a bonus board game. Its retailer's board-game category does not narrow this identity to that bonus game; all original components remain one boxed product.",
-   "description": "A 1992 introductory boxed adventure in which beginners face a dragon in its lair.",
-   "series": "Challenger Series Adventure Packs",
-   "series_order": 1
+   "description": "A 1992 introductory boxed adventure in which beginners face a dragon in its lair."
   },
   {
    "id": "basic-night-howlers",
@@ -17177,9 +16656,7 @@
    "review_notes": "Explicit complete-product approval is required; the functional book type is not a packaging claim. PDF/audio/card/component completeness is unverified. No components, files, or relationships are created, split, merged, renamed, relinked, or reparented. IDs, existing release fields except any separately displayed year repair, ownership, notes, defaults, provenance, indexes, and prior history are kept. The 1992 original Wizard Spell Cards product, not the later Deck of Wizard Spells printings. Review the local printing before approving the missing Original-release year.",
    "module": "CR1",
    "metadata_repair_id": "packaged-2e-cr1-wizard-spell-cards",
-   "description": "A deck of cards reproducing the AD&D 2e wizard spells, one spell per card, for quick reference at the table.",
-   "series": "Official Dungeon Master Decks (CR)",
-   "series_order": 1
+   "description": "A deck of cards reproducing the AD&D 2e wizard spells, one spell per card, for quick reference at the table."
   },
   {
    "id": "2e-cr2-deck-of-priest-spells",
@@ -17199,9 +16676,7 @@
    "review_notes": "Explicit complete-product approval is required; the functional book type is not a packaging claim. PDF/audio/card/component completeness is unverified. No components, files, or relationships are created, split, merged, renamed, relinked, or reparented. IDs, existing release fields except any separately displayed year repair, ownership, notes, defaults, provenance, indexes, and prior history are kept. The full original 1992 priest-spell deck and packaging; card count/completeness are not certified.",
    "module": "CR2",
    "metadata_repair_id": "packaged-2e-cr2-deck-of-priest-spells",
-   "description": "A deck of cards reproducing the AD&D 2e priest spells, one spell per card, for quick table reference.",
-   "series": "Official Dungeon Master Decks (CR)",
-   "series_order": 2
+   "description": "A deck of cards reproducing the AD&D 2e priest spells, one spell per card, for quick table reference."
   },
   {
    "id": "2e-deck-of-magical-items",
@@ -17221,9 +16696,7 @@
    "review_notes": "Explicit complete-product approval is required; the functional book type is not a packaging claim. PDF/audio/card/component completeness is unverified. No components, files, or relationships are created, split, merged, renamed, relinked, or reparented. IDs, existing release fields except any separately displayed year repair, ownership, notes, defaults, provenance, indexes, and prior history are kept. The original 1993 complete deck. A 1994 printing also exists; check the local printing before approving its missing Original-release year. Retail printing suffixes are not assigned locally.",
    "module": "CR3",
    "metadata_repair_id": "packaged-2e-deck-of-magical-items",
-   "description": "A deck of cards presenting AD&D 2e magical items, each card giving an item's details for use as handouts or random treasure.",
-   "series": "Official Dungeon Master Decks (CR)",
-   "series_order": 3
+   "description": "A deck of cards presenting AD&D 2e magical items, each card giving an item's details for use as handouts or random treasure."
   },
   {
    "id": "2e-hail-the-heroes",
@@ -17358,9 +16831,7 @@
     }
    ],
    "metadata_repair_id": "packaged-2e-elminsters-ecologies-appendix-i",
-   "description": "A supplement to Elminster's Ecologies covering the Battle of Bones and the Hill of Lost Souls, two haunted regions of the Western Heartlands.",
-   "series": "Elminster's Ecologies",
-   "series_order": 2
+   "description": "A supplement to Elminster's Ecologies covering the Battle of Bones and the Hill of Lost Souls, two haunted regions of the Western Heartlands."
   },
   {
    "id": "2e-elminsters-ecologies-appendix-ii",
@@ -17388,9 +16859,7 @@
     }
    ],
    "metadata_repair_id": "packaged-2e-elminsters-ecologies-appendix-ii",
-   "description": "A supplement to Elminster's Ecologies describing the High Moor and the Serpent Hills, with their creatures, hazards, and sites.",
-   "series": "Elminster's Ecologies",
-   "series_order": 3
+   "description": "A supplement to Elminster's Ecologies describing the High Moor and the Serpent Hills, with their creatures, hazards, and sites."
   },
   {
    "id": "2e-fighters-player-pack",
@@ -17415,9 +16884,7 @@
      "primary": true
     }
    ],
-   "description": "A 1994 accessory bundle of player aids for running fighter characters in AD&D 2nd Edition.",
-   "series": "AD&D 2e Player Packs",
-   "series_order": 1
+   "description": "A 1994 accessory bundle of player aids for running fighter characters in AD&D 2nd Edition."
   },
   {
    "id": "2e-priests-player-pack",
@@ -17434,9 +16901,7 @@
     "https://tomeoftreasures.com/tot_second_edition_home/accessories/tsr1114_priestsplayerpack.htm"
    ],
    "review_notes": "Explicit complete-product approval is required; the functional book type is not a packaging claim. PDF/audio/card/component completeness is unverified. No components, files, or relationships are created, split, merged, renamed, relinked, or reparented. IDs, existing release fields except any separately displayed year repair, ownership, notes, defaults, provenance, indexes, and prior history are kept. The complete plastic-case player pack, including its class screen, booklet, record sheets, miniatures, dice, and other original aids. Distinct from a class screen or booklet alone.",
-   "description": "A 1994 accessory bundle of player aids for running priest characters in AD&D 2nd Edition.",
-   "series": "AD&D 2e Player Packs",
-   "series_order": 3
+   "description": "A 1994 accessory bundle of player aids for running priest characters in AD&D 2nd Edition."
   },
   {
    "id": "2e-thiefs-player-pack",
@@ -17453,9 +16918,7 @@
     "https://tomeoftreasures.com/tot_second_edition_home/accessories/tsr1115_thiefsplayerpack.htm"
    ],
    "review_notes": "Explicit complete-product approval is required; the functional book type is not a packaging claim. PDF/audio/card/component completeness is unverified. No components, files, or relationships are created, split, merged, renamed, relinked, or reparented. IDs, existing release fields except any separately displayed year repair, ownership, notes, defaults, provenance, indexes, and prior history are kept. The complete plastic-case player pack, including its class screen, booklet, record sheets, miniatures, dice, and other original aids. Distinct from a class screen or booklet alone.",
-   "description": "A 1994 accessory bundle of player aids for running thief characters in AD&D 2nd Edition.",
-   "series": "AD&D 2e Player Packs",
-   "series_order": 4
+   "description": "A 1994 accessory bundle of player aids for running thief characters in AD&D 2nd Edition."
   },
   {
    "id": "2e-wizards-player-pack",
@@ -17472,9 +16935,7 @@
     "https://tomeoftreasures.com/tot_second_edition_home/accessories/tsr1113_wizardsplayerpack.htm"
    ],
    "review_notes": "Explicit complete-product approval is required; the functional book type is not a packaging claim. PDF/audio/card/component completeness is unverified. No components, files, or relationships are created, split, merged, renamed, relinked, or reparented. IDs, existing release fields except any separately displayed year repair, ownership, notes, defaults, provenance, indexes, and prior history are kept. The complete plastic-case player pack, including its class screen, booklet, record sheets, miniatures, dice, and other original aids. Distinct from a class screen or booklet alone.",
-   "description": "A 1994 accessory bundle of player aids for running wizard characters in AD&D 2nd Edition.",
-   "series": "AD&D 2e Player Packs",
-   "series_order": 2
+   "description": "A 1994 accessory bundle of player aids for running wizard characters in AD&D 2nd Edition."
   },
   {
    "id": "1e-c4-to-find-a-king",
@@ -17495,9 +16956,7 @@
    "module": "C4",
    "description": "A tournament adventure for levels 4–7 in which the party searches for a lost artifact to settle a royal succession.",
    "level_min": 4,
-   "level_max": 7,
-   "series": "Prophecy of Brie",
-   "series_order": 1
+   "level_max": 7
   },
   {
    "id": "1e-dq1-the-shattered-statue",
@@ -17609,9 +17068,7 @@
    ],
    "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. A 1999 TSR-imprint introductory AD&D 2e Fast-Play adventure. Keep the existing edition, publisher, and years; the current seller's name is not an imprint correction.",
    "metadata_repair_id": "identity-2e-eye-of-the-wyvern",
-   "description": "A 1999 AD&D adventure by Jeff Grubb for beginning characters, designed as an easy follow-up for newer players.",
-   "series": "Fast-Play Adventures",
-   "series_order": 2
+   "description": "A 1999 AD&D adventure by Jeff Grubb for beginning characters, designed as an easy follow-up for newer players."
   },
   {
    "id": "2e-wrath-of-the-minotaur",
@@ -17630,9 +17087,7 @@
    ],
    "review_notes": "Only explicit, backed-up approval maps this existing local record. No merging, splitting, reparenting, file renaming, or relinking. A 1999 TSR-imprint introductory AD&D 2e Fast-Play adventure, not a generic supplement or a new edition category.",
    "metadata_repair_id": "identity-2e-wrath-of-the-minotaur",
-   "description": "A 1999 AD&D adventure by Jeff Grubb for beginning characters, featuring a minotaur threat and aimed at newer players.",
-   "series": "Fast-Play Adventures",
-   "series_order": 1
+   "description": "A 1999 AD&D adventure by Jeff Grubb for beginning characters, featuring a minotaur threat and aimed at newer players."
   },
   {
    "id": "2e-the-vortex-of-madness-and-other-planar-perils",
@@ -17798,9 +17253,7 @@
    "metadata_repair_id": "identity-basic-rpga1-rahasia",
    "description": "An RPGA tournament adventure for low-level characters later revised as B7.",
    "level_min": 1,
-   "level_max": 2,
-   "series": "Rahasia (RPGA)",
-   "series_order": 1
+   "level_max": 2
   },
   {
    "id": "basic-rpga2-black-opal-eye",
@@ -17821,9 +17274,7 @@
    "metadata_repair_id": "identity-basic-rpga2-black-opal-eye",
    "description": "An RPGA tournament adventure for the Basic D&D rules, published by TSR in 1983.",
    "level_min": 2,
-   "level_max": 3,
-   "series": "Rahasia (RPGA)",
-   "series_order": 2
+   "level_max": 3
   },
   {
    "id": "1e-battlesystem-fantasy-combat-supplement",
@@ -17882,9 +17333,7 @@
    ],
    "review_notes": "Explicit complete-product scope confirmation is required. PDF/audio/tile/token/component completeness and local printing are unverified. No files, ownership, or relationships are changed. The whole original 1984 tile accessory, including its adventure booklet and tile sheets. Approve only if the local record represents the complete product rather than the booklet alone; Supplement is retained.",
    "module": "AC3",
-   "description": "A Basic D&D accessory of 3-D cardstock dungeon tiles packaged with a short adventure.",
-   "series": "3-D Dragon Tiles",
-   "series_order": 1
+   "description": "A Basic D&D accessory of 3-D cardstock dungeon tiles packaged with a short adventure."
   },
   {
    "id": "basic-ac8-3d-dragon-tiles",
@@ -17904,9 +17353,7 @@
    ],
    "review_notes": "Explicit complete-product scope confirmation is required. PDF/audio/tile/token/component completeness and local printing are unverified. No files, ownership, or relationships are changed. The whole original 1985 tile accessory, including its booklet and tiles, not a component-only record. Keep stock 9145 and AC8 despite the documented erroneous AC3/AC5 cover labels; never equate it with stock 9121.",
    "module": "AC8",
-   "description": "A Basic D&D accessory of 3-D cardstock dungeon tiles packaged with a short adventure.",
-   "series": "3-D Dragon Tiles",
-   "series_order": 2
+   "description": "A Basic D&D accessory of 3-D cardstock dungeon tiles packaged with a short adventure."
   },
   {
    "id": "4e-dungeon-masters-kit-2010",
@@ -17992,9 +17439,7 @@
     "https://books.google.com/books/about/The_Art_of_the_Dragonlance_Saga.html?id=wND1pwAACAAJ"
    ],
    "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The original 1987 TSR art collection, not the later revised Wizards printing. No ISBN is added.",
-   "description": "A 1987 art book collecting paintings and illustrations from the Dragonlance novels, modules, and products.",
-   "series": "TSR Art Books",
-   "series_order": 2
+   "description": "A 1987 art book collecting paintings and illustrations from the Dragonlance novels, modules, and products."
   },
   {
    "id": "other-tsr-atlas-of-the-dragonlance-world",
@@ -18013,9 +17458,7 @@
     "https://en.wikipedia.org/wiki/The_Atlas_of_the_Dragonlance_World"
    ],
    "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete Karen Wynn Fonstad atlas of Krynn, distinct from the Forgotten Realms atlas and from any individual map.",
-   "description": "A 1987 atlas of Krynn with maps and notes on the lands, cities, and journeys of the Dragonlance saga.",
-   "series": "TSR World Atlases",
-   "series_order": 1
+   "description": "A 1987 atlas of Krynn with maps and notes on the lands, cities, and journeys of the Dragonlance saga."
   },
   {
    "id": "other-tsr-great-khan-game",
@@ -18063,9 +17506,7 @@
     "https://en.wikipedia.org/wiki/The_Forgotten_Realms_Atlas"
    ],
    "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete original Karen Wynn Fonstad atlas, not the later electronic Interactive Atlas or an individual map.",
-   "description": "A 1990 atlas of the Forgotten Realms with detailed maps of Faerûn's regions, cities, and routes used in novels and games.",
-   "series": "TSR World Atlases",
-   "series_order": 2
+   "description": "A 1990 atlas of the Forgotten Realms with detailed maps of Faerûn's regions, cities, and routes used in novels and games."
   },
   {
    "id": "other-tsr-history-of-dragonlance",
@@ -18102,9 +17543,7 @@
     "https://www.nobleknight.com/P/10431/Art-of-Dragon-Magazine-The"
    ],
    "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete art anthology from Dragon magazine's first ten years, not a game-rules supplement or a single issue.",
-   "description": "A 1988 art book collecting cover paintings and illustrations published in Dragon magazine.",
-   "series": "TSR Art Books",
-   "series_order": 3
+   "description": "A 1988 art book collecting cover paintings and illustrations published in Dragon magazine."
   },
   {
    "id": "other-tsr-art-of-the-advanced-dungeons-and-dragons-fantasy-game",
@@ -18124,9 +17563,7 @@
     "https://www.nobleknight.com/P/13097/Art-of-the-Advanced-Dungeons-and-Dragons-Fantasy-Game-The-2nd-Edition"
    ],
    "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. Use the full published art-book title including Fantasy. Retain 1989, TSR and 8443; the retailer's 8443-2 suffix identifies its printing listing, not a verified replacement for the local original code. No second-printing suffix, ISBN or release-kind change is inferred.",
-   "description": "A 1989 art book collecting paintings and illustrations from AD&D rulebooks, modules, and accessories.",
-   "series": "TSR Art Books",
-   "series_order": 4
+   "description": "A 1989 art book collecting paintings and illustrations from AD&D rulebooks, modules, and accessories."
   },
   {
    "id": "other-tsr-art-of-the-dungeons-and-dragons-fantasy-game",
@@ -18144,9 +17581,7 @@
     "https://www.nobleknight.com/P/1444/Art-of-the-Dungeons-and-Dragons-Fantasy-Game-The"
    ],
    "review_notes": "Official TSR companion scope; D&D Companions denotes edition-independent content, not a different historical printing. Explicit complete-product scope confirmation is required. PDF/card/map/component completeness is unverified. The complete original 1985 art book. D&D branding and a retailer's Basic category do not turn it into a 2e or Basic rules supplement.",
-   "description": "A 1985 art book collecting color and black-and-white artwork from TSR's Dungeons & Dragons products.",
-   "series": "TSR Art Books",
-   "series_order": 1
+   "description": "A 1985 art book collecting color and black-and-white artwork from TSR's Dungeons & Dragons products."
   },
   {
    "id": "2e-tsr-9252-fr7-hall-of-heroes",
@@ -18174,9 +17609,7 @@
     "https://forgottenrealms.fandom.com/wiki/Hall_of_Heroes"
    ],
    "review_notes": "The photographed first-print stock-9252 cover explicitly says AD&D 2nd Edition. Use its printed edition, not compatibility with 1e. Keep the existing title, ISBN and 1989 years. Only the displayed metadata changes after explicit approval and a full database backup. IDs, notes, settings, ownership, primary choices, provenance, assets, indexes, mappings and prior audits remain unchanged. Mapping is a separate approval. Inspect your printing first.",
-   "description": "A Forgotten Realms sourcebook profiling famous heroes of the Realms, many drawn from the setting's novels, with game statistics.",
-   "series": "Forgotten Realms Reference (FR)",
-   "series_order": 7
+   "description": "A Forgotten Realms sourcebook profiling famous heroes of the Realms, many drawn from the setting's novels, with game statistics."
   },
   {
    "id": "basic-tsr-9047-monster-treasure-assortment-sets-one-three",
@@ -18484,9 +17917,7 @@
    "sources": [
     "https://www.tsrarchive.com/add/add-bs.html"
    ],
-   "description": "A miniatures rulebook for fighting small-unit skirmishes with AD&D characters and monsters using figures on the tabletop.",
-   "series": "Battlesystem (2e)",
-   "series_order": 2
+   "description": "A miniatures rulebook for fighting small-unit skirmishes with AD&D characters and monsters using figures on the tabletop."
   },
   {
    "id": "2e-moonlight-madness",
@@ -18644,9 +18075,7 @@
    "sources": [
     "https://www.tsrarchive.com/add/add-screen.html"
    ],
-   "description": "A player screen with combat and proficiency reference tables geared to fighter characters, plus reference cards.",
-   "series": "AD&D 2e Player Screens",
-   "series_order": 1
+   "description": "A player screen with combat and proficiency reference tables geared to fighter characters, plus reference cards."
   },
   {
    "id": "2e-dungeon-master-screen-master-index",
@@ -18675,9 +18104,7 @@
    "sources": [
     "https://www.tsrarchive.com/fr/fr-lc.html"
    ],
-   "description": "A sourcebook introducing Ravens Bluff, the RPGA's Living City campaign setting on the Vast in the Forgotten Realms.",
-   "series": "Living City (LC)",
-   "series_order": 1
+   "description": "A sourcebook introducing Ravens Bluff, the RPGA's Living City campaign setting on the Vast in the Forgotten Realms."
   },
   {
    "id": "2e-volo-s-guide-to-baldur-s-gate-ii",
@@ -18915,9 +18342,7 @@
    "sources": [
     "https://www.tsrarchive.com/add/add-cgr.html"
    ],
-   "description": "A Dark Sun character handbook on gladiators, with arena rules, fighting styles, kits, and gladiatorial combat options.",
-   "series": "Campaign Guide Reference (CGR)",
-   "series_order": 2
+   "description": "A Dark Sun character handbook on gladiators, with arena rules, fighting styles, kits, and gladiatorial combat options."
   },
   {
    "id": "2e-the-will-and-the-way",
@@ -19221,9 +18646,7 @@
    "sources": [
     "https://www.tsrarchive.com/aq/aq-alq.html"
    ],
-   "description": "An Al-Qadim adventure built around seafaring voyages across the Zakharan seas in search of fortune and wonders.",
-   "series": "Al-Qadim Adventures (ALQ)",
-   "series_order": 1
+   "description": "An Al-Qadim adventure built around seafaring voyages across the Zakharan seas in search of fortune and wonders."
   },
   {
    "id": "2e-alq2-assassin-mountain",
@@ -19240,9 +18663,7 @@
    ],
    "description": "An Al-Qadim adventure set around the mountain stronghold of a secretive assassin society in Zakhara.",
    "level_min": 5,
-   "level_max": 9,
-   "series": "Al-Qadim Adventures (ALQ)",
-   "series_order": 2
+   "level_max": 9
   },
   {
    "id": "2e-alq3-a-dozen-and-one-adventures",
@@ -19259,9 +18680,7 @@
    ],
    "description": "An Al-Qadim collection of thirteen short adventure outlines for quick play across the land of Zakhara.",
    "level_min": 2,
-   "level_max": 10,
-   "series": "Al-Qadim Adventures (ALQ)",
-   "series_order": 3
+   "level_max": 10
   },
   {
    "id": "2e-alq4-secrets-of-the-lamp",
@@ -19278,9 +18697,7 @@
    ],
    "description": "An Al-Qadim boxed accessory on genies, their courts, and the elemental realms, with adventures and rules for genie magic.",
    "level_min": 4,
-   "level_max": 7,
-   "series": "Al-Qadim Adventures (ALQ)",
-   "series_order": 4
+   "level_max": 7
   },
   {
    "id": "2e-alq5-ruined-kingdoms",
@@ -19297,9 +18714,7 @@
    ],
    "description": "An Al-Qadim boxed set exploring the Ruined Kingdoms of northern Zakhara, with their lost cities and adventure sites.",
    "level_min": 3,
-   "level_max": 12,
-   "series": "Al-Qadim Adventures (ALQ)",
-   "series_order": 5
+   "level_max": 12
   },
   {
    "id": "2e-alq6-cities-of-bone",
@@ -19316,9 +18731,7 @@
    ],
    "description": "An Al-Qadim boxed set covering the Haunted Lands of Zakhara and its ancient necropolis cities filled with undead.",
    "level_min": 1,
-   "level_max": 10,
-   "series": "Al-Qadim Adventures (ALQ)",
-   "series_order": 6
+   "level_max": 10
   },
   {
    "id": "2e-alq7-corsairs-of-the-great-sea",
@@ -19335,9 +18748,7 @@
    ],
    "description": "An Al-Qadim boxed set detailing pirates and corsairs of Zakhara's Great Sea, with islands, ships, and adventures.",
    "level_min": 6,
-   "level_max": 8,
-   "series": "Al-Qadim Adventures (ALQ)",
-   "series_order": 7
+   "level_max": 8
   },
   {
    "id": "2e-alq8-caravans",
@@ -19354,9 +18765,7 @@
    ],
    "description": "An Al-Qadim boxed set about caravan travel across the Zakharan desert, with rules and adventures for the trade routes.",
    "level_min": 5,
-   "level_max": 9,
-   "series": "Al-Qadim Adventures (ALQ)",
-   "series_order": 8
+   "level_max": 9
   },
   {
    "id": "2e-reunion",
@@ -19849,9 +19258,7 @@
    "sources": [
     "https://www.tsrarchive.com/br/br-acc.html"
    ],
-   "description": "A Birthright sourcebook on wizardry in Cerilia, covering realm magic, true mages, and new spells.",
-   "series": "Birthright Rules Supplements",
-   "series_order": 1
+   "description": "A Birthright sourcebook on wizardry in Cerilia, covering realm magic, true mages, and new spells."
   },
   {
    "id": "2e-the-book-of-priestcraft",
@@ -19865,9 +19272,7 @@
    "sources": [
     "https://www.tsrarchive.com/br/br-acc.html"
    ],
-   "description": "A Birthright sourcebook on the gods, churches, and priests of Cerilia, including temple holdings and realm spells.",
-   "series": "Birthright Rules Supplements",
-   "series_order": 2
+   "description": "A Birthright sourcebook on the gods, churches, and priests of Cerilia, including temple holdings and realm spells."
   },
   {
    "id": "2e-the-book-of-regency",
@@ -19889,9 +19294,7 @@
      "primary": true
     }
    ],
-   "description": "A Birthright sourcebook, issued as a PDF, expanding rules for bloodlines, regency, and running domains.",
-   "series": "Birthright Rules Supplements",
-   "series_order": 3
+   "description": "A Birthright sourcebook, issued as a PDF, expanding rules for bloodlines, regency, and running domains."
   },
   {
    "id": "2e-sword-and-crown",
@@ -20246,9 +19649,7 @@
    ],
    "description": "An RPGA tournament adventure run at conventions in 1983 for AD&D 1st edition characters.",
    "level_min": 4,
-   "level_max": 7,
-   "series": "RPGA Prophecy of Brie",
-   "series_order": 3
+   "level_max": 7
   },
   {
    "id": "1e-rpga6-the-incants-of-ishcabeble",
@@ -20272,9 +19673,7 @@
    ],
    "description": "An RPGA tournament adventure run at conventions in 1984 for AD&D 1st edition characters.",
    "level_min": 4,
-   "level_max": 7,
-   "series": "RPGA Prophecy of Brie",
-   "series_order": 4
+   "level_max": 7
   },
   {
    "id": "1e-rpga7-llywelyn-s-tomb",
@@ -20298,9 +19697,7 @@
    ],
    "description": "An RPGA tournament adventure run at conventions in 1984, an early version of material later published as C5.",
    "level_min": 4,
-   "level_max": 7,
-   "series": "RPGA Prophecy of Brie",
-   "series_order": 5
+   "level_max": 7
   },
   {
    "id": "1e-rpga8-and-the-gods-will-have-their-way",
@@ -20324,9 +19721,7 @@
    ],
    "description": "An RPGA tournament adventure run at conventions in 1984 for AD&D 1st edition characters.",
    "level_min": 4,
-   "level_max": 7,
-   "series": "RPGA Prophecy of Brie",
-   "series_order": 6
+   "level_max": 7
   },
   {
    "id": "5e-dungeons-dragons-vs-rick-and-morty",
@@ -20354,9 +19749,7 @@
    "sources": [
     "https://www.tsrarchive.com/5e/5e-box.html"
    ],
-   "description": "A Stranger Things themed starter set with a rulebook, adventure, dice, miniatures, and pregenerated characters from the show.",
-   "series": "D&D × Stranger Things",
-   "series_order": 1
+   "description": "A Stranger Things themed starter set with a rulebook, adventure, dice, miniatures, and pregenerated characters from the show."
   },
   {
    "id": "5r-welcome-to-the-hellfire-club",
@@ -20370,9 +19763,7 @@
    "sources": [
     "https://www.tsrarchive.com/5e/5e-box.html"
    ],
-   "description": "A Stranger Things themed boxed set for the 2024 rules with a play guide, short adventures, maps, tokens, and dice.",
-   "series": "D&D × Stranger Things",
-   "series_order": 2
+   "description": "A Stranger Things themed boxed set for the 2024 rules with a play guide, short adventures, maps, tokens, and dice."
   },
   {
    "id": "5r-dragon-delves",
@@ -20430,9 +19821,7 @@
      "code": "D3196"
     }
    ],
-   "description": "A boxed set containing The Book of Many Things, a deck of illustrated cards, and a card reference guide for use in play.",
-   "series": "The Deck of Many Things",
-   "series_order": 2
+   "description": "A boxed set containing The Book of Many Things, a deck of illustrated cards, and a card reference guide for use in play."
   },
   {
    "id": "5e-elemental-evil-player-s-companion",
@@ -20454,9 +19843,7 @@
      "label": "Print-on-demand / PDF only; for use with Princes of the Apocalypse"
     }
    ],
-   "description": "A free supplement with new races and elemental spells released alongside the Princes of the Apocalypse storyline.",
-   "series": "Elemental Evil",
-   "series_order": 1
+   "description": "A free supplement with new races and elemental spells released alongside the Princes of the Apocalypse storyline."
   },
   {
    "id": "5e-adventure-grid",
@@ -20519,9 +19906,7 @@
    ],
    "description": "A short charity adventure tied to Storm King's Thunder in which the party negotiates with and battles giants.",
    "level_min": 5,
-   "level_max": 7,
-   "series": "Storm King's Thunder",
-   "series_order": 2
+   "level_max": 7
   },
   {
    "id": "5e-lost-tales-of-myth-drannor",
@@ -20544,9 +19929,7 @@
    ],
    "description": "A charity anthology of short adventures set in and around the ruined elven city of Myth Drannor.",
    "level_min": 1,
-   "level_max": 20,
-   "series": "5e Extra Life Charity Adventures",
-   "series_order": 1
+   "level_max": 20
   },
   {
    "id": "5e-x-marks-the-spot",
@@ -20569,9 +19952,7 @@
    ],
    "description": "A short 2017 charity adventure published by Wizards of the Coast for the Extra Life fundraiser.",
    "level_min": 4,
-   "level_max": 4,
-   "series": "5e Extra Life Charity Adventures",
-   "series_order": 2
+   "level_max": 4
   },
   {
    "id": "5e-red-dragon-s-tale-a-lego-adventure",
@@ -20722,9 +20103,7 @@
      "label": "Preview book for 4th Edition"
     }
    ],
-   "description": "A 2007 preview book showing design work and concept art for 4th Edition races and classes ahead of the game's launch.",
-   "series": "Wizards Presents",
-   "series_order": 1
+   "description": "A 2007 preview book showing design work and concept art for 4th Edition races and classes ahead of the game's launch."
   },
   {
    "id": "4e-wizards-presents-worlds-and-monsters",
@@ -20746,9 +20125,7 @@
      "label": "Preview book for 4th Edition"
     }
    ],
-   "description": "A 2008 preview book showing design work and concept art for the 4th Edition cosmology, setting, and monsters.",
-   "series": "Wizards Presents",
-   "series_order": 2
+   "description": "A 2008 preview book showing design work and concept art for the 4th Edition cosmology, setting, and monsters."
   },
   {
    "id": "4e-roleplaying-game-starter-set-2008",
@@ -20933,9 +20310,7 @@
    ],
    "description": "A short 4th Edition Eberron adventure released for Free RPG Day 2009.",
    "level_min": 2,
-   "level_max": 2,
-   "series": "4e Free RPG Day",
-   "series_order": 1
+   "level_max": 2
   },
   {
    "id": "4e-bloodsand-arena",
@@ -20959,9 +20334,7 @@
    ],
    "description": "A short 4th Edition Dark Sun adventure released for Free RPG Day 2010, centred on gladiatorial combat in an Athasian arena.",
    "level_min": 1,
-   "level_max": 1,
-   "series": "4e Free RPG Day",
-   "series_order": 2
+   "level_max": 1
   },
   {
    "id": "4e-domain-of-dread-histaven",
@@ -20983,9 +20356,7 @@
      "label": "Free RPG Day 2011"
     }
    ],
-   "description": "A short 4th Edition Ravenloft adventure released for Free RPG Day 2011, set in a gloomy Domain of Dread.",
-   "series": "4e Free RPG Day",
-   "series_order": 3
+   "description": "A short 4th Edition Ravenloft adventure released for Free RPG Day 2011, set in a gloomy Domain of Dread."
   },
   {
    "id": "4e-dead-in-the-eye",
@@ -21032,9 +20403,7 @@
    ],
    "description": "A 2008 Worldwide D&D Game Day adventure for 1st-level characters, serving as a prelude to Keep on the Shadowfell.",
    "level_min": 1,
-   "level_max": 1,
-   "series": "4e Worldwide D&D Game Day",
-   "series_order": 1
+   "level_max": 1
   },
   {
    "id": "4e-one-dark-night-in-weeping-briar",
@@ -21063,9 +20432,7 @@
    ],
    "description": "A 2009 Worldwide D&D Game Day adventure for 4th Edition, set over one night in a troubled village.",
    "level_min": 11,
-   "level_max": 11,
-   "series": "4e Worldwide D&D Game Day",
-   "series_order": 2
+   "level_max": 11
   },
   {
    "id": "4e-journey-through-the-silver-caves",
@@ -21088,9 +20455,7 @@
    ],
    "description": "A 2009 Worldwide D&D Game Day adventure for 4th Edition, exploring a cave complex.",
    "level_min": 5,
-   "level_max": 5,
-   "series": "4e Worldwide D&D Game Day",
-   "series_order": 3
+   "level_max": 5
   },
   {
    "id": "4e-a-passage-into-mystery",
@@ -21112,9 +20477,7 @@
      "label": "D&D Game Day"
     }
    ],
-   "description": "A 2009 Worldwide D&D Game Day event adventure packaged with plastic miniatures and a fold-out map.",
-   "series": "4e Worldwide D&D Game Day",
-   "series_order": 4
+   "description": "A 2009 Worldwide D&D Game Day event adventure packaged with plastic miniatures and a fold-out map."
   },
   {
    "id": "4e-beneath-the-lonely-tower",
@@ -21137,9 +20500,7 @@
    ],
    "description": "A 2010 Worldwide D&D Game Day adventure for 4th Edition, with a fold-out map.",
    "level_min": 6,
-   "level_max": 6,
-   "series": "4e Worldwide D&D Game Day",
-   "series_order": 5
+   "level_max": 6
   },
   {
    "id": "4e-sunderpeak-temple",
@@ -21163,9 +20524,7 @@
    ],
    "description": "A 2010 D&D Game Day adventure for 2nd-level characters, a sequel to the introductory adventure in the red box starter set.",
    "level_min": 2,
-   "level_max": 2,
-   "series": "4e Worldwide D&D Game Day",
-   "series_order": 6
+   "level_max": 2
   },
   {
    "id": "4e-the-lost-cistern-of-aravek",
@@ -21189,9 +20548,7 @@
    ],
    "description": "A 2010 Worldwide D&D Game Day Dark Sun adventure for 4th-level characters, set in the wastes near Tyr.",
    "level_min": 4,
-   "level_max": 4,
-   "series": "4e Worldwide D&D Game Day",
-   "series_order": 7
+   "level_max": 4
   },
   {
    "id": "4e-gates-of-neverdeath",
@@ -21215,9 +20572,7 @@
    ],
    "description": "A 2011 Worldwide D&D Game Day Forgotten Realms adventure, a prequel to the Lost Crown of Neverwinter Encounters season.",
    "level_min": 1,
-   "level_max": 1,
-   "series": "4e Worldwide D&D Game Day",
-   "series_order": 8
+   "level_max": 1
   },
   {
    "id": "4e-vault-of-the-dracolich",
@@ -21285,9 +20640,7 @@
    ],
    "description": "A Living Forgotten Realms preview adventure (PREV-2) for 1st-level characters, released in 2008.",
    "level_min": 1,
-   "level_max": 1,
-   "series": "Living Forgotten Realms",
-   "series_order": 1
+   "level_max": 1
   },
   {
    "id": "4e-beneath-haunted-halls",
@@ -21310,9 +20663,7 @@
    ],
    "description": "A Living Forgotten Realms launch-week adventure series (WEEK1-1 to 1-3) for levels 1–4, set in Cormyr.",
    "level_min": 1,
-   "level_max": 4,
-   "series": "Living Forgotten Realms",
-   "series_order": 2
+   "level_max": 4
   },
   {
    "id": "4e-the-icy-queen-s-crossing",
@@ -21335,9 +20686,7 @@
    ],
    "description": "A Living Forgotten Realms launch-week adventure (WEEK1-4) for 2nd-level characters, released in 2009.",
    "level_min": 2,
-   "level_max": 2,
-   "series": "Living Forgotten Realms",
-   "series_order": 3
+   "level_max": 2
   },
   {
    "id": "4e-the-village-of-hommlet",
@@ -21360,9 +20709,7 @@
    ],
    "description": "A 4th Edition RPGA reward adventure revisiting the classic Greyhawk village of Hommlet, released in 2009.",
    "level_min": 4,
-   "level_max": 4,
-   "series": "4e RPGA DM Rewards",
-   "series_order": 1
+   "level_max": 4
   },
   {
    "id": "4e-tomb-of-horrors-rpga-reward",
@@ -21386,9 +20733,7 @@
    ],
    "description": "A 4th Edition RPGA reward adventure revisiting the classic Greyhawk Tomb of Horrors, released in 2010.",
    "level_min": 9,
-   "level_max": 9,
-   "series": "4e RPGA DM Rewards",
-   "series_order": 2
+   "level_max": 9
   },
   {
    "id": "4e-hidden-shrine-of-tamoachan",
@@ -21412,9 +20757,7 @@
    ],
    "description": "A 4th Edition RPGA reward adventure revisiting the classic Greyhawk Hidden Shrine of Tamoachan, released in 2011.",
    "level_min": 7,
-   "level_max": 7,
-   "series": "4e RPGA DM Rewards",
-   "series_order": 3
+   "level_max": 7
   },
   {
    "id": "4e-encounters-undermountain-halaster-s-lost-apprentice",
@@ -22113,9 +21456,7 @@
    ],
    "description": "A 2011 Lair Assault in-store challenge for 4th Edition: a single, highly lethal encounter designed for repeated attempts.",
    "level_min": 5,
-   "level_max": 5,
-   "series": "4e Lair Assault",
-   "series_order": 1
+   "level_max": 5
   },
   {
    "id": "4e-lair-assault-talon-of-umberlee",
@@ -22137,9 +21478,7 @@
      "label": "D&D Lair Assault"
     }
    ],
-   "description": "A 2011 Lair Assault in-store challenge set in the Forgotten Realms: one difficult, replayable combat scenario.",
-   "series": "4e Lair Assault",
-   "series_order": 2
+   "description": "A 2011 Lair Assault in-store challenge set in the Forgotten Realms: one difficult, replayable combat scenario."
   },
   {
    "id": "4e-lair-assault-attack-of-the-tyrantclaw",
@@ -22161,9 +21500,7 @@
      "label": "D&D Lair Assault"
     }
    ],
-   "description": "A 2012 Lair Assault in-store challenge for 4th Edition: a single, highly lethal, replayable combat scenario.",
-   "series": "4e Lair Assault",
-   "series_order": 3
+   "description": "A 2012 Lair Assault in-store challenge for 4th Edition: a single, highly lethal, replayable combat scenario."
   },
   {
    "id": "4e-lair-assault-spiderkiller",
@@ -22185,9 +21522,7 @@
      "label": "D&D Lair Assault"
     }
    ],
-   "description": "A 2012 Lair Assault in-store challenge set in the Forgotten Realms: one difficult, replayable combat scenario.",
-   "series": "4e Lair Assault",
-   "series_order": 4
+   "description": "A 2012 Lair Assault in-store challenge set in the Forgotten Realms: one difficult, replayable combat scenario."
   },
   {
    "id": "4e-lair-assault-kill-the-wizard",
@@ -22209,9 +21544,7 @@
      "label": "D&D Lair Assault"
     }
    ],
-   "description": "A 2012 Lair Assault in-store challenge for 4th Edition in which the party assaults a wizard's stronghold.",
-   "series": "4e Lair Assault",
-   "series_order": 5
+   "description": "A 2012 Lair Assault in-store challenge for 4th Edition in which the party assaults a wizard's stronghold."
   },
   {
    "id": "4e-lair-assault-temple-of-the-sky-god",
@@ -22233,9 +21566,7 @@
      "label": "D&D Lair Assault"
     }
    ],
-   "description": "A 2012 Lair Assault in-store challenge for 4th Edition: a single, highly lethal, replayable combat scenario.",
-   "series": "4e Lair Assault",
-   "series_order": 6
+   "description": "A 2012 Lair Assault in-store challenge for 4th Edition: a single, highly lethal, replayable combat scenario."
   },
   {
    "id": "4e-lair-assault-into-the-pit-of-madness",
@@ -22259,9 +21590,7 @@
    ],
    "description": "A 2013 Lair Assault in-store challenge for 4th Edition: a single, highly lethal, replayable combat scenario.",
    "level_min": 10,
-   "level_max": 10,
-   "series": "4e Lair Assault",
-   "series_order": 7
+   "level_max": 10
   },
   {
    "id": "4e-delve-night-company-of-the-griffon",
@@ -22284,8 +21613,7 @@
    ],
    "description": "A 2009 RPGA Delve Night event adventure for 4th Edition, Company of the Griffon, a short timed dungeon delve for one session.",
    "level_min": 10,
-   "level_max": 10,
-   "series": "4e Delve Night"
+   "level_max": 10
   },
   {
    "id": "4e-delve-night-deepwater-rising",
@@ -22308,8 +21636,7 @@
    ],
    "description": "A 2009 RPGA Delve Night event adventure for 4th Edition, Deepwater Rising, a short timed dungeon delve for one session.",
    "level_min": 16,
-   "level_max": 16,
-   "series": "4e Delve Night"
+   "level_max": 16
   },
   {
    "id": "4e-delve-night-the-disquiet-spirits",
@@ -22332,8 +21659,7 @@
    ],
    "description": "A 2009 RPGA Delve Night event adventure for 4th Edition, The Disquiet Spirits, a short timed dungeon delve for one session.",
    "level_min": 5,
-   "level_max": 5,
-   "series": "4e Delve Night"
+   "level_max": 5
   },
   {
    "id": "4e-delve-night-the-dragon-twins-lair",
@@ -22356,8 +21682,7 @@
    ],
    "description": "A 2009 RPGA Delve Night event adventure for 4th Edition, The Dragon Twins' Lair, a short timed dungeon delve for one session.",
    "level_min": 8,
-   "level_max": 8,
-   "series": "4e Delve Night"
+   "level_max": 8
   },
   {
    "id": "4e-delve-night-into-the-shadow",
@@ -22380,8 +21705,7 @@
    ],
    "description": "A 2009 RPGA Delve Night event adventure for 4th Edition, Into the Shadow, a short timed dungeon delve for one session.",
    "level_min": 3,
-   "level_max": 3,
-   "series": "4e Delve Night"
+   "level_max": 3
   },
   {
    "id": "4e-delve-night-sanity-s-precipice",
@@ -22404,8 +21728,7 @@
    ],
    "description": "A 2009 RPGA Delve Night event adventure for 4th Edition, Sanity's Precipice, a short timed dungeon delve for one session.",
    "level_min": 25,
-   "level_max": 25,
-   "series": "4e Delve Night"
+   "level_max": 25
   },
   {
    "id": "4e-delve-night-the-sewers-of-silence",
@@ -22428,8 +21751,7 @@
    ],
    "description": "A 2009 RPGA Delve Night event adventure for 4th Edition, The Sewers of Silence, a short timed dungeon delve for one session.",
    "level_min": 8,
-   "level_max": 8,
-   "series": "4e Delve Night"
+   "level_max": 8
   },
   {
    "id": "4e-delve-night-the-tower-of-maraj",
@@ -22452,8 +21774,7 @@
    ],
    "description": "A 2009 RPGA Delve Night event adventure for 4th Edition, The Tower of Maraj, a short timed dungeon delve for one session.",
    "level_min": 1,
-   "level_max": 1,
-   "series": "4e Delve Night"
+   "level_max": 1
   },
   {
    "id": "4e-delve-night-what-you-wish-for",
@@ -22476,8 +21797,7 @@
    ],
    "description": "A 2009 RPGA Delve Night event adventure for 4th Edition, What You Wish For, a short timed dungeon delve for one session.",
    "level_min": 11,
-   "level_max": 11,
-   "series": "4e Delve Night"
+   "level_max": 11
   },
   {
    "id": "35-elder-evils",
@@ -22595,9 +21915,7 @@
    "sources": [
     "https://www.tsrarchive.com/3e/3e2-fl.html"
    ],
-   "description": "A Fantastic Locations product with poster battle maps and urban encounters set in a city's streets and buildings.",
-   "series": "Fantastic Locations",
-   "series_order": 6
+   "description": "A Fantastic Locations product with poster battle maps and urban encounters set in a city's streets and buildings."
   },
   {
    "id": "30-pool-of-radiance-attack-on-myth-drannor",
@@ -22641,9 +21959,7 @@
    "sources": [
     "https://www.tsrarchive.com/3e/3e2-diablo.html"
    ],
-   "description": "A d20 sourcebook adapting the Diablo II video game world of Sanctuary for D&D 3rd edition, with classes, items, and monsters.",
-   "series": "Diablo II",
-   "series_order": 1
+   "description": "A d20 sourcebook adapting the Diablo II video game world of Sanctuary for D&D 3rd edition, with classes, items, and monsters."
   },
   {
    "id": "30-diablo-ii-to-hell-and-back",
@@ -22659,9 +21975,7 @@
    ],
    "description": "A Diablo II d20 supplement for high-level play, with an adventure that takes heroes into the Burning Hells of Sanctuary.",
    "level_min": 1,
-   "level_max": 30,
-   "series": "Diablo II",
-   "series_order": 2
+   "level_max": 30
   },
   {
    "id": "35-the-shackled-city",
@@ -22907,9 +22221,7 @@
    ],
    "description": "A short promotional adventure written for the 2004 Worldwide Dungeons & Dragons Game Day event.",
    "level_min": 1,
-   "level_max": 1,
-   "series": "Worldwide D&D Game Day (3.5)",
-   "series_order": 1
+   "level_max": 1
   },
   {
    "id": "35-assault-on-the-fane-of-lolth",
@@ -22932,9 +22244,7 @@
    ],
    "description": "A short promotional adventure for the 2005 Worldwide D&D Game Day, with a fold-out map, set in a drow temple.",
    "level_min": 4,
-   "level_max": 4,
-   "series": "Worldwide D&D Game Day (3.5)",
-   "series_order": 2
+   "level_max": 4
   },
   {
    "id": "35-curse-of-gethin-abbey",
@@ -22957,9 +22267,7 @@
    ],
    "description": "A short promotional adventure written for the 2006 Worldwide Dungeons & Dragons Game Day event, set at a cursed abbey.",
    "level_min": 4,
-   "level_max": 4,
-   "series": "Worldwide D&D Game Day (3.5)",
-   "series_order": 3
+   "level_max": 4
   },
   {
    "id": "35-the-fall-of-frostsilver",
@@ -22982,9 +22290,7 @@
    ],
    "description": "A short promotional adventure written for the 2007 Worldwide Dungeons & Dragons Game Day event.",
    "level_min": 4,
-   "level_max": 4,
-   "series": "Worldwide D&D Game Day (3.5)",
-   "series_order": 4
+   "level_max": 4
   },
   {
    "id": "35-the-forgotten-forge",
@@ -23523,9 +22829,7 @@
      "label": "RPGA Legacy of the Green Regent adventure, PDF only"
     }
    ],
-   "description": "A Legacy of the Green Regent expedition-style organized-play adventure set in the Forgotten Realms, released as a PDF in 2003.",
-   "series": "Legacy of the Green Regent: Expeditions",
-   "series_order": 1
+   "description": "A Legacy of the Green Regent expedition-style organized-play adventure set in the Forgotten Realms, released as a PDF in 2003."
   },
   {
    "id": "35-xgr2-dungeon-of-the-hark",
@@ -23547,9 +22851,7 @@
      "label": "RPGA Legacy of the Green Regent adventure, PDF only"
     }
    ],
-   "description": "A Legacy of the Green Regent expedition-style organized-play adventure set in the Forgotten Realms, released as a PDF in 2004.",
-   "series": "Legacy of the Green Regent: Expeditions",
-   "series_order": 2
+   "description": "A Legacy of the Green Regent expedition-style organized-play adventure set in the Forgotten Realms, released as a PDF in 2004."
   },
   {
    "id": "35-xgr3-undermountain",
@@ -23573,9 +22875,7 @@
    ],
    "description": "A Legacy of the Green Regent expedition-style organized-play adventure set in the Forgotten Realms, released as a PDF in 2004.",
    "level_min": 8,
-   "level_max": 8,
-   "series": "Legacy of the Green Regent: Expeditions",
-   "series_order": 3
+   "level_max": 8
   },
   {
    "id": "35-xgr4-the-ruins-of-karse",
@@ -23599,9 +22899,7 @@
    ],
    "description": "A Legacy of the Green Regent expedition-style organized-play adventure set in the Forgotten Realms, released as a PDF in 2005.",
    "level_min": 10,
-   "level_max": 10,
-   "series": "Legacy of the Green Regent: Expeditions",
-   "series_order": 4
+   "level_max": 10
   },
   {
    "id": "35-emh-1-reflections-of-the-multiverse",
@@ -23989,9 +23287,7 @@
    ],
    "description": "An expedition-style Eberron adventure from the Mark of Heroes organized-play campaign, released as a PDF in 2005.",
    "level_min": 1,
-   "level_max": 1,
-   "series": "Mark of Heroes: Expeditions",
-   "series_order": 1
+   "level_max": 1
   },
   {
    "id": "35-xmh-2-fallen-of-sharn",
@@ -24015,9 +23311,7 @@
    ],
    "description": "An expedition-style Eberron adventure from the Mark of Heroes organized-play campaign, released as a PDF in 2005.",
    "level_min": 5,
-   "level_max": 5,
-   "series": "Mark of Heroes: Expeditions",
-   "series_order": 2
+   "level_max": 5
   },
   {
    "id": "35-xmh-3-the-unexpected-gate",
@@ -24041,9 +23335,7 @@
    ],
    "description": "An expedition-style Eberron adventure from the Mark of Heroes organized-play campaign, released as a PDF in 2006.",
    "level_min": 7,
-   "level_max": 7,
-   "series": "Mark of Heroes: Expeditions",
-   "series_order": 3
+   "level_max": 7
   },
   {
    "id": "35-xmh-4-to-spurn-the-churning-discord",
@@ -24067,9 +23359,7 @@
    ],
    "description": "An expedition-style Eberron adventure from the Mark of Heroes organized-play campaign, released as a PDF in 2006.",
    "level_min": 10,
-   "level_max": 12,
-   "series": "Mark of Heroes: Expeditions",
-   "series_order": 4
+   "level_max": 12
   },
   {
    "id": "35-cco-1-prophecys-unwitting-servant",
@@ -24093,8 +23383,7 @@
    ],
    "description": "A Xen'drik Expeditions organized-play adventure for Eberron, written as a Crimson Codex faction scenario, released in 2006.",
    "level_min": 1,
-   "level_max": 3,
-   "series": "Xen'drik Expeditions"
+   "level_max": 3
   },
   {
    "id": "35-bwc-3-marked-man",
@@ -24118,8 +23407,7 @@
    ],
    "description": "A Xen'drik Expeditions organized-play adventure for Eberron, written as a Blackwheel Company faction scenario, released in 2007.",
    "level_min": 2,
-   "level_max": 5,
-   "series": "Xen'drik Expeditions"
+   "level_max": 5
   },
   {
    "id": "35-csh-4-fire-in-the-heart-of-madness",
@@ -24143,8 +23431,7 @@
    ],
    "description": "A Xen'drik Expeditions organized-play adventure for Eberron, written as a Cabal of Shadows faction scenario, released in 2007.",
    "level_min": 4,
-   "level_max": 6,
-   "series": "Xen'drik Expeditions"
+   "level_max": 6
   },
   {
    "id": "35-cvn-5-things-fall-apart",
@@ -24168,8 +23455,7 @@
    ],
    "description": "A Xen'drik Expeditions organized-play adventure for Eberron, written as a Covenant of Light faction scenario, released in 2006.",
    "level_min": 4,
-   "level_max": 8,
-   "series": "Xen'drik Expeditions"
+   "level_max": 8
   },
   {
    "id": "35-int7-01-ambitions-folly",
@@ -24193,9 +23479,7 @@
    ],
    "description": "An introductory RPGA Living Greyhawk organized-play adventure for new characters, released in 2007.",
    "level_min": 1,
-   "level_max": 4,
-   "series": "Living Greyhawk Year 7 Intro",
-   "series_order": 1
+   "level_max": 4
   },
   {
    "id": "35-int7-02-trial-by-fire",
@@ -24219,9 +23503,7 @@
    ],
    "description": "An introductory RPGA Living Greyhawk organized-play adventure for new characters, released in 2007.",
    "level_min": 1,
-   "level_max": 4,
-   "series": "Living Greyhawk Year 7 Intro",
-   "series_order": 2
+   "level_max": 4
   },
   {
    "id": "35-cor-intro-7-03-a-dead-mans-job",
@@ -24245,9 +23527,7 @@
    ],
    "description": "An introductory RPGA Living Greyhawk organized-play adventure for new characters, released in 2007.",
    "level_min": 1,
-   "level_max": 4,
-   "series": "Living Greyhawk Year 7 Intro",
-   "series_order": 3
+   "level_max": 4
   },
   {
    "id": "35-cor-intro-7-04-ritual-of-the-damned",
@@ -24271,9 +23551,7 @@
    ],
    "description": "An introductory RPGA Living Greyhawk organized-play adventure for new characters, released in 2008.",
    "level_min": 1,
-   "level_max": 4,
-   "series": "Living Greyhawk Year 7 Intro",
-   "series_order": 4
+   "level_max": 4
   },
   {
    "id": "35-dt5-dungeon-tiles-v-lost-caverns-of-the-underdark",
@@ -24287,9 +23565,7 @@
    "sources": [
     "https://www.tsrarchive.com/3e/3e2-dt.html"
    ],
-   "description": "The fifth Dungeon Tiles pack, with cardstock tiles of caverns, chasms, and Underdark terrain for miniatures play.",
-   "series": "3.5 Dungeon Tiles",
-   "series_order": 5
+   "description": "The fifth Dungeon Tiles pack, with cardstock tiles of caverns, chasms, and Underdark terrain for miniatures play."
   },
   {
    "id": "35-dt6-dungeon-tiles-vi-dire-tombs",
@@ -24303,9 +23579,7 @@
    "sources": [
     "https://www.tsrarchive.com/3e/3e2-dt.html"
    ],
-   "description": "The sixth Dungeon Tiles pack, with cardstock tiles of tombs, sarcophagi, and funerary chambers for miniatures play.",
-   "series": "3.5 Dungeon Tiles",
-   "series_order": 6
+   "description": "The sixth Dungeon Tiles pack, with cardstock tiles of tombs, sarcophagi, and funerary chambers for miniatures play."
   },
   {
    "id": "35-dt7-dungeon-tiles-vii-fane-of-the-forgotten-gods",
@@ -24319,9 +23593,7 @@
    "sources": [
     "https://www.tsrarchive.com/3e/3e2-dt.html"
    ],
-   "description": "The seventh Dungeon Tiles pack, with cardstock tiles of temples, altars, and shrines for building battle maps.",
-   "series": "3.5 Dungeon Tiles",
-   "series_order": 7
+   "description": "The seventh Dungeon Tiles pack, with cardstock tiles of temples, altars, and shrines for building battle maps."
   },
   {
    "id": "30-character-sheets",
