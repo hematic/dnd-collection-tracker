@@ -2,7 +2,7 @@
 
 **A bookshelf for your Dungeons & Dragons collection.** Browse by edition, track the specific printings you own, and open your own PDFs directly from the shelf.
 
-Start with a built-in catalog of **1,048 books and sets across 1,115 releases**, from original D&D through the 2024 rules, plus edition-independent companions. Run it on your own computer or host it for a group. The catalog ships with bibliographic metadata, not PDFs or cover art. Bring PDFs you've bought, for example from DMs Guild or DriveThruRPG. The app never downloads or shares them.
+Start with a built-in catalog of **1,344 books and sets across 1,478 releases**, from original D&D through the 2024 rules, plus edition-independent companions. Run it on your own computer or host it for a group. The catalog ships with bibliographic metadata, not PDFs or cover art. Bring PDFs you've bought, for example from DMs Guild or DriveThruRPG.
 
 *Unofficial fan project, not affiliated with or endorsed by Wizards of the Coast. Dungeons & Dragons and D&D are trademarks of Wizards of the Coast LLC.*
 
@@ -26,11 +26,11 @@ Here's what a more complete collection can look like after linking PDFs and mark
 
 | What you want to do | Where to start |
 |---|---|
-| Browse and compare books | Pick **Shelves**, **Grid**, or **Table**. Search by title, code, module number, ISBN, setting, or publisher. Combine setting, edition, type, year, ownership and PDF filters; bookmark the URL to keep the view. |
-| Track a specific printing | Click a book title or table row. Set **Own print copy** and **Own PDF** per release, and choose which printing is the **shelf default**. Use **Show every release separately** to compare variants side by side. Use the **‹ ›** buttons or the arrow keys to move to the previous or next book without closing the details. |
-| Open a PDF from the shelf | In the release drawer, choose **Browse PDF library** and select a file. If no library folder is configured, paste the full path instead. The first page becomes the cover unless you upload your own image. Click the cover to open the PDF or the title to return to the drawer. |
-| Organize books not in the catalog | Use **Add book** for missing titles, **New box set** to group books, or **Select** to make changes across several entries. |
-| Take an inventory with you | Under **Export**, download the **Current filtered view** or a full, physically owned, or not-physically-owned CSV. |
+| Browse and compare books | Pick **Shelves**, **Grid**, or **Table**. Use the edition jump bar to hop between shelves, or press `/` to search by title, description, notes, code, module number, series, ISBN, setting, or publisher. Combine edition, type, level range, setting, series, year, ownership and PDF filters; bookmark the URL to keep the view (or link straight to a book). |
+| Track a specific printing | Click a book title or table row. Set **Own print copy** and **Own PDF** per release, and choose which printing is the **shelf default**. Click any metadata value in the details to copy it, jump between books in a **Series**, or use the **‹ ›** buttons and arrow keys to step through the shelf without closing the drawer. |
+| Open a PDF from the shelf | In the release drawer, choose **Browse PDF library** and select a file. If no library folder is configured, paste the full path instead. The first page becomes the cover unless you upload your own image. Click the cover to open the PDF (or view a box set's contents) or the title to return to the drawer. |
+| Organize &amp; customize | Use **Add book** for missing titles, **New box set** to group books, **Select** for bulk edits, or the **✎** button next to the header title to set custom header text or upload a logo. |
+| Export &amp; back up | Under **Export &amp; Backup**, download the **Current filtered view** or a full, physically owned, or not-physically-owned CSV—or download/restore a one-click **JSON backup** of your ownership, notes, custom entries, and PDF links. |
 
 Use the **?** buttons in the app for contextual help, version information, and release notes.
 

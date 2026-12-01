@@ -13,7 +13,7 @@
 - Link your own PDFs, generate covers from their first pages, and search inside them with local OCR.
 - Export a filtered view or your inventory as CSV.
 
-The image includes catalog metadata, not PDFs or cover art. Bring PDFs you've bought, for example from DMs Guild or DriveThruRPG. The app never downloads or shares them.
+The image includes catalog metadata, not PDFs or cover art. Bring PDFs you've bought, for example from DMs Guild or DriveThruRPG.
 
 *Unofficial fan project, not affiliated with or endorsed by Wizards of the Coast. Dungeons & Dragons and D&D are trademarks of Wizards of the Coast LLC.*
 
