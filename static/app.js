@@ -145,8 +145,7 @@ function buildCatalogChecklists() {
   buildCatalogChecklist('publisher', meta.publishers, 'None');
   const seriesChoices = [...new Set([...(meta.series || []), ...state.series])]
     .filter(Boolean).sort((a, b) => a.localeCompare(b));
-  $('#series-select').innerHTML = '<option value="">All series</option>' +
-    seriesChoices.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
+  $('#series-options').innerHTML = seriesChoices.map(name => `<option value="${esc(name)}"></option>`).join('');
 }
 
 function renderActiveFilters() {
@@ -207,7 +206,7 @@ function syncControls() {
   $('#year-max').value = state.ymax;
   $('#level-min').value = state.lmin;
   $('#level-max').value = state.lmax;
-  $('#series-select').value = state.series[0] || '';
+  if ($('#series-select') !== document.activeElement) $('#series-select').value = state.series[0] || '';
   if ($('#search') !== document.activeElement) $('#search').value = state.q;
   $$('[data-hide]').forEach(c => { c.checked = c.dataset.hide.split('|').every(k => state.hide.includes(k)); });
   $$('[data-list]').forEach(c => { c.checked = state[c.dataset.list].includes(c.value); });
@@ -252,7 +251,31 @@ function bindControls() {
   for (const id of ['#level-min', '#level-max']) {
     $(id).addEventListener('change', () => update({ lmin: $('#level-min').value, lmax: $('#level-max').value }));
   }
-  $('#series-select').addEventListener('change', (e) => update({ series: e.target.value ? [e.target.value] : [] }));
+  const seriesInput = $('#series-select');
+  const matchSeries = (val) => {
+    const q = val.trim().toLowerCase();
+    return q ? (meta.series || []).find(name => name.toLowerCase() === q) : '';
+  };
+  seriesInput.addEventListener('input', () => {
+    const val = seriesInput.value.trim();
+    if (!val) {
+      if (state.series.length) update({ series: [] });
+      return;
+    }
+    const exact = matchSeries(val);
+    if (exact && state.series[0] !== exact) update({ series: [exact] });
+  });
+  seriesInput.addEventListener('change', () => {
+    const exact = matchSeries(seriesInput.value);
+    if (exact) {
+      seriesInput.value = exact;
+      if (state.series[0] !== exact) update({ series: [exact] });
+    } else if (!seriesInput.value.trim()) {
+      if (state.series.length) update({ series: [] });
+    } else {
+      seriesInput.value = state.series[0] || '';
+    }
+  });
   let t;
   $('#search').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => update({ q: e.target.value.trim() }), 200); });
   $('#search').addEventListener('keydown', (e) => {

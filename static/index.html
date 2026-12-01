@@ -113,11 +113,8 @@
 
       <details class="filter-group" data-filter-group="series">
         <summary>Series <span class="filter-count" data-count-for="series" hidden></span></summary>
-        <div class="row">
-          <select id="series-select" aria-label="Filter by series">
-            <option value="">All series</option>
-          </select>
-        </div>
+        <input id="series-select" class="checklist-filter" type="search" list="series-options" placeholder="All series — type to search…" aria-label="Filter by series" autocomplete="off">
+        <datalist id="series-options"></datalist>
       </details>
 
       <details class="filter-group" data-filter-group="publisher">
