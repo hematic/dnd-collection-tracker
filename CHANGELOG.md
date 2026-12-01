@@ -2,6 +2,15 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.9.0] - 2026-12-01
+
+### Added
+- Editors can now customize the top-left header branding with their own title text, a PNG/JPEG/WebP logo image, or both (click the `✎` button next to the title). Custom titles are included in JSON backups.
+
+### Changed
+- Bookshelf and detail-drawer covers now keep their natural aspect ratio resting flush on the shelf plank (and Grid/thumbnail covers use `object-fit: contain`), so tall or square covers are no longer cropped.
+- Retired *Adventure Grid* (`C3689`) from the official catalog.
+
 ## [1.8.3] - 2026-12-01
 
 ### Fixed
