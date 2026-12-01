@@ -1801,7 +1801,7 @@
    "title": "DL5 Dragons of Mystery",
    "edition": "AD&D 1e",
    "module": "DL5",
-   "type": "Adventure",
+   "type": "Sourcebook",
    "year": 1984,
    "code": "9135",
    "setting": "Dragonlance",
@@ -3545,7 +3545,7 @@
    "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 2003,
-   "description": "A 3.5 sourcebook about dragons, detailing their biology, society, and lairs, plus new dragon types and draconic options.",
+   "description": "A 3.5 monster book about dragons, detailing their biology, society, and lairs, plus new dragon types and draconic options.",
    "code": "17668"
   },
   {
@@ -3698,10 +3698,10 @@
    "id": "35-libris-mortis",
    "title": "Libris Mortis",
    "edition": "3.5",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 2004,
-   "description": "A 3.5 sourcebook about the undead, covering their nature, new monsters, prestige classes, feats, and spells.",
+   "description": "A 3.5 monster book about the undead, covering their nature, new monsters, prestige classes, feats, and spells.",
    "code": "17924"
   },
   {
@@ -3834,10 +3834,10 @@
    "id": "35-lords-of-madness",
    "title": "Lords of Madness",
    "edition": "3.5",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 2005,
-   "description": "A 3.5 sourcebook on aberrations such as beholders and mind flayers, detailing their ecology, society, and lairs.",
+   "description": "A 3.5 monster book on aberrations such as beholders and mind flayers, detailing their ecology, society, and lairs.",
    "code": "17741"
   },
   {
@@ -3898,20 +3898,20 @@
    "id": "35-fiendish-codex-i-hordes-of-the-abyss",
    "title": "Fiendish Codex I: Hordes of the Abyss",
    "edition": "3.5",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 2006,
-   "description": "A 3.5 sourcebook on demons and the Abyss, describing demon lords, layers of the Abyss, and fiendish options.",
+   "description": "A 3.5 monster book on demons and the Abyss, describing demon lords, layers of the Abyss, and fiendish options.",
    "code": "95375"
   },
   {
    "id": "35-fiendish-codex-ii-tyrants-of-the-nine-hells",
    "title": "Fiendish Codex II: Tyrants of the Nine Hells",
    "edition": "3.5",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 2006,
-   "description": "A 3.5 sourcebook on devils and the Nine Hells, detailing archdevils, infernal society, and diabolic options.",
+   "description": "A 3.5 monster book on devils and the Nine Hells, detailing archdevils, infernal society, and diabolic options.",
    "code": "95387"
   },
   {
@@ -4545,7 +4545,7 @@
    "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 2008,
-   "description": "A 4th Edition sourcebook on chromatic dragons, covering their lore, lairs, tactics, and new dragon statistics.",
+   "description": "A 4th Edition monster book on chromatic dragons, covering their lore, lairs, tactics, and new dragon statistics.",
    "code": "21788"
   },
   {
@@ -4598,10 +4598,10 @@
    "id": "4e-open-grave-secrets-of-the-undead",
    "title": "Open Grave: Secrets of the Undead",
    "edition": "4e",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 2009,
-   "description": "A 4th Edition DM sourcebook on undead creatures, with lore, lairs, encounters, and new undead monsters.",
+   "description": "A 4th Edition DM monster book on undead creatures, with lore, lairs, encounters, and new undead monsters.",
    "code": "23945"
   },
   {
@@ -4611,7 +4611,7 @@
    "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 2009,
-   "description": "A 4th Edition sourcebook on metallic dragons, covering their lore, lairs, and statistics, plus related draconic creatures.",
+   "description": "A 4th Edition monster book on metallic dragons, covering their lore, lairs, and statistics, plus related draconic creatures.",
    "code": "24210"
   },
   {
@@ -4672,10 +4672,10 @@
    "id": "4e-demonomicon",
    "title": "Demonomicon",
    "edition": "4e",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 2010,
-   "description": "A 4th Edition sourcebook on demons and the Abyss, detailing demon lords, their realms, and new demonic monsters.",
+   "description": "A 4th Edition monster book on demons and the Abyss, detailing demon lords, their realms, and new demonic monsters.",
    "code": "25386"
   },
   {
@@ -5876,7 +5876,7 @@
      "label": "Shadowy Silver Edition (premium boxed edition)"
     }
    ],
-   "description": "A sourcebook on the Domains of Dread, with guidance for running horror campaigns, new subclasses, lineages, and dark gifts.",
+   "description": "A Ravenloft campaign setting guide to the Domains of Dread, with guidance for running horror campaigns, new subclasses, lineages, and dark gifts.",
    "code": "C9280"
   },
   {
@@ -5943,7 +5943,7 @@
    "id": "5e-fizban-s-treasury-of-dragons",
    "title": "Fizban's Treasury of Dragons",
    "edition": "5e (2014)",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 2021,
    "releases": [
@@ -5965,7 +5965,7 @@
      "label": "Silver Edition (premium boxed edition)"
     }
    ],
-   "description": "A sourcebook on dragons in D&D, covering draconic lore, lairs, hoards, new dragon stat blocks, and draconic character options.",
+   "description": "A monster book on dragons in D&D, covering draconic lore, lairs, hoards, new dragon stat blocks, and draconic character options.",
    "code": "C9274"
   },
   {
@@ -6184,7 +6184,7 @@
    "id": "5e-bigby-presents-glory-of-the-giants",
    "title": "Bigby Presents: Glory of the Giants",
    "edition": "5e (2014)",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 2023,
    "releases": [
@@ -6200,7 +6200,7 @@
      "label": "Alternate (hobby store) cover"
     }
    ],
-   "description": "A sourcebook on giants and their kin, with giant lore, new subclasses, feats, magic items, and many giant stat blocks.",
+   "description": "A monster book on giants and their kin, with giant lore, new subclasses, feats, magic items, and many giant stat blocks.",
    "code": "D2431"
   },
   {
@@ -6458,7 +6458,7 @@
    "id": "5r-forgotten-realms-adventures-in-faer-n",
    "title": "Forgotten Realms: Adventures in Faerûn",
    "edition": "5e (2024)",
-   "type": "Adventure",
+   "type": "Sourcebook",
    "year": 2025,
    "setting": "Forgotten Realms",
    "releases": [
@@ -9879,7 +9879,7 @@
    "id": "2e-rr3-van-richtens-guide-to-vampires",
    "title": "Van Richten's Guide to Vampires",
    "edition": "AD&D 2e",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "year": 1991,
    "publisher": "TSR",
    "code": "9345",
@@ -9889,7 +9889,7 @@
    "sources": [
     "https://www.tsrarchive.com/rv/rv-rr.html"
    ],
-   "description": "A Ravenloft sourcebook, framed as the notes of Dr. Rudolph van Richten, on the nature, powers, and destruction of vampires.",
+   "description": "A Ravenloft monster book, framed as the notes of Dr. Rudolph van Richten, on the nature, powers, and destruction of vampires.",
    "series": "Van Richten's Guides",
    "series_order": 1
   },
@@ -9913,7 +9913,7 @@
    "id": "2e-rr5-van-richtens-guide-to-ghosts",
    "title": "Van Richten's Guide to Ghosts",
    "edition": "AD&D 2e",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "year": 1992,
    "publisher": "TSR",
    "code": "9355",
@@ -9923,7 +9923,7 @@
    "sources": [
     "https://www.tsrarchive.com/rv/rv-rr.html"
    ],
-   "description": "A Ravenloft sourcebook in Van Richten's voice examining the types, motives, and laying to rest of ghosts.",
+   "description": "A Ravenloft monster book in Van Richten's voice examining the types, motives, and laying to rest of ghosts.",
    "series": "Van Richten's Guides",
    "series_order": 2
   },
@@ -9931,7 +9931,7 @@
    "id": "2e-rr6-van-richtens-guide-to-the-lich",
    "title": "Van Richten's Guide to the Lich",
    "edition": "AD&D 2e",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "year": 1993,
    "publisher": "TSR",
    "code": "9412",
@@ -9944,7 +9944,7 @@
    "sources": [
     "https://www.tsrarchive.com/rv/rv-rr.html"
    ],
-   "description": "A Ravenloft sourcebook in Van Richten's voice on liches, their phylacteries, lairs, and how to defeat them.",
+   "description": "A Ravenloft monster book in Van Richten's voice on liches, their phylacteries, lairs, and how to defeat them.",
    "series": "Van Richten's Guides",
    "series_order": 3
   },
@@ -9952,7 +9952,7 @@
    "id": "2e-rr7-van-richtens-guide-to-werebeasts",
    "title": "Van Richten's Guide to Werebeasts",
    "edition": "AD&D 2e",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "year": 1993,
    "publisher": "TSR",
    "code": "9416",
@@ -9962,7 +9962,7 @@
    "sources": [
     "https://www.tsrarchive.com/rv/rv-rr.html"
    ],
-   "description": "A Ravenloft sourcebook in Van Richten's voice on lycanthropes, their varieties, curses, and weaknesses.",
+   "description": "A Ravenloft monster book in Van Richten's voice on lycanthropes, their varieties, curses, and weaknesses.",
    "series": "Van Richten's Guides",
    "series_order": 4
   },
@@ -9970,7 +9970,7 @@
    "id": "2e-rr8-van-richtens-guide-to-the-created",
    "title": "Van Richten's Guide to the Created",
    "edition": "AD&D 2e",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "year": 1994,
    "publisher": "TSR",
    "code": "9417",
@@ -9980,7 +9980,7 @@
    "sources": [
     "https://www.tsrarchive.com/rv/rv-rr.html"
    ],
-   "description": "A Ravenloft sourcebook in Van Richten's voice on golems and other artificially created beings and their makers.",
+   "description": "A Ravenloft monster book in Van Richten's voice on golems and other artificially created beings and their makers.",
    "series": "Van Richten's Guides",
    "series_order": 5
   },
@@ -9988,7 +9988,7 @@
    "id": "2e-rr9-van-richtens-guide-to-the-ancient-dead",
    "title": "Van Richten's Guide to the Ancient Dead",
    "edition": "AD&D 2e",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "year": 1994,
    "publisher": "TSR",
    "code": "9451",
@@ -9998,7 +9998,7 @@
    "sources": [
     "https://www.tsrarchive.com/rv/rv-rr.html"
    ],
-   "description": "A Ravenloft sourcebook in Van Richten's voice examining mummies and other preserved undead and how to oppose them.",
+   "description": "A Ravenloft monster book in Van Richten's voice examining mummies and other preserved undead and how to oppose them.",
    "series": "Van Richten's Guides",
    "series_order": 6
   },
@@ -10006,7 +10006,7 @@
    "id": "2e-rr10-van-richtens-guide-to-fiends",
    "title": "Van Richten's Guide to Fiends",
    "edition": "AD&D 2e",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "year": 1995,
    "publisher": "TSR",
    "code": "9477",
@@ -10016,7 +10016,7 @@
    "sources": [
     "https://www.tsrarchive.com/rv/rv-rr.html"
    ],
-   "description": "A Ravenloft sourcebook in Van Richten's voice on fiends within the Demiplane of Dread and the means to confront them.",
+   "description": "A Ravenloft monster book in Van Richten's voice on fiends within the Demiplane of Dread and the means to confront them.",
    "series": "Van Richten's Guides",
    "series_order": 7
   },
@@ -11946,7 +11946,7 @@
    "id": "2e-cotn1-children-of-the-night-vampires",
    "title": "Children of the Night: Vampires",
    "edition": "AD&D 2e",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "year": 1996,
    "publisher": "TSR",
    "code": "9513",
@@ -11957,13 +11957,13 @@
     "https://www.tsrarchive.com/rv/rv-cotn.html",
     "https://dungeonsdragons.fandom.com/wiki/Children_of_the_Night:_Vampires"
    ],
-   "description": "A Ravenloft sourcebook presenting a collection of unique vampires, each with history, lair, and adventure hooks."
+   "description": "A Ravenloft monster book presenting a collection of unique vampires, each with history, lair, and adventure hooks."
   },
   {
    "id": "2e-cotn2-children-of-the-night-ghosts",
    "title": "Children of the Night: Ghosts",
    "edition": "AD&D 2e",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "year": 1997,
    "publisher": "TSR",
    "code": "9555",
@@ -11974,13 +11974,13 @@
     "https://www.tsrarchive.com/rv/rv-cotn.html",
     "https://dungeonsdragons.fandom.com/wiki/Children_of_the_Night:_Ghosts"
    ],
-   "description": "A Ravenloft sourcebook presenting a collection of unique ghosts, each with history, haunt, and adventure hooks."
+   "description": "A Ravenloft monster book presenting a collection of unique ghosts, each with history, haunt, and adventure hooks."
   },
   {
    "id": "2e-cotn3-children-of-the-night-werebeasts",
    "title": "Children of the Night: Werebeasts",
    "edition": "AD&D 2e",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "year": 1998,
    "publisher": "TSR",
    "code": "9583",
@@ -11991,13 +11991,13 @@
     "https://www.tsrarchive.com/rv/rv-cotn.html",
     "https://dungeonsdragons.fandom.com/wiki/Children_of_the_Night:_Werebeasts"
    ],
-   "description": "A Ravenloft sourcebook presenting a collection of unique lycanthropes, each with background and adventure hooks."
+   "description": "A Ravenloft monster book presenting a collection of unique lycanthropes, each with background and adventure hooks."
   },
   {
    "id": "2e-cotn4-children-of-the-night-the-created",
    "title": "Children of the Night: The Created",
    "edition": "AD&D 2e",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "year": 1999,
    "publisher": "TSR",
    "code": "11360",
@@ -12008,7 +12008,7 @@
     "https://www.tsrarchive.com/rv/rv-cotn.html",
     "https://dungeonsdragons.fandom.com/wiki/Children_of_the_Night:_The_Created"
    ],
-   "description": "A Ravenloft sourcebook presenting a collection of unique golems and constructed beings, each with adventure hooks."
+   "description": "A Ravenloft monster book presenting a collection of unique golems and constructed beings, each with adventure hooks."
   },
   {
    "id": "2e-the-gothic-earth-gazetteer",
@@ -12371,7 +12371,7 @@
    "id": "2e-i-tyrant",
    "title": "I, Tyrant",
    "edition": "AD&D 2e",
-   "type": "Supplement",
+   "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 1996,
    "publisher": "TSR",
@@ -12381,7 +12381,7 @@
     "https://www.tsrarchive.com/add/add-ma.html",
     "https://dungeonsdragons.fandom.com/wiki/List_of_Dungeons_%26_Dragons_books"
    ],
-   "description": "A monster ecology sourcebook on beholders and their kin, covering their biology, society, lairs, and variant forms.",
+   "description": "A monster book on beholders and their kin, covering their biology, society, lairs, and variant forms.",
    "series": "Monstrous Arcana",
    "series_order": 1
   },
@@ -12389,7 +12389,7 @@
    "id": "2e-the-sea-devils",
    "title": "The Sea Devils",
    "edition": "AD&D 2e",
-   "type": "Supplement",
+   "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 1997,
    "publisher": "TSR",
@@ -12399,7 +12399,7 @@
     "https://www.tsrarchive.com/add/add-ma.html",
     "https://dungeonsdragons.fandom.com/wiki/The_Sea_Devils"
    ],
-   "description": "A monster ecology sourcebook on sahuagin, covering their physiology, society, undersea cities, and use in campaigns.",
+   "description": "A monster book on sahuagin, covering their physiology, society, undersea cities, and use in campaigns.",
    "series": "Monstrous Arcana",
    "series_order": 5
   },
@@ -12407,7 +12407,7 @@
    "id": "2e-the-illithiad",
    "title": "The Illithiad",
    "edition": "AD&D 2e",
-   "type": "Supplement",
+   "type": "Monster Book",
    "setting": "Setting Agnostic",
    "year": 1998,
    "publisher": "TSR",
@@ -12417,7 +12417,7 @@
     "https://www.tsrarchive.com/add/add-ma.html",
     "https://dungeonsdragons.fandom.com/wiki/List_of_Dungeons_%26_Dragons_books"
    ],
-   "description": "A monster ecology sourcebook on mind flayers, detailing their society, psionics, elder brains, and Underdark communities.",
+   "description": "A monster book on mind flayers, detailing their society, psionics, elder brains, and Underdark communities.",
    "series": "Monstrous Arcana",
    "series_order": 9
   },
@@ -12996,7 +12996,7 @@
    "id": "35-dragons-of-faerun",
    "title": "Dragons of Faerûn",
    "edition": "3.5",
-   "type": "Sourcebook",
+   "type": "Monster Book",
    "year": 2006,
    "publisher": "Wizards of the Coast",
    "code": "95379",
@@ -13006,7 +13006,7 @@
    "sources": [
     "https://www.tsrarchive.com/3f/3f-hb.html"
    ],
-   "description": "A Forgotten Realms sourcebook on the dragons of Faerûn, their lairs, societies, and the cults and powers surrounding them."
+   "description": "A Forgotten Realms monster book on the dragons of Faerûn, their lairs, societies, and the cults and powers surrounding them."
   },
   {
    "id": "35-dt1-dungeon-tiles",
@@ -14112,7 +14112,7 @@
    "sources": [
     "https://tsrarchive.com/fr/fr-for.html"
    ],
-   "description": "A Forgotten Realms sourcebook detailing dragons of the Realms, their biology, behavior, and dragon-related lore."
+   "description": "A Forgotten Realms monster book detailing dragons of the Realms, their biology, behavior, and dragon-related lore."
   },
   {
    "id": "2e-for11-cult-of-the-dragon",
@@ -18720,7 +18720,7 @@
    "id": "2e-alq6-cities-of-bone",
    "title": "ALQ6 Cities of Bone",
    "edition": "AD&D 2e",
-   "type": "Adventure",
+   "type": "Boxed Set",
    "year": 1994,
    "publisher": "TSR",
    "code": "9467",

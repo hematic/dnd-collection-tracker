@@ -22,6 +22,18 @@ to [`data/catalog.json`](../data/catalog.json) in this format (`releases` is opt
 
 Valid editions, types and release kinds are listed in [`app/db.py`](../app/db.py).
 
+### Book type definitions
+
+- **Core Rulebook** — Primary rulebooks required to play an edition (*Player's Handbook*, *Dungeon Master's Guide*, *Rules Cyclopedia*, OD&D core booklets).
+- **Monster Book** — Books whose primary content is monster stat blocks and monster lore (*Monster Manual*, *Fiend Folio*, *Monstrous Compendium*, *Draconomicon*, *Libris Mortis*, *Lords of Madness*, *Fiendish Codex*, *Volo's Guide to Monsters*, *Fizban's Treasury of Dragons*, *Van Richten's Guides*, *Children of the Night*, *Monstrous Arcana*).
+- **Campaign Setting** — Core world guides and regional gazetteers that define a campaign setting or major region (*Eberron: Rising from the Last War*, *Van Richten's Guide to Ravenloft*, *Mystara Gazetteers*).
+- **Adventure** — Playable scenarios, modules, campaigns, and adventure anthologies (*B2*, *Curse of Strahd*, *Tales from the Yawning Portal*).
+- **Sourcebook** — Rules expansions, player/DM option books, class/race/magic guides, and spell or item compendiums (*Unearthed Arcana*, *Xanathar's Guide*, *PHBR*, *DMGR*, *3.5 Complete/Races*, *Encyclopedia Magica*).
+- **Supplement** — Smaller game aids and reference accessories such as almanacs, *Book of Lairs*, map folios, dungeon tiles, decks/cards, and DM kits.
+- **Boxed Set** — Multi-component boxed products containing booklets, poster maps, or dice (physical boxed-set packaging takes precedence, e.g. Starter Sets, *Planescape*, *Night Below*).
+- **Third Party** — Non-TSR / non-WotC publications (available for user-added books).
+- **Other** — Art books, world atlases, retrospectives, trail maps, and miscellaneous tie-ins.
+
 `description` is a short summary shown in the book details. It comes only from the catalog: catalog updates always refresh it, even on books you've edited, and it is kept separate from your own notes. Write descriptions in your own words; don't copy publisher blurbs.
 
 ## How catalog updates treat your data
