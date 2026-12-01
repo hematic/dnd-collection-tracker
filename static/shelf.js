@@ -49,7 +49,7 @@ function tooltip(b) {
   if (b.release_count > 1) parts.push(`${b.release_count} releases of this book`);
   if (b.content_count) parts.push(`Box set containing ${b.content_count} books`);
   if (b.parent_title) parts.push(`Part of: ${b.parent_title}`);
-  parts.push(b.pdf_release_id ? 'Click to open PDF' : 'Click for details');
+  parts.push(b.content_count ? 'Click to view books in this box set' : b.pdf_release_id ? 'Click to open PDF' : 'Click for details');
   return parts.join('\n');
 }
 
@@ -66,7 +66,7 @@ function bookCard(b, showAll) {
     !showAll && b.release_count > 1 ? `<span class="badge more" title="${b.release_count} releases (printings/reprints) of this book">${b.release_count} rel.</span>` : '',
   ].join('');
   const more = chips ? `<span class="chips">${chips}</span>` : '';
-  return `<div class="book" data-work="${esc(b.work_id)}" data-release="${esc(b.id)}" data-pdf-release="${esc(b.pdf_release_id || '')}"
+  return `<div class="book" data-work="${esc(b.work_id)}" data-release="${esc(b.id)}" data-pdf-release="${esc(b.content_count ? '' : b.pdf_release_id || '')}"
               role="button" tabindex="0" title="${esc(tooltip(b))}">
       <span class="cover">${coverHTML(b)}
         ${ribbonHTML(b.release_kind)}
