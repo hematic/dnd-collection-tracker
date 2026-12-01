@@ -194,6 +194,40 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual({r["work_id"] for r in db.list_books(series=["Avatar Trilogy"])}, {"shared", "other"})
         self.assertEqual({r["work_id"] for r in db.list_books(q="Avatar Trilogy")}, {"shared", "other"})
 
+    def test_box_set_pdf_filters_require_all_contained_books_to_have_pdfs(self):
+        with db.connect() as conn:
+            conn.execute(
+                "INSERT INTO work (id, title, edition, book_type) "
+                "VALUES ('box', 'My Box Set', 'Other', 'Boxed Set')"
+            )
+            conn.execute("INSERT INTO release (id, work_id, is_primary) VALUES ('box--orig', 'box', 1)")
+            for cid in ("c1", "c2"):
+                conn.execute(
+                    "INSERT INTO work (id, title, edition, book_type, parent_id) "
+                    "VALUES (?, ?, 'Other', 'Third Party', 'box')",
+                    (cid, f"Child {cid}"),
+                )
+                conn.execute(
+                    "INSERT INTO release (id, work_id, is_primary) VALUES (?, ?, 1)",
+                    (f"{cid}--orig", cid),
+                )
+
+        # 0/2 children linked -> box shows under no_pdf, not has_pdf.
+        self.assertIn("box", [r["work_id"] for r in db.list_books(no_pdf=True)])
+        self.assertNotIn("box", [r["work_id"] for r in db.list_books(has_pdf=True)])
+
+        # 1/2 children linked -> box still shows under no_pdf (1 book missing) and now also has_pdf.
+        with db.connect() as conn:
+            conn.execute("UPDATE release SET pdf_path = 'library:c1.pdf' WHERE id = 'c1--orig'")
+        self.assertIn("box", [r["work_id"] for r in db.list_books(no_pdf=True)])
+        self.assertIn("box", [r["work_id"] for r in db.list_books(has_pdf=True)])
+
+        # 2/2 children linked -> box no longer shows under no_pdf even though box itself has no PDF.
+        with db.connect() as conn:
+            conn.execute("UPDATE release SET pdf_path = 'library:c2.pdf' WHERE id = 'c2--orig'")
+        self.assertNotIn("box", [r["work_id"] for r in db.list_books(no_pdf=True)])
+        self.assertIn("box", [r["work_id"] for r in db.list_books(has_pdf=True)])
+
 
 if __name__ == "__main__":
     unittest.main()

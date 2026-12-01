@@ -227,14 +227,25 @@ def list_books(
             "WHERE box_physical.work_id = w.parent_id AND box_physical.owned_physical = 1)"
         )
     if has_pdf:
-        where.append("r.pdf_path IS NOT NULL")
+        if all_releases:
+            where.append("r.pdf_path IS NOT NULL")
+        else:
+            where.append(
+                "(r.pdf_path IS NOT NULL OR EXISTS ("
+                "SELECT 1 FROM work c JOIN release cl ON cl.work_id = c.id "
+                "WHERE c.parent_id = w.id AND cl.pdf_path IS NOT NULL))"
+            )
     if no_pdf:
         if all_releases:
             where.append("r.pdf_path IS NULL")
         else:
             where.append(
                 "NOT EXISTS (SELECT 1 FROM release linked "
-                "WHERE linked.work_id = w.id AND linked.pdf_path IS NOT NULL)"
+                "WHERE linked.work_id = w.id AND linked.pdf_path IS NOT NULL) "
+                "AND (NOT EXISTS (SELECT 1 FROM work c WHERE c.parent_id = w.id) "
+                "OR EXISTS (SELECT 1 FROM work c WHERE c.parent_id = w.id "
+                "AND NOT EXISTS (SELECT 1 FROM release cl "
+                "WHERE cl.work_id = c.id AND cl.pdf_path IS NOT NULL)))"
             )
     if q:
         like = f"%{q.strip()}%"
