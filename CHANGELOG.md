@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.8.3] - 2026-12-01
+
+### Fixed
+- Clicking the cover of a box set that contains books now always opens the detail drawer so you can choose which book inside to open, even when the box set itself also has a linked PDF.
+
 ## [1.8.2] - 2026-11-30
 
 ### Changed
