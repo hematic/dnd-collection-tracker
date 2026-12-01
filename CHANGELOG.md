@@ -2,6 +2,13 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.8.2] - 2026-11-30
+
+### Changed
+- Added clear definitions for all 9 book types in the in-app Help dialog and [docs/catalog.md](docs/catalog.md).
+- Reclassified 23 monster-stat-block and lore books (*Libris Mortis*, *Lords of Madness*, *Fiendish Codex I & II*, *Open Grave*, *Demonomicon*, *Fizban's*, *Bigby's*, *Van Richten's Guides*, *Children of the Night*, *Monstrous Arcana*, *Dragons of Faerûn*) as **Monster Book** and aligned 27 descriptions so book types and descriptions match.
+- Fixed type/description mismatches on *Forgotten Realms: Adventures in Faerûn* (`Sourcebook`), *Van Richten's Guide to Ravenloft*, *DL5 Dragons of Mystery* (`Sourcebook`), and *ALQ6 Cities of Bone* (`Boxed Set`).
+
 ## [1.8.1] - 2026-11-30
 
 ### Changed
