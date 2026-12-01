@@ -151,7 +151,46 @@ def meta(request: Request):
         "release_kinds": db.RELEASE_KINDS,
         "year_min": lo,
         "year_max": hi,
+        **_public_branding(),
     }
+
+
+def _public_branding() -> dict[str, str | None]:
+    b = db.get_branding()
+    return {
+        "brand_title": b["brand_title"],
+        "brand_logo_url": _cover_url(b["brand_logo"]),
+    }
+
+
+class BrandingIn(BaseModel):
+    title: str | None = Field(default=None, max_length=80)
+
+
+@app.patch("/api/branding")
+def update_branding(body: BrandingIn):
+    # None resets to default ("D&D Collection"); "" hides the text when a logo is set.
+    value = None if body.title is None else body.title.strip()
+    db.set_app_setting("brand_title", value)
+    return _public_branding()
+
+
+@app.post("/api/branding/logo")
+async def upload_brand_logo(file: UploadFile = File(...)):
+    data = await file.read(covers.MAX_UPLOAD_BYTES + 1)
+    try:
+        name = covers.save_upload("brand-logo", file.content_type or "", data)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    db.set_app_setting("brand_logo", name)
+    return _public_branding()
+
+
+@app.delete("/api/branding/logo")
+def remove_brand_logo():
+    covers.remove("brand-logo")
+    db.set_app_setting("brand_logo", None)
+    return _public_branding()
 
 
 @app.get("/api/books")

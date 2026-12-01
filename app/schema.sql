@@ -144,6 +144,11 @@ CREATE TRIGGER IF NOT EXISTS pdf_text_page_au AFTER UPDATE ON pdf_text_page BEGI
     INSERT INTO pdf_text_fts(rowid, text) VALUES (new.id, new.text);
 END;
 
+CREATE TABLE IF NOT EXISTS app_setting (
+    key   TEXT PRIMARY KEY,
+    value TEXT
+);
+
 CREATE TABLE IF NOT EXISTS pdf_import_scan (
     id             INTEGER PRIMARY KEY CHECK (id = 1),
     generation     INTEGER NOT NULL DEFAULT 0,

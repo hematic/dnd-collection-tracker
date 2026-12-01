@@ -225,10 +225,101 @@ function syncControls() {
   renderActiveFilters();
 }
 
+function syncBranding() {
+  const logo = $('#brand-logo');
+  const title = $('#brand-title');
+  const hasLogo = Boolean(meta.brand_logo_url);
+  logo.hidden = !hasLogo;
+  if (hasLogo) logo.src = meta.brand_logo_url;
+  else logo.removeAttribute('src');
+  // Blank title hides the text only when a logo is present; otherwise fall back to default.
+  const customText = meta.brand_title;
+  const text = customText === null || customText === undefined ? 'D&D Collection' : customText;
+  const showText = Boolean(text) || !hasLogo;
+  title.hidden = !showText;
+  title.textContent = text || 'D&D Collection';
+  document.title = text ? `${text} — D&D Collection Tracker` : 'D&D Collection Tracker';
+}
+
+function openBrandingDialog() {
+  const dlg = $('#form-dialog');
+  const currentTitle = meta.brand_title ?? 'D&D Collection';
+  const render = () => {
+    dlg.innerHTML = `<form method="dialog" class="bulk-form">
+      <h2>Customize header branding</h2>
+      <div class="grid-form">
+        <label class="full">Header title
+          <input name="title" maxlength="80" value="${esc(meta.brand_title ?? '')}" placeholder="D&amp;D Collection (leave blank for logo only)">
+        </label>
+      </div>
+      <div class="brand-logo-editor">
+        ${meta.brand_logo_url ? `<img class="brand-logo-preview" src="${esc(meta.brand_logo_url)}" alt="Current logo">` : '<span class="rmeta">No logo uploaded</span>'}
+        <div class="actions">
+          <label class="secondary" style="cursor:pointer">Upload logo<input type="file" accept="image/png,image/jpeg,image/webp" data-brand-upload hidden></label>
+          ${meta.brand_logo_url ? '<button type="button" class="secondary danger" data-brand-remove>Remove logo</button>' : ''}
+        </div>
+      </div>
+      <p class="rmeta">PNG, JPEG, or WebP. Leave title blank with a logo to show only the image, or click Reset to restore “D&amp;D Collection”.</p>
+      <div class="form-error" hidden></div>
+      <div class="form-actions">
+        <button type="button" class="secondary" data-brand-reset>Reset title</button>
+        <span style="flex:1"></span>
+        <button type="button" class="secondary" data-cancel>Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>`;
+    const form = dlg.querySelector('form');
+    const showErr = (msg) => { const b = form.querySelector('.form-error'); b.textContent = msg; b.hidden = false; };
+    form.querySelector('[data-cancel]').onclick = () => dlg.close();
+    form.querySelector('[data-brand-reset]').onclick = async () => {
+      try {
+        Object.assign(meta, await api.updateBranding(null));
+        syncBranding();
+        toast('Header title reset');
+        dlg.close();
+      } catch (err) { showErr(err.message); }
+    };
+    form.querySelector('[data-brand-upload]').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        Object.assign(meta, await api.uploadBrandLogo(file));
+        syncBranding();
+        toast('Logo updated');
+        render();
+      } catch (err) { showErr(err.message); }
+    };
+    const rmBtn = form.querySelector('[data-brand-remove]');
+    if (rmBtn) rmBtn.onclick = async () => {
+      try {
+        Object.assign(meta, await api.removeBrandLogo());
+        syncBranding();
+        toast('Logo removed');
+        render();
+      } catch (err) { showErr(err.message); }
+    };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const raw = form.querySelector('[name="title"]').value.trim();
+      const next = raw === '' && !meta.brand_logo_url ? null : raw;
+      try {
+        Object.assign(meta, await api.updateBranding(next));
+        syncBranding();
+        toast('Branding saved');
+        dlg.close();
+      } catch (err) { showErr(err.message); }
+    };
+  };
+  render();
+  dlg.showModal();
+  dlg.querySelector('input[name="title"]')?.focus();
+}
+
 function bindControls() {
   $$('.view-switch button').forEach(b => b.addEventListener('click', () => update({ view: b.dataset.view }, false)));
   bindPdfSearch();
   bindHelp();
+  $('#edit-branding').addEventListener('click', openBrandingDialog);
   $('#toggle-theme').addEventListener('click', () => {
     const theme = preferredTheme() === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
@@ -840,6 +931,7 @@ export function toast(msg, isError = false) {
     return;
   }
   state = readHash();
+  syncBranding();
   syncThemeButton();
   if (meta.can_edit && meta.pdf_library_enabled) {
     const importButton = $('#open-pdf-import');

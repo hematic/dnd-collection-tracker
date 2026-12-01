@@ -619,6 +619,25 @@ class DatabaseOptimizationTests(unittest.TestCase):
         self.assertEqual([b["id"] for b in detail["series_books"]], ["u1", "book"])
         self.assertTrue(detail["series_books"][0]["owned_physical"])
 
+    def test_branding_title_and_logo_can_be_updated_and_reset(self):
+        from starlette.datastructures import Headers, UploadFile
+        from io import BytesIO
+
+        self.assertEqual(main._public_branding(), {"brand_title": None, "brand_logo_url": None})
+        res = main.update_branding(main.BrandingIn(title="  Hematic's Vault  "))
+        self.assertEqual(res["brand_title"], "Hematic's Vault")
+        upload = UploadFile(
+            file=BytesIO(b"\x89PNG\r\n\x1a\nfake-logo"),
+            filename="logo.png",
+            headers=Headers({"content-type": "image/png"}),
+        )
+        res = asyncio.run(main.upload_brand_logo(upload))
+        self.assertTrue(res["brand_logo_url"].startswith("/covers/brand-logo.png?v="))
+        res = main.remove_brand_logo()
+        self.assertIsNone(res["brand_logo_url"])
+        res = main.update_branding(main.BrandingIn(title=None))
+        self.assertIsNone(res["brand_title"])
+
 
 if __name__ == "__main__":
     unittest.main()

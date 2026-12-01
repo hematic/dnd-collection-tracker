@@ -418,6 +418,31 @@ def year_bounds() -> tuple[int | None, int | None]:
     return row[0], row[1]
 
 
+def get_branding() -> dict[str, str | None]:
+    with connect(read_only=True) as conn:
+        rows = dict(
+            conn.execute(
+                "SELECT key, value FROM app_setting WHERE key IN ('brand_title', 'brand_logo')"
+            ).fetchall()
+        )
+    return {
+        "brand_title": rows.get("brand_title"),
+        "brand_logo": rows.get("brand_logo"),
+    }
+
+
+def set_app_setting(key: str, value: str | None) -> None:
+    with connect() as conn:
+        if value is None:
+            conn.execute("DELETE FROM app_setting WHERE key = ?", (key,))
+        else:
+            conn.execute(
+                "INSERT INTO app_setting (key, value) VALUES (?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                (key, value),
+            )
+
+
 def export_books(*, edition: str | None = None, physical_owned: bool | None = None) -> list[dict]:
     """Return one inventory row per book, including books inside boxed sets."""
     where = ["w.book_type != 'DM Screen/Kit'"]

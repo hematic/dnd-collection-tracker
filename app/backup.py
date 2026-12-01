@@ -74,12 +74,16 @@ def export_user_data() -> dict[str, Any]:
                 "SELECT entity_type, entity_id FROM catalog_deletion ORDER BY entity_type, entity_id"
             )
         ]
+        brand_row = conn.execute(
+            "SELECT value FROM app_setting WHERE key = 'brand_title'"
+        ).fetchone()
 
     return {
         "format": FORMAT,
         "version": VERSION,
         "app_version": APP_VERSION,
         "exported_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        **({"brand_title": brand_row["value"]} if brand_row is not None else {}),
         "works": [*user_works, *catalog_work_overrides],
         "releases": [*user_releases, *catalog_release_overrides],
         "deletions": deletions,
@@ -320,6 +324,17 @@ def import_user_data(payload: Any) -> dict[str, int]:
                             if replacement:
                                 db.set_primary_release(conn, rel["work_id"], replacement["id"])
             deletions_applied += 1
+
+        if "brand_title" in payload:
+            bt = payload["brand_title"]
+            if bt is None:
+                conn.execute("DELETE FROM app_setting WHERE key = 'brand_title'")
+            elif isinstance(bt, str):
+                conn.execute(
+                    "INSERT INTO app_setting (key, value) VALUES ('brand_title', ?) "
+                    "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                    (bt.strip()[:80],),
+                )
 
     return {
         "works_applied": works_applied,

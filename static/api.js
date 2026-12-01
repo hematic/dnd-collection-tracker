@@ -53,6 +53,13 @@ export const api = {
     fd.append('file', file);
     return request('POST', '/api/backup/import', fd, true);
   },
+  updateBranding: (title) => request('PATCH', '/api/branding', { title }),
+  uploadBrandLogo: (file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return request('POST', '/api/branding/logo', fd, true);
+  },
+  removeBrandLogo: () => request('DELETE', '/api/branding/logo'),
   resetCover: (id) => request('DELETE', `/api/releases/${enc(id)}/cover`),
   openExternal: (id) => request('POST', `/api/releases/${enc(id)}/open-external`),
   bulk: (body) => request('POST', '/api/bulk', body),
