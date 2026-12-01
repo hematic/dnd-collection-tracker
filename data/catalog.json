@@ -100,7 +100,8 @@
   "30-garden-of-the-plantmaster",
   "30-stand-and-deliver",
   "35-perils-of-pekal",
-  "35-black-as-the-brightest-flame"
+  "35-black-as-the-brightest-flame",
+  "5e-adventure-grid"
  ],
  "works": [
   {
@@ -19844,20 +19845,6 @@
     }
    ],
    "description": "A free supplement with new races and elemental spells released alongside the Princes of the Apocalypse storyline."
-  },
-  {
-   "id": "5e-adventure-grid",
-   "title": "Adventure Grid",
-   "edition": "5e (2014)",
-   "type": "Other",
-   "year": 2017,
-   "publisher": "Wizards of the Coast",
-   "code": "C3689",
-   "setting": "Setting Agnostic",
-   "sources": [
-    "https://www.tsrarchive.com/5e/5e-acc.html"
-   ],
-   "description": "A reusable gridded play mat for drawing maps and laying out encounters with miniatures."
   },
   {
    "id": "5e-ghosts-of-dragonspear-castle",
