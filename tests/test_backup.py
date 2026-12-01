@@ -67,6 +67,8 @@ class BackupExportImportTests(unittest.TestCase):
                 setting="Greyhawk",
                 level_min=5,
                 level_max=8,
+                series="Homebrew Saga",
+                series_order=1,
                 notes="Kickstarter edition",
                 release=main.ReleaseIn(owned_physical=True, publisher="Indie Press"),
             )
@@ -109,6 +111,7 @@ class BackupExportImportTests(unittest.TestCase):
             restored_box = main.work_detail(custom["id"])
             self.assertEqual(restored_box["title"], "Custom Homebrew Box")
             self.assertEqual((restored_box["level_min"], restored_box["level_max"]), (5, 8))
+            self.assertEqual((restored_box["series"], restored_box["series_order"]), ("Homebrew Saga", 1))
             self.assertEqual([c["id"] for c in restored_box["contents"]], [child["id"]])
 
             with self.assertRaises(HTTPException) as missing:

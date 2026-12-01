@@ -117,6 +117,11 @@ function renderDrawer(work, focusReleaseId) {
     || work.releases.find(r => r.is_primary) || work.releases[0];
   const productCode = work.releases.find(r => r.is_primary)?.product_code;
   const levels = formatLevels(work);
+  const seriesBooks = work.series_books || [];
+  const seriesIdx = seriesBooks.findIndex(b => b.id === work.id);
+  const seriesPos = seriesBooks.length > 1 && seriesIdx >= 0
+    ? `Book ${work.series_order ?? seriesIdx + 1} of ${seriesBooks.length}`
+    : work.series_order ? `Book ${work.series_order}` : '';
   const copyable = (value, label) => `<button type="button" class="copyable" data-act="copy" data-copy="${esc(value)}" data-label="${esc(label)}" title="Click to copy">${esc(value)}</button>`;
   const filterBtn = (key, value) => `<button type="button" class="meta-filter" data-act="filter" data-filter-key="${esc(key)}" data-filter-val="${esc(value)}" title="Show all ${esc(value)} books">Filter</button>`;
   const el = drawer();
@@ -145,6 +150,7 @@ function renderDrawer(work, focusReleaseId) {
           ${work.module ? `<dt>Module</dt><dd>${copyable(work.module, 'Module')}</dd>` : ''}
           ${levels ? `<dt>Levels</dt><dd>${copyable(levels, 'Levels')}</dd>` : ''}
           ${work.setting ? `<dt>Setting</dt><dd>${copyable(work.setting, 'Setting')} ${filterBtn('setting', work.setting)}</dd>` : ''}
+          ${work.series ? `<dt>Series</dt><dd>${copyable(work.series, 'Series')}${seriesPos ? ` <span class="rmeta">(${esc(seriesPos)})</span>` : ''} ${filterBtn('series', work.series)}</dd>` : ''}
           ${work.parent ? `<dt>Part of</dt><dd><a href="#" data-act="open-work" data-id="${esc(work.parent.id)}">📦 ${esc(work.parent.title)}</a></dd>` : ''}
           <dt>Releases</dt><dd>${work.releases.length}</dd>
           ${work.source === 'user' ? '<dt>Source</dt><dd>Added or edited by you</dd>' : ''}
@@ -162,6 +168,7 @@ function renderDrawer(work, focusReleaseId) {
         </div>
       </div>
     </div>
+    ${seriesHTML(work)}
     ${contentsHTML(work)}
     <h3>Releases &amp; printings</h3>
     ${work.releases.map(r => releaseHTML(r, work, r.id === focusReleaseId)).join('')}
@@ -179,6 +186,24 @@ function renderDrawer(work, focusReleaseId) {
       e.target.closest('[data-pdf-form]').querySelector('[data-act="save-pdf"]').click();
     }
   };
+}
+
+function seriesHTML(work) {
+  const books = work.series_books || [];
+  if (books.length < 2) return '';
+  return `<h3>Series: ${esc(work.series)} (${books.length} books)</h3>
+    <ol class="series-list">${books.map((b, i) => {
+      const num = b.series_order ?? i + 1;
+      const meta = [b.module, b.first_year, b.owned_physical && 'HC', b.owned_pdf && 'PDF'].filter(Boolean).join(' · ');
+      const current = b.id === work.id;
+      return `<li class="series-item ${current ? 'current' : ''}">
+        <span class="series-num">${esc(num)}.</span>
+        ${current
+          ? `<strong>${esc(b.title)}</strong>`
+          : `<a href="#" data-act="open-work" data-id="${esc(b.id)}">${esc(b.title)}</a>`}
+        ${meta ? `<span class="rmeta">${esc(meta)}</span>` : ''}
+      </li>`;
+    }).join('')}</ol>`;
 }
 
 function contentsHTML(work) {
@@ -459,7 +484,7 @@ function showForm(title, fieldsHTML, onSubmit) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
     form.querySelectorAll('input[type=checkbox]').forEach(c => { data[c.name] = c.checked; });
-    for (const k of ['first_year', 'year', 'level_min', 'level_max']) {
+    for (const k of ['first_year', 'year', 'level_min', 'level_max', 'series_order']) {
       if (k in data) data[k] = data[k] === '' ? null : Number(data[k]);
     }
     for (const [k, v] of Object.entries(data)) if (v === '') data[k] = null;
@@ -583,14 +608,16 @@ export async function workForm(work, defaults = {}) {
       ${field('Module number', 'module', w.module, 'placeholder="e.g. B2"')}
       ${field('Min level', 'level_min', w.level_min, 'type="number" min="0" max="50" placeholder="e.g. 1"')}
       ${field('Max level', 'level_max', w.level_max, 'type="number" min="0" max="50" placeholder="e.g. 3 (blank = N+)"')}
+      ${field('Series', 'series', w.series, 'placeholder="e.g. Avatar Trilogy"')}
+      ${field('Series #', 'series_order', w.series_order, 'type="number" min="1" max="999" placeholder="e.g. 1"')}
       ${newSet ? '' : parentPicker}
       ${editing ? `<label class="full">Notes<textarea name="notes" rows="2">${esc(w.notes || '')}</textarea></label>` : ''}
       ${releaseBlock}`,
     async (d) => {
       const parent_id = 'parent_id' in d ? (d.parent_id || null) : undefined;
       if (editing) {
-        const { title, edition, book_type, first_year, setting, module, level_min, level_max, notes } = d;
-        const body = { title, edition, book_type, first_year, setting, module, level_min, level_max, notes };
+        const { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, notes } = d;
+        const body = { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, notes };
         if (parent_id !== undefined) body.parent_id = parent_id;
         body.release_id = shelfRelease.id;
         body.release = {
@@ -606,9 +633,9 @@ export async function workForm(work, defaults = {}) {
         };
         await refresh(work, await api.updateWork(work.id, body), 'Saved');
       } else {
-        const { title, edition, book_type, first_year, setting, module, level_min, level_max, parent_id: _p, ...rel } = d;
+        const { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, parent_id: _p, ...rel } = d;
         if (rel.year == null) rel.year = first_year;
-        const created = await api.createWork({ title, edition, book_type, first_year, setting, module, level_min, level_max, parent_id: parent_id ?? null, release: rel });
+        const created = await api.createWork({ title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, parent_id: parent_id ?? null, release: rel });
         ctx.toast('Book added');
         ctx.onChange();
         renderDrawer(created);

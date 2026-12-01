@@ -147,6 +147,7 @@ def meta(request: Request):
         "book_types": db.BOOK_TYPES,
         "publishers": db.publisher_names(),
         "settings": db.setting_names(),
+        "series": db.series_names(),
         "release_kinds": db.RELEASE_KINDS,
         "year_min": lo,
         "year_max": hi,
@@ -174,12 +175,14 @@ def books(
     all_releases: bool = False,
     contents: bool = False,
     setting: Annotated[list[str] | None, Query()] = None,
+    series: Annotated[list[str] | None, Query()] = None,
 ):
     rows = db.list_books(
         editions=_split(edition),
         types=_split(type),
         publishers=publisher,
         settings=setting,
+        series=series,
         kinds=_split(kinds),
         hide_kinds=_split(hide_kinds),
         year_min=year_min,
@@ -419,14 +422,15 @@ def _inventory_csv(rows: list[dict], filename: str) -> Response:
     writer = csv.writer(output, lineterminator="\r\n")
     writer.writerow([
         "Title", "Edition", "Book type", "First published", "Release year",
-        "Release kind", "Publisher", "Product code", "Module", "Levels", "ISBN", "Setting",
-        "Part of box set", "Physical copy owned",
+        "Release kind", "Publisher", "Product code", "Module", "Levels", "Series", "Series #",
+        "ISBN", "Setting", "Part of box set", "Physical copy owned",
     ])
     for row in rows:
         values = [
             row["title"], row["edition"], row["book_type"], row["first_year"],
             row["release_year"], row["release_kind"], row["publisher"],
             row["product_code"], row["module"], _format_levels(row.get("level_min"), row.get("level_max")),
+            row.get("series"), row.get("series_order"),
             row["isbn"], row["setting"], row["parent_title"],
             "Yes" if row["physically_owned"] else "No",
         ]
@@ -531,10 +535,25 @@ def work_detail(work_id: str):
                 "owned_physical": any(r["owned_physical"] for r in crels),
                 "owned_pdf": any(r["owned_pdf"] or r["pdf_path"] for r in crels),
             })
+        series_books = []
+        if w["series"] and w["series"].strip():
+            series_rows = conn.execute(
+                "SELECT w.id, w.title, w.edition, w.first_year, w.module, w.series_order, "
+                "EXISTS(SELECT 1 FROM release r WHERE r.work_id = w.id AND r.owned_physical = 1) AS owned_physical, "
+                "EXISTS(SELECT 1 FROM release r WHERE r.work_id = w.id AND (r.owned_pdf = 1 OR r.pdf_path IS NOT NULL)) AS owned_pdf "
+                "FROM work w WHERE TRIM(w.series) = TRIM(?) "
+                "ORDER BY w.series_order IS NULL, w.series_order, w.first_year, w.title COLLATE NOCASE",
+                (w["series"],),
+            ).fetchall()
+            series_books = [
+                {**dict(r), "owned_physical": bool(r["owned_physical"]), "owned_pdf": bool(r["owned_pdf"])}
+                for r in series_rows
+            ]
     out = dict(w)
     out["releases"] = [_public_release(dict(r)) for r in rels]
     out["parent"] = dict(parent) if parent else None
     out["contents"] = kids
+    out["series_books"] = series_books
     return out
 
 
@@ -574,6 +593,8 @@ class WorkIn(BaseModel):
     module: str | None = None
     level_min: int | None = Field(default=None, ge=0, le=50)
     level_max: int | None = Field(default=None, ge=0, le=50)
+    series: str | None = None
+    series_order: int | None = Field(default=None, ge=1, le=999)
     notes: str | None = None
     parent_id: str | None = None
 
@@ -583,6 +604,10 @@ class WorkIn(BaseModel):
             raise ValueError("Set a minimum level when specifying a maximum level")
         if self.level_min is not None and self.level_max is not None and self.level_max < self.level_min:
             raise ValueError("Maximum level must be at least the minimum level")
+        if self.series is not None:
+            self.series = self.series.strip() or None
+        if self.series_order is not None and not self.series:
+            raise ValueError("Set a series name when specifying a series book number")
         return self
 
 
@@ -629,10 +654,12 @@ def create_work(body: NewWork):
         while conn.execute("SELECT 1 FROM work WHERE id = ?", (wid,)).fetchone():
             wid, n = f"{base}-{n}", n + 1
         conn.execute(
-            "INSERT INTO work (id, title, edition, book_type, first_year, setting, module, level_min, level_max, notes, parent_id, source) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')",
+            "INSERT INTO work (id, title, edition, book_type, first_year, setting, module, level_min, level_max, "
+            "series, series_order, notes, parent_id, source) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')",
             (wid, body.title.strip(), body.edition, body.book_type, body.first_year, body.setting,
-             (body.module or "").strip() or None, body.level_min, body.level_max, body.notes,
+             (body.module or "").strip() or None, body.level_min, body.level_max,
+             body.series, body.series_order, body.notes,
              body.parent_id or None),
         )
         conn.execute(
@@ -669,7 +696,7 @@ def update_work(work_id: str, body: WorkUpdate):
             if current and not fields["module"] and not current["module"]:
                 del fields["module"]
         if fields:
-            catalog_fields = {"title", "edition", "book_type", "first_year", "setting", "module", "level_min", "level_max", "parent_id"}
+            catalog_fields = {"title", "edition", "book_type", "first_year", "setting", "module", "level_min", "level_max", "series", "series_order", "parent_id"}
             sets = ", ".join(f"{k} = ?" for k in fields)
             # Editing catalog data marks the row as user-owned so a re-seed keeps it.
             extra = ", source = 'user'" if catalog_fields & fields.keys() else ""

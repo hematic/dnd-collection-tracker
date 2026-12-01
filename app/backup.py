@@ -18,8 +18,8 @@ def export_user_data() -> dict[str, Any]:
         user_works = [
             dict(row)
             for row in conn.execute(
-                "SELECT id, title, edition, book_type, first_year, setting, module, level_min, level_max, notes, "
-                "primary_release_override, parent_id, source "
+                "SELECT id, title, edition, book_type, first_year, setting, module, level_min, level_max, "
+                "series, series_order, notes, primary_release_override, parent_id, source "
                 "FROM work WHERE source = 'user' ORDER BY id"
             )
         ]
@@ -177,8 +177,8 @@ def import_user_data(payload: Any) -> dict[str, int]:
                 conn.execute(
                     """INSERT INTO work (
                            id, title, edition, book_type, first_year, setting, module, level_min, level_max,
-                           notes, primary_release_override, parent_id, source
-                       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')
+                           series, series_order, notes, primary_release_override, parent_id, source
+                       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')
                        ON CONFLICT(id) DO UPDATE SET
                            title = excluded.title,
                            edition = excluded.edition,
@@ -188,6 +188,8 @@ def import_user_data(payload: Any) -> dict[str, int]:
                            module = excluded.module,
                            level_min = excluded.level_min,
                            level_max = excluded.level_max,
+                           series = excluded.series,
+                           series_order = excluded.series_order,
                            notes = excluded.notes,
                            primary_release_override = excluded.primary_release_override,
                            parent_id = excluded.parent_id,
@@ -202,6 +204,8 @@ def import_user_data(payload: Any) -> dict[str, int]:
                         w.get("module"),
                         w.get("level_min"),
                         w.get("level_max"),
+                        w.get("series"),
+                        w.get("series_order"),
                         w.get("notes"),
                         int(bool(w.get("primary_release_override"))),
                         parent_id,

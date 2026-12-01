@@ -397,6 +397,16 @@ class ReseedingTests(unittest.TestCase):
         self.reseed()
         self.assertEqual(self.rows("SELECT level_min, level_max FROM work WHERE id='adv'"), [{"level_min": 2, "level_max": 4}])
 
+    def test_series_seeds_and_respects_user_edits(self):
+        book = {"id": "s1", "title": "Shadowdale", "edition": "AD&D 2e", "type": "Adventure", "series": "Avatar Trilogy", "series_order": 1}
+        self.catalog["works"] = [book]
+        self.reseed()
+        self.assertEqual(self.rows("SELECT series, series_order FROM work WHERE id='s1'"), [{"series": "Avatar Trilogy", "series_order": 1}])
+        main.update_work("s1", main.WorkUpdate(series="My Custom Arc", series_order=2))
+        book.update(series="Other", series_order=3)
+        self.reseed()
+        self.assertEqual(self.rows("SELECT series, series_order FROM work WHERE id='s1'"), [{"series": "My Custom Arc", "series_order": 2}])
+
     def test_full_public_catalog_seeds_once_without_review_manifests_or_approvals(self):
         fresh = db.DATA_DIR / "fresh"
         with patch.object(db, "DATA_DIR", fresh), patch.object(db, "DB_PATH", fresh / "tracker.db"), \

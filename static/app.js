@@ -36,7 +36,7 @@ if (savedTheme === 'light' || savedTheme === 'dark') {
 
 const DEFAULTS = {
   page: 'collection', view: 'shelf', sort: 'year', desc: true, grouped: true, all: false, contents: false,
-  hide: [], edition: [], type: [], setting: [], publisher: [], ymin: '', ymax: '', lmin: '', lmax: '', owned: false, not_physically_owned: false, pdf: false, no_pdf: false, q: '', book: '',
+  hide: [], edition: [], type: [], setting: [], series: [], publisher: [], ymin: '', ymax: '', lmin: '', lmax: '', owned: false, not_physically_owned: false, pdf: false, no_pdf: false, q: '', book: '',
 };
 let state = { ...DEFAULTS };
 let meta = null;
@@ -77,6 +77,7 @@ function readHash() {
   s.edition = list('edition');
   s.type = list('type');
   s.setting = p.getAll('setting');
+  s.series = p.getAll('series');
   s.publisher = p.getAll('publisher');
   s.ymin = p.get('ymin') || '';
   s.ymax = p.get('ymax') || '';
@@ -93,7 +94,7 @@ function writeHash() {
     const d = DEFAULTS[k];
     if (Array.isArray(v)) {
       // Free-text names may contain pipes; repeated parameters also preserve blanks.
-      if (k === 'publisher' || k === 'setting') v.forEach(value => p.append(k, value));
+      if (k === 'publisher' || k === 'setting' || k === 'series') v.forEach(value => p.append(k, value));
       else if (v.length) p.set(k, v.join('|'));
     }
     else if (typeof v === 'boolean') { if (v !== d) p.set(k, v ? '1' : '0'); }
@@ -129,15 +130,19 @@ function filterChecklist(key) {
 }
 
 function buildCatalogChecklist(key, names, blankLabel) {
-  const choices = [...new Set([...names, ...state[key]])]
+  const choices = [...new Set([...(names || []), ...state[key]])]
     .filter(Boolean).sort((a, b) => a.localeCompare(b));
-  $(`#${key}-list`).innerHTML = ['', ...choices].map(name => `
-    <label class="check"><input type="checkbox" data-list="${key}" value="${esc(name)}">${esc(name || blankLabel)}</label>`).join('');
+  const items = blankLabel ? ['', ...choices] : choices;
+  $(`#${key}-list`).innerHTML = items.length
+    ? items.map(name => `
+      <label class="check"><input type="checkbox" data-list="${key}" value="${esc(name)}">${esc(name || blankLabel)}</label>`).join('')
+    : '<p class="rmeta">None yet</p>';
   filterChecklist(key);
 }
 
 function buildCatalogChecklists() {
   buildCatalogChecklist('setting', meta.settings, 'No setting set');
+  buildCatalogChecklist('series', meta.series, null);
   buildCatalogChecklist('publisher', meta.publishers, 'None');
 }
 
@@ -167,6 +172,7 @@ function renderActiveFilters() {
   state.edition.forEach(v => chips.push(chip(v, 'edition', v)));
   state.type.forEach(v => chips.push(chip(v, 'type', v)));
   state.setting.forEach(v => chips.push(chip(`Setting: ${v || 'No setting set'}`, 'setting', v)));
+  state.series.forEach(v => chips.push(chip(`Series: ${v}`, 'series', v)));
   state.publisher.forEach(v => chips.push(chip(`Publisher: ${v || 'None'}`, 'publisher', v)));
   $$('[data-hide]:checked').forEach(c => {
     const text = c.closest('label')?.textContent.trim();
@@ -647,6 +653,7 @@ function queryParams() {
   if (state.q) p.q = state.q;
   const params = new URLSearchParams(p);
   state.setting.forEach(setting => params.append('setting', setting));
+  state.series.forEach(series => params.append('series', series));
   state.publisher.forEach(publisher => params.append('publisher', publisher));
   return params;
 }

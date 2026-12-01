@@ -186,6 +186,14 @@ class PublisherTests(unittest.TestCase):
         desc = [r["work_id"] for r in db.list_books(sort="level", desc=True)]
         self.assertEqual(desc[:3], ["missing", "other", "shared"])
 
+    def test_series_filtering_names_and_search(self):
+        with db.connect() as conn:
+            conn.execute("UPDATE work SET series = 'Avatar Trilogy', series_order = 2 WHERE id = 'shared'")
+            conn.execute("UPDATE work SET series = 'Avatar Trilogy', series_order = 1 WHERE id = 'other'")
+        self.assertEqual(db.series_names(), ["Avatar Trilogy"])
+        self.assertEqual({r["work_id"] for r in db.list_books(series=["Avatar Trilogy"])}, {"shared", "other"})
+        self.assertEqual({r["work_id"] for r in db.list_books(q="Avatar Trilogy")}, {"shared", "other"})
+
 
 if __name__ == "__main__":
     unittest.main()

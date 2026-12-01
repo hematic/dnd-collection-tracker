@@ -607,6 +607,18 @@ class DatabaseOptimizationTests(unittest.TestCase):
         self.assertEqual(same_origin.headers["Referrer-Policy"], "same-origin")
         self.assertEqual(same_origin.headers["X-Frame-Options"], "SAMEORIGIN")
 
+    def test_work_detail_returns_ordered_series_siblings(self):
+        with db.connect() as conn:
+            conn.execute("UPDATE work SET series = 'Saltmarsh', series_order = 2 WHERE id = 'book'")
+            conn.execute(
+                "INSERT INTO work (id, title, edition, book_type, series, series_order) "
+                "VALUES ('u1', 'The Sinister Secret of Saltmarsh', 'AD&D 1e', 'Adventure', 'Saltmarsh', 1)"
+            )
+            conn.execute("INSERT INTO release (id, work_id, owned_physical) VALUES ('u1--orig', 'u1', 1)")
+        detail = main.work_detail("book")
+        self.assertEqual([b["id"] for b in detail["series_books"]], ["u1", "book"])
+        self.assertTrue(detail["series_books"][0]["owned_physical"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -170,3 +170,13 @@ test('level range filters survive URL hash round trips and reach API query param
   assert.equal(app.queryParams().get('level_min'), '5');
   assert.equal(app.queryParams().get('level_max'), '8');
 });
+
+test('series filters survive URL hash round trips and reach API query params', () => {
+  const app = urlState();
+  app.setState({ ...app.DEFAULTS, series: ['Avatar Trilogy', 'Saltmarsh'] });
+  app.writeHash();
+  const restored = urlState(app.location.hash).readHash();
+  assert.deepEqual(Array.from(restored.series), ['Avatar Trilogy', 'Saltmarsh']);
+  app.setState(restored);
+  assert.deepEqual(app.queryParams().getAll('series'), ['Avatar Trilogy', 'Saltmarsh']);
+});

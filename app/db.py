@@ -96,13 +96,14 @@ def init_db() -> None:
                 "UPDATE release SET is_primary = 0 WHERE source = 'catalog' AND work_id IN ("
                 "SELECT id FROM work WHERE primary_release_override = 1)"
             )
-        for col in ("module", "module_aliases", "description"):
+        for col in ("module", "module_aliases", "description", "series"):
             if col not in cols:
                 conn.execute(f"ALTER TABLE work ADD COLUMN {col} TEXT")
-        for col in ("level_min", "level_max"):
+        for col in ("level_min", "level_max", "series_order"):
             if col not in cols:
                 conn.execute(f"ALTER TABLE work ADD COLUMN {col} INTEGER")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_work_parent ON work(parent_id)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_work_series ON work(series)")
         pdf_index_cols = {r["name"] for r in conn.execute("PRAGMA table_info(pdf_index)")}
         if "ocr_pages" not in pdf_index_cols:
             conn.execute("ALTER TABLE pdf_index ADD COLUMN ocr_pages INTEGER")
@@ -148,6 +149,7 @@ def list_books(
     types: list[str] | None = None,
     publishers: list[str] | None = None,
     settings: list[str] | None = None,
+    series: list[str] | None = None,
     kinds: list[str] | None = None,
     hide_kinds: list[str] | None = None,
     year_min: int | None = None,
@@ -193,6 +195,8 @@ def list_books(
         in_clause("TRIM(COALESCE(r.publisher, ''))", publishers)
     if settings:
         in_clause("TRIM(COALESCE(w.setting, ''))", settings)
+    if series:
+        in_clause("TRIM(COALESCE(w.series, ''))", series)
     where.append("w.book_type != 'DM Screen/Kit'")
     if kinds:
         in_clause("r.release_kind", kinds)
@@ -240,10 +244,10 @@ def list_books(
             "(w.title LIKE ? OR r.product_code LIKE ? OR r.label LIKE ? "
             "OR w.setting LIKE ? OR r.isbn LIKE ? OR r.publisher LIKE ? "
             "OR w.module LIKE ? OR w.module_aliases LIKE ? OR REPLACE(w.module, '-', '') LIKE ? "
-            "OR w.description LIKE ? OR w.notes LIKE ? "
+            "OR w.series LIKE ? OR w.description LIKE ? OR w.notes LIKE ? "
             "OR w.id IN (SELECT c.parent_id FROM work c WHERE c.title LIKE ?))"
         )
-        params.extend([like] * 8 + [f"%{compact}%" if compact else like, like, like, like])
+        params.extend([like] * 8 + [f"%{compact}%" if compact else like, like, like, like, like])
 
     sql = f"""
         WITH box_stats AS (
@@ -273,7 +277,8 @@ def list_books(
             )
             WHERE rn = 1
         )
-        SELECT r.*, w.title, w.edition, w.book_type, w.first_year, w.setting, w.module, w.level_min, w.level_max, w.parent_id,
+        SELECT r.*, w.title, w.edition, w.book_type, w.first_year, w.setting, w.module,
+               w.level_min, w.level_max, w.series, w.series_order, w.parent_id,
                p.title AS parent_title,
                COALESCE(bs.content_count, 0) AS content_count,
                pr.any_physical AS parent_physical,
@@ -394,6 +399,16 @@ def setting_names() -> list[str]:
     return [row["setting"] for row in rows]
 
 
+def series_names() -> list[str]:
+    with connect() as conn:
+        rows = conn.execute(
+            "SELECT DISTINCT TRIM(series) AS series FROM work "
+            "WHERE TRIM(COALESCE(series, '')) != '' "
+            "ORDER BY series COLLATE NOCASE"
+        ).fetchall()
+    return [row["series"] for row in rows]
+
+
 def year_bounds() -> tuple[int | None, int | None]:
     with connect() as conn:
         row = conn.execute(
@@ -428,7 +443,7 @@ def export_books(*, edition: str | None = None, physical_owned: bool | None = No
         ),
         inventory AS (
             SELECT w.id, w.title, w.edition, w.book_type, w.first_year, w.setting, w.module,
-                   w.level_min, w.level_max,
+                   w.level_min, w.level_max, w.series, w.series_order,
                    parent.title AS parent_title,
                    release.year AS release_year, release.release_kind,
                    release.publisher, release.product_code, release.isbn,
