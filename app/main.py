@@ -34,7 +34,37 @@ COVER_RENDER_WARNING = (
     "Upload a cover image instead, or check the server log for details."
 )
 
-app = FastAPI(title="D&D Collection Tracker", version=APP_VERSION)
+OPENAPI_TAGS = [
+    {"name": "Collection", "description": "Browse, search, and inspect books, box sets, and catalog metadata."},
+    {"name": "Books & Releases", "description": "Editor-only endpoints for creating, editing, bulk-updating, and deleting books and printings."},
+    {"name": "Covers & PDFs", "description": "Serve covers and linked PDFs, upload/reset covers, browse the configured PDF library, and link files."},
+    {"name": "PDF Search & Indexing", "description": "Full-text search across indexed PDFs and editor controls for the OCR/indexing worker."},
+    {"name": "PDF Library Import", "description": "Editor-only library scanner and batch-matching workflow for linking PDFs."},
+    {"name": "Export & Backup", "description": "Download CSV inventories and export/restore portable JSON backups of user-owned data."},
+    {"name": "Branding", "description": "Editor-only header title and logo customization."},
+]
+
+API_DESCRIPTION = """\
+HTTP API for **D&D Collection Tracker**.
+
+### Access & Authentication
+- **Local installs** (no `DND_TRACKER_ADMINS` set): all endpoints are open for reading and editing.
+- **Authenticated Docker deployments** (`DND_TRACKER_ADMINS` + `DND_TRACKER_TRUSTED_PROXIES`): the reverse proxy authenticates users and sends `Remote-User` / `Remote-Email`. Anyone can call read-only `GET` endpoints; only configured admins can call `POST`, `PATCH`, `DELETE`, and editor-only `GET` endpoints (`/api/backup.json`, `/api/pdf-library`, `/api/pdf-import/*`).
+- **Cross-site protection:** Mutating requests with a cross-site `Sec-Fetch-Site` or mismatched `Origin` header are rejected (`403`). Non-browser scripts (`curl`, Python) work normally without browser `Origin` headers.
+
+### Interactive Docs
+- **Scalar:** `/api/docs`
+- **ReDoc:** `/redoc`
+- **Swagger UI:** `/docs`
+- **OpenAPI JSON:** `/openapi.json`
+"""
+
+app = FastAPI(
+    title="D&D Collection Tracker",
+    version=APP_VERSION,
+    description=API_DESCRIPTION,
+    openapi_tags=OPENAPI_TAGS,
+)
 
 
 def _is_cross_site(request: Request) -> bool:
@@ -134,7 +164,26 @@ def changelog():
     )
 
 
-@app.get("/api/meta")
+@app.get("/api/docs", include_in_schema=False)
+def scalar_docs():
+    """Interactive Scalar API reference backed by FastAPI's /openapi.json."""
+    html = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D&amp;D Collection Tracker — API Reference</title>
+</head>
+<body>
+  <script id="api-reference" data-url="/openapi.json"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+</body>
+</html>
+"""
+    return Response(html, media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/api/meta", tags=["Collection"], summary="Get app metadata, filter choices, and branding")
 def meta(request: Request):
     lo, hi = db.year_bounds()
     return {
@@ -167,7 +216,7 @@ class BrandingIn(BaseModel):
     title: str | None = Field(default=None, max_length=80)
 
 
-@app.patch("/api/branding")
+@app.patch("/api/branding", tags=["Branding"], summary="Update or reset custom header title")
 def update_branding(body: BrandingIn):
     # None resets to default ("D&D Collection"); "" hides the text when a logo is set.
     value = None if body.title is None else body.title.strip()
@@ -175,7 +224,7 @@ def update_branding(body: BrandingIn):
     return _public_branding()
 
 
-@app.post("/api/branding/logo")
+@app.post("/api/branding/logo", tags=["Branding"], summary="Upload a custom header logo (PNG, JPEG, or WebP)")
 async def upload_brand_logo(file: UploadFile = File(...)):
     data = await file.read(covers.MAX_UPLOAD_BYTES + 1)
     try:
@@ -186,14 +235,14 @@ async def upload_brand_logo(file: UploadFile = File(...)):
     return _public_branding()
 
 
-@app.delete("/api/branding/logo")
+@app.delete("/api/branding/logo", tags=["Branding"], summary="Remove the custom header logo")
 def remove_brand_logo():
     covers.remove("brand-logo")
     db.set_app_setting("brand_logo", None)
     return _public_branding()
 
 
-@app.get("/api/books")
+@app.get("/api/books", tags=["Collection"], summary="List, filter, search, and sort books or releases")
 def books(
     edition: str | None = None,
     type: str | None = None,
@@ -251,14 +300,14 @@ def _hide_index_errors(rows: list[dict], request: Request) -> list[dict]:
     return [{**row, "error": None} if row.get("error") else row for row in rows]
 
 
-@app.get("/api/pdf-index")
+@app.get("/api/pdf-index", tags=["PDF Search & Indexing"], summary="Get PDF indexing progress, worker status, and failures")
 def pdf_index_status(request: Request):
     status = pdf_indexer.status()
     status["failures"] = _hide_index_errors(status["failures"], request)
     return status
 
 
-@app.get("/api/pdf-index/books")
+@app.get("/api/pdf-index/books", tags=["PDF Search & Indexing"], summary="List indexed or OCRed linked PDFs")
 def pdf_index_books(
     request: Request,
     ocr_only: bool = True,
@@ -282,7 +331,7 @@ def pdf_index_books(
     return {"results": results, "limit": limit, "offset": offset}
 
 
-@app.post("/api/pdf-index")
+@app.post("/api/pdf-index", tags=["PDF Search & Indexing"], summary="Start, pause, resume, re-index, or retry PDF indexing")
 def start_pdf_index(mode: str = Query("all", pattern="^(all|reindex|failed|pause|resume)$")):
     if mode == "pause":
         pdf_indexer.pause_worker()
@@ -299,7 +348,7 @@ def start_pdf_index(mode: str = Query("all", pattern="^(all|reindex|failed|pause
     return {"queued": queued, "mode": mode}
 
 
-@app.post("/api/pdf-index/{release_id}/retry")
+@app.post("/api/pdf-index/{release_id}/retry", tags=["PDF Search & Indexing"], summary="Queue one release for forced re-indexing")
 def retry_pdf_index(release_id: str):
     with db.connect() as conn:
         release = conn.execute(
@@ -358,7 +407,7 @@ def _pdf_match_sql(edition: str | None, editions: list[str]) -> str:
     return sql
 
 
-@app.get("/api/search/pdf")
+@app.get("/api/search/pdf", tags=["PDF Search & Indexing"], summary="Search full text of indexed PDFs")
 def search_pdf_text(
     criteria: PdfSearchCriteria,
     limit: int = Query(30, ge=1, le=100),
@@ -382,7 +431,7 @@ def search_pdf_text(
     return {**result, "total": total, "results": [dict(row) for row in rows]}
 
 
-@app.get("/api/search/pdf.csv")
+@app.get("/api/search/pdf.csv", tags=["PDF Search & Indexing"], summary="Export all PDF full-text search matches as CSV")
 def export_pdf_search(criteria: PdfSearchCriteria):
     _, _, edition, editions, match_query = criteria
     output = StringIO(newline="")
@@ -424,7 +473,7 @@ def _format_pdf_pages(pages: list[int]) -> str:
     return ", ".join(parts)
 
 
-@app.get("/api/export.csv")
+@app.get("/api/export.csv", tags=["Export & Backup"], summary="Export book inventory CSV by ownership scope and edition")
 def export_csv(scope: str, edition: str | None = None):
     """Download a book-level inventory CSV, optionally scoped to one edition."""
     if scope not in {"all", "missing", "owned"}:
@@ -438,7 +487,7 @@ def export_csv(scope: str, edition: str | None = None):
     return _inventory_csv(rows, filename)
 
 
-@app.get("/api/export-view.csv")
+@app.get("/api/export-view.csv", tags=["Export & Backup"], summary="Export the current filtered and sorted collection view as CSV")
 def export_view_csv(rows: list[dict] = Depends(books)):
     """Download the same filtered, sorted releases returned by the collection API."""
     inventory = [
@@ -492,7 +541,7 @@ def _csv_cell(value):
     return value
 
 
-@app.get("/api/backup.json")
+@app.get("/api/backup.json", tags=["Export & Backup"], summary="Download a JSON backup of user-owned collection data (editor only)")
 def export_backup(request: Request):
     """Download a JSON backup of user-owned data (ownership, notes, custom entries, PDF links)."""
     if not settings.can_edit(request):
@@ -509,7 +558,7 @@ def export_backup(request: Request):
     )
 
 
-@app.post("/api/backup/import")
+@app.post("/api/backup/import", tags=["Export & Backup"], summary="Restore or merge a JSON backup into the collection")
 async def import_backup(file: UploadFile = File(...)):
     """Restore/merge a JSON user-data backup into the current collection."""
     raw = await file.read(backup.MAX_IMPORT_BYTES + 1)
@@ -525,7 +574,7 @@ async def import_backup(file: UploadFile = File(...)):
         raise HTTPException(422, str(exc)) from exc
 
 
-@app.get("/api/works/{work_id}")
+@app.get("/api/works/{work_id}", tags=["Collection"], summary="Get full details, releases, box-set contents, and series siblings for a book")
 def get_work(work_id: str, request: Request):
     out = work_detail(work_id)
     if not settings.can_edit(request):
@@ -596,7 +645,7 @@ def work_detail(work_id: str):
     return out
 
 
-@app.get("/api/boxsets")
+@app.get("/api/boxsets", tags=["Collection"], summary="List books eligible to act as a parent box set")
 def boxsets():
     """Works that can hold other books (anything not itself inside a set)."""
     with db.connect() as conn:
@@ -680,7 +729,7 @@ class PdfIn(BaseModel):
     library_path: str | None = None
 
 
-@app.post("/api/works", status_code=201)
+@app.post("/api/works", status_code=201, tags=["Books & Releases"], summary="Create a custom book with its initial release")
 def create_work(body: NewWork):
     _check_enum(body.edition, db.EDITIONS, "edition")
     _check_enum(body.book_type, db.BOOK_TYPES, "book type")
@@ -714,7 +763,7 @@ def create_work(body: NewWork):
     return work_detail(wid)
 
 
-@app.patch("/api/works/{work_id}")
+@app.patch("/api/works/{work_id}", tags=["Books & Releases"], summary="Update a book (and optionally its shelf-default release)")
 def update_work(work_id: str, body: WorkUpdate):
     _check_enum(body.edition, db.EDITIONS, "edition")
     _check_enum(body.book_type, db.BOOK_TYPES, "book type")
@@ -784,7 +833,7 @@ class BulkIn(BaseModel):
     release: BulkRelease | None = None
 
 
-@app.post("/api/bulk")
+@app.post("/api/bulk", tags=["Books & Releases"], summary="Apply a bulk edit to multiple books or releases in one transaction")
 def bulk_update(body: BulkIn):
     """Apply the same change to many books at once, all-or-nothing."""
     wf = body.work.model_dump(exclude_unset=True) if body.work else {}
@@ -818,7 +867,7 @@ def bulk_update(body: BulkIn):
     return {"works": len(body.work_ids) if wf else 0, "releases": len(body.release_ids) if rf else 0}
 
 
-@app.delete("/api/works/{work_id}", status_code=204)
+@app.delete("/api/works/{work_id}", status_code=204, tags=["Books & Releases"], summary="Delete a book and record catalog deletion")
 def delete_work(work_id: str):
     with db.connect() as conn:
         conn.execute(
@@ -833,7 +882,7 @@ def delete_work(work_id: str):
         conn.execute("DELETE FROM work WHERE id = ?", (work_id,))
 
 
-@app.post("/api/works/{work_id}/releases", status_code=201)
+@app.post("/api/works/{work_id}/releases", status_code=201, tags=["Books & Releases"], summary="Add a new printing/release to an existing book")
 def create_release(work_id: str, body: ReleaseIn):
     _check_enum(body.release_kind, db.RELEASE_KINDS, "release kind")
     with db.connect() as conn:
@@ -857,7 +906,7 @@ def create_release(work_id: str, body: ReleaseIn):
     return work_detail(work_id)
 
 
-@app.patch("/api/releases/{release_id}")
+@app.patch("/api/releases/{release_id}", tags=["Books & Releases"], summary="Update a printing's metadata, ownership flags, or shelf-default status")
 def update_release(release_id: str, body: ReleaseIn):
     _check_enum(body.release_kind, db.RELEASE_KINDS, "release kind")
     fields = body.model_dump(exclude_unset=True)
@@ -878,7 +927,7 @@ def update_release(release_id: str, body: ReleaseIn):
     return work_detail(rel["work_id"])
 
 
-@app.delete("/api/releases/{release_id}")
+@app.delete("/api/releases/{release_id}", tags=["Books & Releases"], summary="Delete a printing (requires at least one other printing on the book)")
 def delete_release(release_id: str):
     with db.connect() as conn:
         rel = _get_release(conn, release_id)
@@ -902,7 +951,7 @@ def delete_release(release_id: str):
 
 # ---------------------------------------------------------------- PDFs & covers
 
-@app.get("/api/pdf-library")
+@app.get("/api/pdf-library", tags=["Covers & PDFs"], summary="Browse folders and PDFs inside the configured PDF library (editor only)")
 def browse_pdf_library(request: Request, directory: str = ""):
     if not settings.can_edit(request):
         raise HTTPException(403, "You have read-only access to this collection.")
@@ -928,7 +977,7 @@ def browse_pdf_library(request: Request, directory: str = ""):
     return {"entries": entries}
 
 
-@app.patch("/api/releases/{release_id}/pdf")
+@app.patch("/api/releases/{release_id}/pdf", tags=["Covers & PDFs"], summary="Link or unlink a PDF for a release and render its cover")
 def link_pdf(release_id: str, body: PdfIn):
     if body.library_path is not None:
         if body.path is not None or not body.library_path:
@@ -1056,7 +1105,7 @@ class ImportLinks(BaseModel):
     items: list[ImportLinkItem] = Field(min_length=1, max_length=25)
 
 
-@app.post("/api/pdf-import/scan", status_code=202)
+@app.post("/api/pdf-import/scan", status_code=202, tags=["PDF Library Import"], summary="Start a background scan of the PDF library")
 def scan_pdf_import(_: ImportAccess):
     try:
         return {"generation": pdf_import.start_scan()}
@@ -1064,12 +1113,12 @@ def scan_pdf_import(_: ImportAccess):
         raise HTTPException(exc.status, str(exc)) from exc
 
 
-@app.get("/api/pdf-import")
+@app.get("/api/pdf-import", tags=["PDF Library Import"], summary="Get current PDF library scan status and tier counts")
 def pdf_import_status(_: ImportAccess):
     return pdf_import.status()
 
 
-@app.get("/api/pdf-import/files")
+@app.get("/api/pdf-import/files", tags=["PDF Library Import"], summary="List scanned library PDFs by match tier")
 def pdf_import_files(
     _: ImportAccess, tier: Literal["all", "ready", "review", "none", "ignored"] = "ready",
     q: str = Query("", max_length=256), offset: int = Query(0, ge=0), limit: int = Query(30, ge=1, le=50),
@@ -1077,7 +1126,7 @@ def pdf_import_files(
     return pdf_import.list_files(tier, q, offset, limit)
 
 
-@app.patch("/api/pdf-import/files", status_code=204)
+@app.patch("/api/pdf-import/files", status_code=204, tags=["PDF Library Import"], summary="Save review decisions (choose printing, ignore, or restore)")
 def decide_pdf_import(_: ImportAccess, body: ImportDecision):
     try:
         pdf_import.decide(body.generation, body.paths, body.action, body.release_id)
@@ -1086,7 +1135,7 @@ def decide_pdf_import(_: ImportAccess, body: ImportDecision):
     return Response(status_code=204)
 
 
-@app.post("/api/pdf-import/link")
+@app.post("/api/pdf-import/link", tags=["PDF Library Import"], summary="Link approved PDF matches to their releases")
 def link_pdf_import(_: ImportAccess, body: ImportLinks):
     results = []
     identities: dict[str, pdf_import.Identity | None] = {}
@@ -1105,7 +1154,7 @@ def link_pdf_import(_: ImportAccess, body: ImportLinks):
     return {"results": results}
 
 
-@app.get("/api/pdf-import/preview")
+@app.get("/api/pdf-import/preview", tags=["PDF Library Import"], summary="Render page 1 JPEG preview for a scanned library PDF")
 def preview_pdf_import(_: ImportAccess, path: str):
     try:
         source, _ = pdf_import.reviewed_file(path)
@@ -1118,7 +1167,7 @@ def preview_pdf_import(_: ImportAccess, path: str):
         raise HTTPException(422, "First page could not be previewed") from exc
 
 
-@app.get("/api/pdf-import/file")
+@app.get("/api/pdf-import/file", tags=["PDF Library Import"], summary="Serve a scanned library PDF inline for review")
 def open_pdf_import(_: ImportAccess, path: str):
     try:
         source, info = pdf_import.reviewed_file(path)
@@ -1128,7 +1177,7 @@ def open_pdf_import(_: ImportAccess, path: str):
                         content_disposition_type="inline", stat_result=info)
 
 
-@app.post("/api/releases/{release_id}/cover")
+@app.post("/api/releases/{release_id}/cover", tags=["Covers & PDFs"], summary="Upload a custom cover image (PNG, JPEG, or WebP) for a release")
 async def upload_cover(release_id: str, file: UploadFile = File(...)):
     data = await file.read(covers.MAX_UPLOAD_BYTES + 1)
     with db.connect() as conn:
@@ -1141,7 +1190,7 @@ async def upload_cover(release_id: str, file: UploadFile = File(...)):
     return work_detail(rel["work_id"])
 
 
-@app.delete("/api/releases/{release_id}/cover")
+@app.delete("/api/releases/{release_id}/cover", tags=["Covers & PDFs"], summary="Reset a release cover back to its linked PDF's first page (or none)")
 def reset_cover(release_id: str):
     """Drop an uploaded cover and fall back to the PDF's first page (if linked)."""
     with db.connect() as conn:
@@ -1158,7 +1207,7 @@ def reset_cover(release_id: str):
     return work_detail(rel["work_id"])
 
 
-@app.get("/pdf/{release_id}")
+@app.get("/pdf/{release_id}", tags=["Covers & PDFs"], summary="Serve a release's linked PDF inline")
 def serve_pdf(release_id: str):
     with db.connect() as conn:
         rel = _get_release(conn, release_id)
@@ -1180,7 +1229,7 @@ def serve_pdf(release_id: str):
     )
 
 
-@app.post("/api/releases/{release_id}/open-external", status_code=204)
+@app.post("/api/releases/{release_id}/open-external", status_code=204, tags=["Covers & PDFs"], summary="Open a linked PDF in the host's default viewer (Windows local only)")
 def open_external(release_id: str):
     with db.connect() as conn:
         rel = _get_release(conn, release_id)
@@ -1192,7 +1241,7 @@ def open_external(release_id: str):
     os.startfile(path)  # type: ignore[attr-defined]
 
 
-@app.get("/covers/{name}")
+@app.get("/covers/{name}", tags=["Covers & PDFs"], summary="Serve a cached preview of a stored cover or brand logo")
 def serve_cover(name: str):
     p = covers.preview_file(name)
     if p is None:

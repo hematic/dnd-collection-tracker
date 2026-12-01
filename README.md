@@ -94,4 +94,5 @@ Then open [http://127.0.0.1:8765](http://127.0.0.1:8765) and put PDFs in `./pdfs
 | [Back up and restore](docs/backup.md) | Backing up the database and covers, and restoring them |
 | [Running without Docker](docs/local.md) | `run.bat` on Windows, or Python on macOS and Linux |
 | [The catalog](docs/catalog.md) | Adding books, how catalog updates treat your data, catalog setting change lists |
+| [API reference](docs/api.md) | Live Scalar (`/api/docs`), ReDoc (`/redoc`), Swagger (`/docs`), OpenAPI schema, and `curl` examples |
 | [Release notes](CHANGELOG.md) | What changed in each version |

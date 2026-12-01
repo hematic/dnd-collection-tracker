@@ -674,6 +674,20 @@ class DatabaseOptimizationTests(unittest.TestCase):
         res = main.update_branding(main.BrandingIn(title=None))
         self.assertIsNone(res["brand_title"])
 
+    def test_openapi_schema_tags_all_routes_and_scalar_docs_renders(self):
+        schema = main.app.openapi()
+        defined_tags = {t["name"] for t in schema["tags"]}
+        for path, methods in schema["paths"].items():
+            for method, op in methods.items():
+                tags = op.get("tags") or []
+                self.assertTrue(tags, f"{method.upper()} {path} is missing an OpenAPI tag")
+                self.assertTrue(set(tags) <= defined_tags, f"{method.upper()} {path} uses unknown tag {tags}")
+                self.assertTrue(op.get("summary"), f"{method.upper()} {path} is missing an OpenAPI summary")
+        resp = main.scalar_docs()
+        html = bytes(resp.body).decode("utf-8")
+        self.assertIn("@scalar/api-reference", html)
+        self.assertIn('data-url="/openapi.json"', html)
+
 
 if __name__ == "__main__":
     unittest.main()

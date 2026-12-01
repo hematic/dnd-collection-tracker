@@ -1,0 +1,49 @@
+# API Reference
+
+← [Back to the README](../README.md) · [Reverse proxy and login](reverse-proxy.md)
+
+The tracker exposes its full HTTP API as an auto-generated OpenAPI 3.1 schema, with three built-in interactive documentation views on every running instance (no extra setup or packages required):
+
+| Path | Viewer | Best for |
+|---|---|---|
+| `/api/docs` | **Scalar** | Modern, searchable interactive API reference with `curl`, Python, and JS examples |
+| `/redoc` | **ReDoc** | Clean three-pane read-only reference |
+| `/docs` | **Swagger UI** | Classic interactive "Try it out" explorer |
+| `/openapi.json` | **OpenAPI 3.1 JSON** | Importing into Postman, Bruno, Insomnia, or code generators |
+
+## Access & authentication
+
+- **Local installs** (`DND_TRACKER_ADMINS` unset): all endpoints can be called without authentication.
+- **Authenticated Docker deployments** (`DND_TRACKER_ADMINS` + `DND_TRACKER_TRUSTED_PROXIES`):
+  - Your reverse proxy handles login and sends `Remote-User` or `Remote-Email` to the app.
+  - All `GET` collection/search endpoints are readable by visitors.
+  - All `POST`, `PATCH`, and `DELETE` endpoints—plus editor-only `GET` endpoints (`/api/backup.json`, `/api/pdf-library`, `/api/pdf-import/*`)—require an identity matching `DND_TRACKER_ADMINS` (otherwise `403`).
+  - Mutating requests with a cross-site `Sec-Fetch-Site` or mismatched `Origin` header are rejected (`403`). Non-browser scripts (`curl`, Python) work normally.
+
+## Endpoint groups
+
+- **Collection** — `/api/meta`, `/api/books`, `/api/works/{work_id}`, `/api/boxsets`
+- **Books & Releases** *(editor)* — `POST/PATCH/DELETE /api/works`, `POST /api/bulk`, `POST/PATCH/DELETE /api/releases`
+- **Covers & PDFs** — `/pdf/{release_id}`, `/covers/{name}`, `PATCH /api/releases/{release_id}/pdf`, `POST/DELETE /api/releases/{release_id}/cover`, `GET /api/pdf-library`
+- **PDF Search & Indexing** — `GET /api/search/pdf`, `GET /api/search/pdf.csv`, `GET/POST /api/pdf-index`, `GET /api/pdf-index/books`, `POST /api/pdf-index/{release_id}/retry`
+- **PDF Library Import** *(editor)* — `/api/pdf-import/scan`, `/api/pdf-import`, `/api/pdf-import/files`, `/api/pdf-import/link`, `/api/pdf-import/preview`, `/api/pdf-import/file`
+- **Export & Backup** — `GET /api/export.csv`, `GET /api/export-view.csv`, `GET /api/backup.json` *(editor)*, `POST /api/backup/import` *(editor)*
+- **Branding** *(editor)* — `PATCH /api/branding`, `POST/DELETE /api/branding/logo`
+
+## Quick examples
+
+```sh
+# List 5e adventures playable at level 5
+curl -s "http://127.0.0.1:8765/api/books?edition=5e+(2014)&type=Adventure&level_min=5&level_max=5" | jq '.[].title'
+
+# Mark a release as physically owned (editor)
+curl -X PATCH http://127.0.0.1:8765/api/releases/1e-phb--orig \
+  -H "Content-Type: application/json" \
+  -d '{"owned_physical": true}'
+
+# Download a JSON backup of user-owned data (editor)
+curl -fLOJ http://127.0.0.1:8765/api/backup.json
+
+# Start PDF indexing for any unindexed linked PDFs (editor)
+curl -X POST "http://127.0.0.1:8765/api/pdf-index?mode=all"
+```
