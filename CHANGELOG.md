@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.9.1] - 2026-12-01
+
+### Changed
+- Moving or renaming PDFs in your library and relinking them no longer throws away their search index or cover.
+
 ## [1.9.0] - 2026-12-01
 
 ### Added
