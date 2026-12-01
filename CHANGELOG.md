@@ -2,6 +2,12 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [1.8.1] - 2026-11-30
+
+### Changed
+- Trimmed catalog series from 179 down to 63 major story arcs, trilogies, and numbered multi-volume reference lines (380 books), dropping small 2-book pairings and loose product groupings.
+- Replaced the long sidebar Series checklist with a compact, searchable dropdown (`All series — type to search…`).
+
 ## [1.8.0] - 2026-11-30
 
 ### Added
