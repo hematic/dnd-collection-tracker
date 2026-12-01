@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.0.1] - 2026-12-01
+
+### Fixed
+- **Has No Linked PDF** now excludes a box set once every book inside it has a linked PDF (or the box itself does), while keeping it listed if any contained book is still missing a PDF. **Has linked PDF** now also matches box sets whose contained books have linked PDFs.
+
 ## [2.0.0] - 2026-12-01
 
 ### Added
