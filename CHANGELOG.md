@@ -2,6 +2,14 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.0.0] - 2026-12-01
+
+### Added
+- Interactive **Scalar** API documentation at `/api/docs` (alongside ReDoc at `/redoc`, Swagger UI at `/docs`, and OpenAPI 3.1 JSON at `/openapi.json`), with all endpoints organized into 7 tagged groups and a new [API reference guide](docs/api.md) linked from the in-app Help dialog.
+
+### Changed
+- Updated [README.md](README.md) and documentation with current catalog counts (1,344 books and sets across 1,478 releases) and recent features.
+
 ## [1.9.1] - 2026-12-01
 
 ### Changed
