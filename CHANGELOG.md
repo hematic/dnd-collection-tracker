@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.3.1] - 2026-12-02
+
+### Changed
+- Backfilled **438 additional catalog page counts** (401 top-level books and 37 box-set child books), bringing catalog page-count coverage to **1,258 / 1,344 works (93.6%)**.
+
 ## [2.3.0] - 2026-12-02
 
 ### Added
