@@ -2,6 +2,25 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.1.0] - 2026-12-01
+
+### Added
+- **PDF link health check** (`Check PDF links` under **Export & Backup**, editors only): audits all linked PDFs for missing/unreadable files and duplicate targets, with one-click navigation to each book and quick unlinking.
+- **Per-book PDF page bookmarks**: save named page bookmarks on any linked PDF in the book details drawer (`+ Bookmark`) and jump straight to `#page=N`; bookmarks are included in JSON backups.
+- **PDF Search filters for Book Type and Setting** (in addition to Edition), also applied to PDF Search CSV exports.
+- **Series order** sort option in the Sort menu, automatically selected when filtering by a series.
+- **Bulk edit support for Series, Levels (min–max), and Module** in Select mode.
+
+### Changed
+- Added gzip HTTP compression (`GZipMiddleware`) for large API/CSV responses, batched non-OCR PDF indexer page writes, consolidated `/api/meta` into one read-only SQLite connection, added SQLite filter indexes, cached `index.html` asset stamping, reduced JSON parsing in PDF Import status/filtering, and eliminated quadratic DOM queries during Shift-click range selection.
+
+### Security
+- Enforced `.pdf` file extensions across `local_path`, JSON backup restore, `serve_pdf`, and `open_external`.
+- Pinned `@scalar/api-reference@1.86.1` with a `sha384` Subresource Integrity hash in `/api/docs`.
+- Added `Content-Security-Policy` headers across app pages (with a dynamic `sha256` importmap hash), PDFs, and covers.
+- Capped uploaded and previewed cover images at 40 megapixels before pixel decoding and switched cover saves to atomic writes.
+- Added numeric-range and box-set hierarchy validation to JSON backup restore.
+
 ## [2.0.1] - 2026-12-01
 
 ### Fixed
