@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+import struct
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from threading import Lock
@@ -12,6 +13,7 @@ from . import db
 
 ALLOWED_UPLOAD = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
+MAX_IMAGE_PIXELS = 40_000_000  # 40 MP cap to prevent decompression-bomb OOMs
 COVER_WIDTH = 400  # px; plenty for a shelf thumbnail and the detail drawer
 PREVIEW_MAX_DIMENSION = 840
 PREVIEW_JPEG_QUALITY = 82
@@ -113,10 +115,20 @@ def render_pdf_cover(pdf_path: str) -> bytes:
         return pix.tobytes(output="jpg", jpg_quality=PREVIEW_JPEG_QUALITY)
 
 
+def _atomic_write(target: Path, data: bytes) -> None:
+    with NamedTemporaryFile(dir=target.parent, prefix=f".{target.name}.", suffix=".tmp", delete=False) as tmp:
+        temporary = Path(tmp.name)
+        tmp.write(data)
+    try:
+        temporary.replace(target)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def save_pdf_cover(release_id: str, data: bytes) -> str:
     _clear_existing(release_id)
     name = _safe_name(release_id) + ".jpg"
-    _in_covers_dir(name).write_bytes(data)
+    _atomic_write(_in_covers_dir(name), data)
     _invalidate_version_cache()
     return name
 
@@ -131,6 +143,63 @@ def _matches_image_type(content_type: str, data: bytes) -> bool:
     return False
 
 
+def _image_dimensions(content_type: str, data: bytes) -> tuple[int, int] | None:
+    """Read pixel width/height from image headers without decoding pixel data."""
+    if content_type == "image/png":
+        if len(data) >= 24 and data[12:16] == b"IHDR":
+            w, h = struct.unpack(">II", data[16:24])
+            return (w, h) if w > 0 and h > 0 else None
+        return None
+    if content_type == "image/jpeg":
+        i = 2
+        n = len(data)
+        while i + 4 <= n:
+            if data[i] != 0xFF:
+                return None
+            while i < n and data[i] == 0xFF:
+                i += 1
+            if i >= n:
+                return None
+            marker = data[i]
+            i += 1
+            if marker in (0xD8, 0xD9, 0x01) or 0xD0 <= marker <= 0xD7:
+                continue
+            if i + 2 > n:
+                return None
+            seg_len = struct.unpack(">H", data[i:i + 2])[0]
+            if seg_len < 2 or i + seg_len > n:
+                return None
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                if seg_len >= 7:
+                    h, w = struct.unpack(">HH", data[i + 3:i + 7])
+                    return (w, h) if w > 0 and h > 0 else None
+                return None
+            i += seg_len
+        return None
+    if content_type == "image/webp":
+        if len(data) < 30:
+            return None
+        chunk = data[12:16]
+        if chunk == b"VP8 " and len(data) >= 30:
+            w, h = struct.unpack("<HH", data[26:30])
+            return (w & 0x3FFF, h & 0x3FFF) if (w & 0x3FFF) and (h & 0x3FFF) else None
+        if chunk == b"VP8L" and len(data) >= 25:
+            bits = struct.unpack("<I", data[21:25])[0]
+            return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+        if chunk == b"VP8X" and len(data) >= 30:
+            w = 1 + int.from_bytes(data[24:27], "little")
+            h = 1 + int.from_bytes(data[27:30], "little")
+            return w, h
+        return None
+    return None
+
+
+def _check_image_dimensions(content_type: str, data: bytes) -> None:
+    dims = _image_dimensions(content_type, data)
+    if dims is not None and dims[0] * dims[1] > MAX_IMAGE_PIXELS:
+        raise ValueError("Image dimensions are too large (maximum 40 megapixels)")
+
+
 def save_upload(release_id: str, content_type: str, data: bytes) -> str:
     ext = ALLOWED_UPLOAD.get(content_type)
     if not ext:
@@ -139,9 +208,10 @@ def save_upload(release_id: str, content_type: str, data: bytes) -> str:
         raise ValueError("Image is larger than 15 MB")
     if not _matches_image_type(content_type, data):
         raise ValueError("File contents do not match a valid PNG, JPEG or WebP image")
+    _check_image_dimensions(content_type, data)
     _clear_existing(release_id)
     name = _safe_name(release_id) + ext
-    _in_covers_dir(name).write_bytes(data)
+    _atomic_write(_in_covers_dir(name), data)
     _invalidate_version_cache()
     return name
 
@@ -180,6 +250,16 @@ def preview_file(name: str) -> Path | None:
 
 def _render_preview(source: Path) -> Path:
     import pymupdf  # imported lazily so the app still starts if it is missing
+
+    ext_to_mime = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
+    mime = ext_to_mime.get(source.suffix.lower())
+    if mime:
+        with source.open("rb") as fh:
+            header = fh.read(65536)
+        dims = _image_dimensions(mime, header)
+        if dims is not None and dims[0] * dims[1] > MAX_IMAGE_PIXELS:
+            logger.warning("Skipping preview for oversized cover %s (%dx%d)", source.name, dims[0], dims[1])
+            return source
 
     pix = pymupdf.Pixmap(str(source))
     has_alpha = bool(pix.alpha)

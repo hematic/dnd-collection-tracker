@@ -89,6 +89,13 @@ class CoverFileTests(unittest.TestCase):
             self.skipTest("Creating symlinks is not permitted here")
         self.assertIsNone(covers.cover_file("escape.jpg"))
 
+    def test_rejects_oversized_pixel_dimensions_before_decoding(self):
+        import struct
+        # Minimal PNG header claiming 20000 x 20000 pixels (400 MP > 40 MP cap).
+        bomb = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 20000, 20000) + b"\x00" * 10
+        with self.assertRaisesRegex(ValueError, "40 megapixels"):
+            covers.save_upload("2e-phb--orig", "image/png", bomb)
+
     def test_cover_version_caches_directory_scan_and_updates_on_change(self):
         self.assertEqual(covers.cover_version("missing.jpg"), "0")
         name = covers.save_upload("2e-dmg--orig", "image/jpeg", b"\xff\xd8\xffabc")

@@ -642,6 +642,16 @@ class DatabaseOptimizationTests(unittest.TestCase):
         self.assertEqual(same_origin.headers["X-Content-Type-Options"], "nosniff")
         self.assertEqual(same_origin.headers["Referrer-Policy"], "same-origin")
         self.assertEqual(same_origin.headers["X-Frame-Options"], "SAMEORIGIN")
+        self.assertIn("default-src 'self'", same_origin.headers["Content-Security-Policy"])
+
+        index_resp = main.index()
+        self.assertIn("script-src 'self' 'sha256-", index_resp.headers["Content-Security-Policy"])
+
+        docs_resp = main.scalar_docs()
+        docs_html = bytes(docs_resp.body).decode("utf-8")
+        self.assertIn(f"@scalar/api-reference@{main.SCALAR_VERSION}/dist/browser/standalone.js", docs_html)
+        self.assertIn(f'integrity="{main.SCALAR_SRI}"', docs_html)
+        self.assertIn('crossorigin="anonymous"', docs_html)
 
     def test_work_detail_returns_ordered_series_siblings(self):
         with db.connect() as conn:

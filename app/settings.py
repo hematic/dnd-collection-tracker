@@ -117,6 +117,8 @@ def local_path(stored: str) -> Path | None:
             break
     else:
         path = Path(stored)
+    if path.suffix.lower() != ".pdf":
+        return None
     if not PDF_ROOT:
         return path
     try:

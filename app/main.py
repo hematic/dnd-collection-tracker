@@ -1,6 +1,7 @@
 """FastAPI app: JSON API + static UI. Run with `python -m app` (see run.bat)."""
 from __future__ import annotations
 
+import base64
 import csv
 import hashlib
 import json
@@ -97,6 +98,11 @@ async def _read_only_guard(request: Request, call_next):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "same-origin")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    if request.url.path not in ("/api/docs", "/docs", "/redoc"):
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'",
+        )
     if request.url.path.startswith("/api/pdf-import"):
         response.headers["Cache-Control"] = "private, no-store"
     return response
@@ -164,10 +170,15 @@ def changelog():
     )
 
 
+SCALAR_VERSION = "1.86.1"
+SCALAR_CDN_URL = f"https://cdn.jsdelivr.net/npm/@scalar/api-reference@{SCALAR_VERSION}/dist/browser/standalone.js"
+SCALAR_SRI = "sha384-v1p/+OBXCeOjkLrNN8uhg7ZOlv9i0cnHZzvLyo2n6tk/P+xsqdL3Lqj89PT3V1Ly"
+
+
 @app.get("/api/docs", include_in_schema=False)
 def scalar_docs():
     """Interactive Scalar API reference backed by FastAPI's /openapi.json."""
-    html = """<!doctype html>
+    html = f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -176,11 +187,26 @@ def scalar_docs():
 </head>
 <body>
   <script id="api-reference" data-url="/openapi.json"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+  <script src="{SCALAR_CDN_URL}" integrity="{SCALAR_SRI}" crossorigin="anonymous"></script>
 </body>
 </html>
 """
-    return Response(html, media_type="text/html", headers={"Cache-Control": "no-cache"})
+    return Response(
+        html,
+        media_type="text/html",
+        headers={
+            "Cache-Control": "no-cache",
+            "Content-Security-Policy": (
+                "default-src 'self'; "
+                "script-src 'self' https://cdn.jsdelivr.net; "
+                "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "font-src 'self' data: https://cdn.jsdelivr.net; "
+                "img-src 'self' data:; "
+                "connect-src 'self'; "
+                "object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
+            ),
+        },
+    )
 
 
 @app.get("/api/meta", tags=["Collection"], summary="Get app metadata, filter choices, and branding")
@@ -1004,6 +1030,8 @@ def _set_release_pdf(
             validate(conn, False)
         index = _index_identity(conn, release_id)
     if raw:
+        if not raw.startswith(settings.LIBRARY_PREFIX) and Path(raw.replace("\\", "/")).suffix.lower() != ".pdf":
+            raise HTTPException(422, "That file is not a .pdf")
         p = settings.local_path(raw)
         if p is None:
             raise HTTPException(422, "Select a valid PDF inside the configured library")
@@ -1161,7 +1189,11 @@ def preview_pdf_import(_: ImportAccess, path: str):
     except pdf_import.ImportErrorState as exc:
         raise HTTPException(exc.status, str(exc)) from exc
     try:
-        return Response(covers.render_pdf_cover(str(source)), media_type="image/jpeg")
+        return Response(
+            covers.render_pdf_cover(str(source)),
+            media_type="image/jpeg",
+            headers={"Content-Security-Policy": "default-src 'none'; frame-ancestors 'self'"},
+        )
     except (RuntimeError, ValueError, OSError) as exc:
         logger.info("Could not render library PDF preview for %r: %s", path, exc)
         raise HTTPException(422, "First page could not be previewed") from exc
@@ -1173,8 +1205,14 @@ def open_pdf_import(_: ImportAccess, path: str):
         source, info = pdf_import.reviewed_file(path)
     except pdf_import.ImportErrorState as exc:
         raise HTTPException(exc.status, str(exc)) from exc
-    return FileResponse(source, media_type="application/pdf", filename=source.name,
-                        content_disposition_type="inline", stat_result=info)
+    return FileResponse(
+        source,
+        media_type="application/pdf",
+        filename=source.name,
+        content_disposition_type="inline",
+        stat_result=info,
+        headers={"Content-Security-Policy": "default-src 'none'; object-src 'self'; frame-ancestors 'self'"},
+    )
 
 
 @app.post("/api/releases/{release_id}/cover", tags=["Covers & PDFs"], summary="Upload a custom cover image (PNG, JPEG, or WebP) for a release")
@@ -1212,7 +1250,7 @@ def serve_pdf(release_id: str):
     with db.connect() as conn:
         rel = _get_release(conn, release_id)
     path = rel["pdf_path"] and settings.local_path(rel["pdf_path"])
-    if not path:
+    if not path or path.suffix.lower() != ".pdf":
         raise HTTPException(404, "No PDF linked, or the linked file has moved")
     try:
         file_stat = path.stat()
@@ -1226,6 +1264,7 @@ def serve_pdf(release_id: str):
         filename=Path(path).name,
         content_disposition_type="inline",
         stat_result=file_stat,
+        headers={"Content-Security-Policy": "default-src 'none'; object-src 'self'; frame-ancestors 'self'"},
     )
 
 
@@ -1234,7 +1273,7 @@ def open_external(release_id: str):
     with db.connect() as conn:
         rel = _get_release(conn, release_id)
     path = rel["pdf_path"] and settings.local_path(rel["pdf_path"])
-    if not path or not path.is_file():
+    if not path or path.suffix.lower() != ".pdf" or not path.is_file():
         raise HTTPException(404, "No PDF linked, or the linked file has moved")
     if not hasattr(os, "startfile"):
         raise HTTPException(501, "Opening in an external app is only supported on Windows")
@@ -1248,7 +1287,10 @@ def serve_cover(name: str):
         raise HTTPException(404)
     return FileResponse(
         p,
-        headers={"Cache-Control": "private, max-age=31536000, immutable"},
+        headers={
+            "Cache-Control": "private, max-age=31536000, immutable",
+            "Content-Security-Policy": "default-src 'none'; frame-ancestors 'self'",
+        },
     )
 
 
@@ -1281,11 +1323,18 @@ def index():
     """
     v = _asset_version()
     modules = {f"./{p.name}": f"./{p.name}?v={v}" for p in sorted(STATIC_DIR.glob("*.js"))}
-    import_map = f'<script type="importmap">{json.dumps({"imports": modules})}</script>\n  '
+    import_map_json = json.dumps({"imports": modules})
+    import_map_hash = base64.b64encode(hashlib.sha256(import_map_json.encode()).digest()).decode()
+    import_map = f'<script type="importmap">{import_map_json}</script>\n  '
     html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
     html = html.replace('href="styles.css"', f'href="styles.css?v={v}"')
     html = html.replace('<script type="module" src="app.js">', f'{import_map}<script type="module" src="app.js?v={v}">')
-    return Response(html, media_type="text/html", headers={"Cache-Control": "no-cache"})
+    csp = (
+        f"default-src 'self'; script-src 'self' 'sha256-{import_map_hash}'; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
+    )
+    return Response(html, media_type="text/html", headers={"Cache-Control": "no-cache", "Content-Security-Policy": csp})
 
 
 app.mount("/", NoCacheStatic(directory=STATIC_DIR, html=True), name="static")

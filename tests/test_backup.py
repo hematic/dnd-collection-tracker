@@ -148,10 +148,42 @@ class BackupExportImportTests(unittest.TestCase):
             {"format": "other", "version": 1},
             {"format": backup.FORMAT, "version": 999},
             {"format": backup.FORMAT, "version": 1, "works": [{"id": "x", "source": "user", "title": "T", "edition": "Bad", "book_type": "Other"}]},
+            {"format": backup.FORMAT, "version": 1, "works": [{"id": "x", "source": "user", "title": "T", "edition": "Other", "book_type": "Other", "level_min": 5, "level_max": 3}]},
+            {"format": backup.FORMAT, "version": 1, "works": [{"id": "x", "source": "user", "title": "T", "edition": "Other", "book_type": "Other", "series_order": 1}]},
+            {"format": backup.FORMAT, "version": 1, "works": [{"id": "x", "source": "user", "title": "T", "edition": "Other", "book_type": "Other", "first_year": True}]},
         ):
             with self.subTest(bad=bad):
                 with self.assertRaises(ValueError):
                     backup.import_user_data(bad)
+
+    def test_import_rejects_non_pdf_paths_even_without_pdf_root_and_prevents_nested_boxes(self):
+        payload = {
+            "format": backup.FORMAT,
+            "version": backup.VERSION,
+            "works": [
+                {"id": "box-a", "source": "user", "title": "Box A", "edition": "Other", "book_type": "Boxed Set"},
+                {"id": "box-b", "source": "user", "title": "Box B", "edition": "Other", "book_type": "Boxed Set", "parent_id": "box-a"},
+                {"id": "box-c", "source": "user", "title": "Box C", "edition": "Other", "book_type": "Sourcebook", "parent_id": "box-b"},
+            ],
+            "releases": [
+                {
+                    "id": "cat-book--orig",
+                    "work_id": "cat-book",
+                    "source": "catalog",
+                    "is_primary": 1,
+                    "owned_physical": 0,
+                    "owned_pdf": 1,
+                    "pdf_path": "C:\\Windows\\System32\\calc.exe",
+                    "notes": None,
+                }
+            ],
+            "deletions": [],
+        }
+        with patch.object(settings, "PDF_ROOT", None), patch.object(settings, "PDF_MAP", []):
+            summary = backup.import_user_data(payload)
+        self.assertEqual(summary["skipped_pdf_paths"], 1)
+        self.assertIsNone(main.work_detail("cat-book")["releases"][0]["pdf_path"])
+        self.assertIsNone(main.work_detail("box-c")["parent_id"])
 
     def test_export_endpoint_requires_editor_access(self):
         request = Request({"type": "http", "method": "GET", "path": "/api/backup.json", "headers": []})

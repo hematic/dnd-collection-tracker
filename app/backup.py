@@ -90,6 +90,14 @@ def export_user_data() -> dict[str, Any]:
     }
 
 
+def _check_opt_int(value: Any, name: str, lo: int, hi: int, ctx: str) -> int | None:
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or not (lo <= value <= hi):
+        raise ValueError(f"Invalid {name} {value!r} for {ctx}")
+    return value
+
+
 def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict]]:
     if not isinstance(payload, dict):
         raise ValueError("Backup file must contain a JSON object")
@@ -108,12 +116,24 @@ def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict]]
         if not isinstance(w, dict) or not isinstance(w.get("id"), str) or not w["id"].strip():
             raise ValueError("Every work entry must have a non-empty string id")
         if w.get("source") == "user":
+            ctx = f"work {w['id']!r}"
             if not isinstance(w.get("title"), str) or not w["title"].strip():
                 raise ValueError(f"Work {w['id']!r} is missing a title")
             if w.get("edition") not in db.EDITIONS:
-                raise ValueError(f"Unknown edition {w.get('edition')!r} for work {w['id']!r}")
+                raise ValueError(f"Unknown edition {w.get('edition')!r} for {ctx}")
             if w.get("book_type") not in db.BOOK_TYPES:
-                raise ValueError(f"Unknown book type {w.get('book_type')!r} for work {w['id']!r}")
+                raise ValueError(f"Unknown book type {w.get('book_type')!r} for {ctx}")
+            _check_opt_int(w.get("first_year"), "first_year", 1900, 2100, ctx)
+            lmin = _check_opt_int(w.get("level_min"), "level_min", 0, 50, ctx)
+            lmax = _check_opt_int(w.get("level_max"), "level_max", 0, 50, ctx)
+            if lmax is not None and lmin is None:
+                raise ValueError(f"level_max requires level_min for {ctx}")
+            if lmin is not None and lmax is not None and lmax < lmin:
+                raise ValueError(f"level_max must be >= level_min for {ctx}")
+            sorder = _check_opt_int(w.get("series_order"), "series_order", 1, 999, ctx)
+            series = w.get("series")
+            if sorder is not None and (not isinstance(series, str) or not series.strip()):
+                raise ValueError(f"series_order requires a series name for {ctx}")
 
     for r in releases:
         if (
@@ -128,6 +148,7 @@ def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict]]
             kind = r.get("release_kind") or "Original"
             if kind not in db.RELEASE_KINDS:
                 raise ValueError(f"Unknown release kind {kind!r} for release {r['id']!r}")
+            _check_opt_int(r.get("year"), "year", 1900, 2100, f"release {r['id']!r}")
 
     for d in deletions:
         if (
@@ -142,13 +163,21 @@ def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict]]
 
 
 def _safe_pdf_path(raw: Any) -> tuple[str | None, bool]:
-    """Return (stored_path, skipped). Rejects paths outside PDF_ROOT when a library is configured."""
+    """Return (stored_path, skipped). Rejects non-PDF paths and paths outside PDF_ROOT."""
     if not raw or not isinstance(raw, str):
         return None, False
     raw = raw.strip()
     if not raw:
         return None, False
-    if settings.PDF_ROOT and settings.local_path(raw) is None:
+    if raw.startswith(settings.LIBRARY_PREFIX) and not settings.PDF_ROOT:
+        rel = raw[len(settings.LIBRARY_PREFIX):]
+        parts = rel.split("/") if rel else []
+        if not parts or any(p in ("", ".", "..") or "\\" in p or ":" in p or "\0" in p for p in parts):
+            return None, True
+        if not parts[-1].lower().endswith(".pdf"):
+            return None, True
+        return raw, False
+    if settings.local_path(raw) is None:
         return None, True
     return raw, False
 
@@ -174,10 +203,16 @@ def import_user_data(payload: Any) -> dict[str, int]:
             wid = resolve_work(w["id"])
             if w.get("source") == "user":
                 parent_id = resolve_work(w["parent_id"]) if w.get("parent_id") else None
-                if parent_id == wid or (
-                    parent_id and not conn.execute("SELECT 1 FROM work WHERE id = ?", (parent_id,)).fetchone()
-                ):
+                if parent_id == wid:
                     parent_id = None
+                elif parent_id:
+                    parent_row = conn.execute("SELECT parent_id FROM work WHERE id = ?", (parent_id,)).fetchone()
+                    if (
+                        parent_row is None
+                        or parent_row["parent_id"] is not None
+                        or conn.execute("SELECT 1 FROM work WHERE parent_id = ?", (wid,)).fetchone()
+                    ):
+                        parent_id = None
                 conn.execute(
                     """INSERT INTO work (
                            id, title, edition, book_type, first_year, setting, module, level_min, level_max,
