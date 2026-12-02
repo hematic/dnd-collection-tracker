@@ -2,6 +2,14 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.3.0] - 2026-12-02
+
+### Added
+- **Book page counts:** Books now track published page counts (`page_count`), shown in the book details drawer (click to copy), cover hover tooltips, a sortable **Pages** column in Table view, CSV exports, JSON backups, and the Add/Edit book form.
+- **Pages filter & sort:** Added a collapsible **Pages** (`Min – Max`) range filter in the sidebar (with active filter chip and URL-hash persistence) and a **Pages** option in the Sort menu.
+- Populated **820 verified page counts** in `data/catalog.json` from the DriveThruRPG/DMs Guild product API and Open Library ISBNs.
+- **PDF available to buy filter:** Added a **PDF available to buy** checkbox under **My Collection** to list books that have an official PDF store link and aren't yet owned or linked as a PDF (with active filter chip, URL-hash persistence, and filtered CSV export support).
+
 ## [2.2.0] - 2026-12-02
 
 ### Added
