@@ -2,11 +2,11 @@
 
 Every setting is an environment variable. A local install needs none of them. For Docker, put the Compose settings in a `.env` file next to the Compose file, or in your stack manager's environment (Komodo, Portainer).
 
-← [Back to the README](../README.md)
+← [Back to README](../../README.md)
 
 ## Authenticated setup (`docker-compose.yml`)
 
-These are read by [`docker-compose.yml`](../docker-compose.yml). [`.env.example`](../.env.example) lists them with comments.
+These are read by [`docker-compose.yml`](../../docker-compose.yml). [`.env.example`](../../.env.example) lists them with comments.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -23,7 +23,7 @@ These are read by [`docker-compose.yml`](../docker-compose.yml). [`.env.example`
 
 ## Local-only setup (`compose.local.yml`)
 
-[`compose.local.yml`](../compose.local.yml) has no login and needs no settings. These are optional:
+[`compose.local.yml`](../../compose.local.yml) has no login and needs no settings. These are optional:
 
 | Variable | Default | What it does |
 |---|---|---|

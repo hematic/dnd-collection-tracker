@@ -1,13 +1,13 @@
 # Docker hosting
 
-The [Docker Hub image](https://hub.docker.com/r/hematic/dnd-collection-tracker) runs on Linux amd64 and arm64. Each setup runs two containers from the same image: the web app and the OCR worker that indexes PDFs for [PDF search](../README.md#search-inside-your-pdfs).
+The [Docker Hub image](https://hub.docker.com/r/hematic/dnd-collection-tracker) runs on Linux amd64 and arm64. Each setup runs two containers from the same image: the web app and the OCR worker that indexes PDFs for [PDF search](../guide/pdf-search.md).
 
-← [Back to the README](../README.md) · [Configuration reference](configuration.md) · [Reverse proxy and login](reverse-proxy.md) · [Back up and restore](backup.md)
+← [Back to README](../../README.md) · [Configuration reference](configuration.md) · [Reverse proxy and login](reverse-proxy.md) · [Back up and restore](backup.md)
 
 | Setup | Compose file | Login | For |
 |---|---|---|---|
-| [Local only](#local-only) | [`compose.local.yml`](../compose.local.yml) | None | One person on their own computer |
-| [Authenticated](#authenticated-setup) | [`docker-compose.yml`](../docker-compose.yml) | From your reverse proxy | A server shared with a group, or access from outside your network |
+| [Local only](#local-only) | [`compose.local.yml`](../../compose.local.yml) | None | One person on their own computer |
+| [Authenticated](#authenticated-setup) | [`docker-compose.yml`](../../docker-compose.yml) | From your reverse proxy | A server shared with a group, or access from outside your network |
 
 ## Local only
 
@@ -32,7 +32,7 @@ Put the app behind a reverse proxy that handles login, as described in [Reverse 
 
 The database and covers live in `DND_DATA_DIR`, mounted at `/data`. Keep it on the host's local disk, not a network share. The PDF library in `DND_PDF_DIR` (default `/mnt/dnd/Books`) is mounted read-only at `/pdfs` in both containers. Every setting is listed in the [configuration reference](configuration.md).
 
-1. Download `docker-compose.yml` and `tracker.env.example` from the [GitHub release](https://github.com/hematic/dnd-collection-tracker/releases) you want to install. Rename `tracker.env.example` to `.env` to use that release's pinned image. From a source checkout, use [`.env.example`](../.env.example) instead.
+1. Download `docker-compose.yml` and `tracker.env.example` from the [GitHub release](https://github.com/hematic/dnd-collection-tracker/releases) you want to install. Rename `tracker.env.example` to `.env` to use that release's pinned image. From a source checkout, use [`.env.example`](../../.env.example) instead.
 2. In `.env`, set `DND_DATA_DIR`, `DND_PDF_DIR`, the editors in `DND_TRACKER_ADMINS`, and your proxy's IP in `DND_TRACKER_TRUSTED_PROXIES`.
 3. Create `DND_DATA_DIR` and give `PUID:PGID` write access. If moving an existing collection, stop the old app and copy its database and covers there. If existing links use a Windows or NAS path, set [`DND_TRACKER_PDF_MAP`](configuration.md#dnd_tracker_pdf_map). New installs can leave the mapping blank and use **Browse PDF library** to pick files from `DND_PDF_DIR`.
 4. Route your proxy to `DND_PORT` (default `8765`) and set up the login as described in [Reverse proxy and login](reverse-proxy.md).
@@ -44,7 +44,7 @@ The database and covers live in `DND_DATA_DIR`, mounted at `/data`. Keep it on t
 
 [Back up first](backup.md). Then change `DND_TRACKER_IMAGE` to the new `X.Y.Z` tag and run `docker compose pull && docker compose up -d`. For the local setup, add `-f compose.local.yml` to both commands.
 
-`latest` follows the newest stable release. Pin a numbered tag to control when you upgrade. [Release notes](../CHANGELOG.md) say when a release changes the Compose files; download the new ones from that release, because pulling the image doesn't update them.
+`latest` follows the newest stable release. Pin a numbered tag to control when you upgrade. [Release notes](../../CHANGELOG.md) say when a release changes the Compose files; download the new ones from that release, because pulling the image doesn't update them.
 
 To roll back, run the old image with the backup taken before the upgrade. Don't open an upgraded database with an older image.
 

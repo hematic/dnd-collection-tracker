@@ -29,7 +29,7 @@ User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 ## [2.0.0] - 2026-12-01
 
 ### Added
-- Interactive **Scalar** API documentation at `/api/docs` (alongside ReDoc at `/redoc`, Swagger UI at `/docs`, and OpenAPI 3.1 JSON at `/openapi.json`), with all endpoints organized into 7 tagged groups and a new [API reference guide](docs/api.md) linked from the in-app Help dialog.
+- Interactive **Scalar** API documentation at `/api/docs` (alongside ReDoc at `/redoc`, Swagger UI at `/docs`, and OpenAPI 3.1 JSON at `/openapi.json`), with all endpoints organized into 7 tagged groups and a new [API reference guide](docs/reference/api.md) linked from the in-app Help dialog.
 
 ### Changed
 - Updated [README.md](README.md) and documentation with current catalog counts (1,344 books and sets across 1,478 releases) and recent features.
@@ -56,7 +56,7 @@ User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 ## [1.8.2] - 2026-11-30
 
 ### Changed
-- Added clear definitions for all 9 book types in the in-app Help dialog and [docs/catalog.md](docs/catalog.md).
+- Added clear definitions for all 9 book types in the in-app Help dialog and [docs/reference/catalog.md](docs/reference/catalog.md).
 - Reclassified 23 monster-stat-block and lore books (*Libris Mortis*, *Lords of Madness*, *Fiendish Codex I & II*, *Open Grave*, *Demonomicon*, *Fizban's*, *Bigby's*, *Van Richten's Guides*, *Children of the Night*, *Monstrous Arcana*, *Dragons of Faerûn*) as **Monster Book** and aligned 27 descriptions so book types and descriptions match.
 - Fixed type/description mismatches on *Forgotten Realms: Adventures in Faerûn* (`Sourcebook`), *Van Richten's Guide to Ravenloft*, *DL5 Dragons of Mystery* (`Sourcebook`), and *ALQ6 Cities of Bone* (`Boxed Set`).
 
@@ -72,14 +72,14 @@ User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 - Books can now belong to a named **Series** with an optional book number (`series`, `series_order`), editable in the Add/Edit book forms and included in collection search, CSV export, and JSON backup.
 - The book detail drawer shows `Series: <name> (Book N of M)` with a **Filter** pill and a clickable ordered list of every book in the series (with `HC`/`PDF` indicators) so you can jump straight between books in an arc or multi-volume set.
 - Collapsible **Series** filter group with live search in the sidebar, persisted in the URL hash (`#series=...`) with active filter chips.
-- Grouped 751 catalog books across 179 adventure story arcs, trilogies, and multi-volume reference/product series. See [the series list](docs/catalog-series-1.8.0.csv).
+- Grouped 751 catalog books across 179 adventure story arcs, trilogies, and multi-volume reference/product series. See [the series list](docs/reference/catalog-history/catalog-series-1.8.0.csv).
 
 ## [1.7.0] - 2026-11-30
 
 ### Added
 - Adventure books now have a character level range (`Levels`, e.g. `1–3`, `5`, or `12+`) shown in the book details screen (clickable to copy), hover tooltip, Table view, CSV export, and JSON backup, and editable in the Add/Edit book forms.
 - Sidebar **Level** range filter (`From` – `To`, matching any overlapping adventure) and **Level** sort option in the Sort menu and Table view.
-- Populated verified level ranges for 574 catalog adventures across Basic through 5e (2024). See [the level range list](docs/catalog-levels-1.7.0.csv).
+- Populated verified level ranges for 574 catalog adventures across Basic through 5e (2024). See [the level range list](docs/reference/catalog-history/catalog-levels-1.7.0.csv).
 
 ## [1.6.0] - 2026-11-30
 
@@ -127,7 +127,7 @@ User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 - Every catalog book now has a short description in the book detail view. Descriptions come from the catalog and are kept separate from your own notes.
 
 ### Changed
-- Added 262 product codes (mostly Wizards of the Coast item numbers for 3rd Edition to 5th Edition books) and corrected 120 that held a series name such as PHBR1 or S2 instead of the stock number. Also added 8 module numbers and corrected 10 settings, including moving the Oriental Adventures modules to Kara-Tur. See [the change list](docs/catalog-changes-1.4.0.csv).
+- Added 262 product codes (mostly Wizards of the Coast item numbers for 3rd Edition to 5th Edition books) and corrected 120 that held a series name such as PHBR1 or S2 instead of the stock number. Also added 8 module numbers and corrected 10 settings, including moving the Oriental Adventures modules to Kara-Tur. See [the change list](docs/reference/catalog-history/catalog-changes-1.4.0.csv).
 
 ## [1.3.2] - 2026-11-30
 
@@ -200,7 +200,7 @@ User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
 ### Changed
 - Rename the Compose setting `TRAEFIK_IP` to `DND_TRACKER_TRUSTED_PROXIES`. Existing `.env` files keep working: the old name is used when the new one is blank.
-- Split the documentation into guides under [docs/](./docs/), with a new [configuration reference](./docs/configuration.md) and a [reverse proxy guide](./docs/reverse-proxy.md) covering Traefik, Caddy and nginx, including a read-only guest hostname beside a login for editors.
+- Split the documentation into guides under [docs/](./docs/), with a new [configuration reference](./docs/hosting/configuration.md) and a [reverse proxy guide](./docs/hosting/reverse-proxy.md) covering Traefik, Caddy and nginx, including a read-only guest hostname beside a login for editors.
 - Serve cover images only from names the app generates.
 
 ## [1.1.9] - 2026-11-24
@@ -221,7 +221,7 @@ User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 ## [1.1.6] - 2026-11-24
 
 ### Changed
-- Assign a setting to the remaining 185 catalog entries, so every catalog book now has one. See the [complete change list since v1.1.5](./docs/catalog-setting-changes-1.1.6.csv).
+- Assign a setting to the remaining 185 catalog entries, so every catalog book now has one. See the [complete change list since v1.1.5](./docs/reference/catalog-history/catalog-setting-changes-1.1.6.csv).
 - Tag 163 rulebooks, supplements, and generic adventures as Setting Agnostic, including the 3.0/3.5/4e supplements, the 2e Monstrous Arcana and Dungeon Crawl adventures, and the 5e/2024 books not tied to one world.
 - Tag the Cook/Marsh Expert Set, Moldvay Basic Set, Mentzer Rules Sets 1–5, Rules Cyclopedia, AC7, AC9, DMR2, RPGA1, RPGA2, and the Thunder Rift adventure *In the Phantom's Wake* as Mystara, following the [Vaults of Pandius product index](https://pandius.ix.iq.pl/prodlist.html).
 - Add the **Historical Earth** setting for the six 2e historical campaign sourcebooks (Vikings, Celts, Charlemagne's Paladins, The Glory of Rome, The Crusades, Age of Heroes).
@@ -230,7 +230,7 @@ User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 ## [1.1.5] - 2026-11-24
 
 ### Changed
-- Update 41 catalog settings. See the [complete change list since v1.1.4](./docs/catalog-setting-changes-1.1.5.csv).
+- Update 41 catalog settings. See the [complete change list since v1.1.4](./docs/reference/catalog-history/catalog-setting-changes-1.1.5.csv).
 - Tag the standalone Basic D&D modules B1, B2, B5, B7, and B9 as Mystara.
 - Tag the original *Pharaoh*, *Oasis of the White Palm*, and *Lost Tomb of Martek* modules as Setting Agnostic; the later *Desert of Desolation* compilation remains Forgotten Realms.
 - Tag the standalone 3.0 editions of *The Sunless Citadel* and *The Forge of Fury* as Setting Agnostic.
@@ -243,7 +243,7 @@ User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 ## [1.1.4] - 2026-11-24
 
 ### Changed
-- Fill in missing settings for 196 catalog entries, including *Tales from the Yawning Portal* (Forgotten Realms). See the [complete change list](./docs/catalog-setting-changes-1.1.4.csv) and [upgrade instructions](./docs/catalog.md#applying-the-catalog-setting-updates).
+- Fill in missing settings for 196 catalog entries, including *Tales from the Yawning Portal* (Forgotten Realms). See the [complete change list](./docs/reference/catalog-history/catalog-setting-changes-1.1.4.csv) and [upgrade instructions](./docs/reference/catalog.md#applying-the-catalog-setting-updates).
 - Tag 157 entries as **Setting Agnostic** so they can be filtered separately from books that still have no setting assigned.
 
 ## [1.1.3] - 2026-11-23

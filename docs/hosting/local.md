@@ -1,8 +1,8 @@
 # Running without Docker
 
-← [Back to the README](../README.md) · [Docker hosting](docker.md)
+← [Back to README](../../README.md) · [Docker hosting](docker.md)
 
-**Windows:** Install Python 3.10 or later and double-click [`run.bat`](../run.bat). It creates a virtual environment, installs dependencies, and opens [http://127.0.0.1:8000](http://127.0.0.1:8000). Use `run.bat --port 8080` if port 8000 is in use.
+**Windows:** Install Python 3.10 or later and double-click [`run.bat`](../../run.bat). It creates a virtual environment, installs dependencies, and opens [http://127.0.0.1:8000](http://127.0.0.1:8000). Use `run.bat --port 8080` if port 8000 is in use.
 
 **macOS or Linux:** From a checkout of this repository, run:
 

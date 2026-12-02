@@ -1,8 +1,8 @@
 # Reverse proxy and login
 
-The app has no login of its own. For shared or remote access, run [`docker-compose.yml`](../docker-compose.yml) behind a reverse proxy with an authentication layer, such as Authelia or TinyAuth. The app decides who can edit from the identity the proxy passes along.
+The app has no login of its own. For shared or remote access, run [`docker-compose.yml`](../../docker-compose.yml) behind a reverse proxy with an authentication layer, such as Authelia or TinyAuth. The app decides who can edit from the identity the proxy passes along.
 
-← [Back to the README](../README.md) · [Docker hosting](docker.md) · [Configuration reference](configuration.md)
+← [Back to README](../../README.md) · [Docker hosting](docker.md) · [Configuration reference](configuration.md)
 
 ## What the app needs from your proxy
 

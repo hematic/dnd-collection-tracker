@@ -1,10 +1,10 @@
 # Back up and restore
 
-← [Back to the README](../README.md) · [Docker hosting](docker.md)
+← [Back to README](../../README.md) · [Docker hosting](docker.md)
 
-A backup of `/data` includes the database, covers, ownership, notes, PDF links, and search index. **CSV export is an inventory, not a backup.** Back up the PDF library and any `.env` file separately. Keep the archives somewhere private and off the tracker host.
+A backup of `/data` includes the database, covers, ownership, notes, PDF links, page bookmarks, and search index. **CSV export is an inventory, not a backup.** Back up the PDF library and any `.env` file separately. Keep the archives somewhere private and off the tracker host.
 
-For a lighter, portable backup from the browser, editors can open **Export & Backup** in the sidebar and click **Download JSON backup** (and **Restore JSON backup** to merge it back into a fresh or existing install). The JSON backup saves ownership flags, notes, custom or edited books and releases, deletions, and PDF links; uploaded covers and the PDF search index are not included, so keep using `/data` archives for full disaster recovery.
+For a lighter, portable backup from the browser, editors can open **Export & Backup** in the sidebar and click **Download JSON backup** (and **Restore JSON backup** to merge it back into a fresh or existing install). The JSON backup saves ownership flags, notes, custom or edited books and releases, deletions, PDF links, PDF page bookmarks, and custom header title; uploaded covers and the PDF search index are not included, so keep using `/data` archives for full disaster recovery.
 
 Run these commands from the Compose folder in a POSIX shell. Stop both the app and its OCR worker before archiving the data so neither can write to SQLite during the backup.
 

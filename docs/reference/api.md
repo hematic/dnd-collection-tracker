@@ -1,6 +1,6 @@
 # API Reference
 
-← [Back to the README](../README.md) · [Reverse proxy and login](reverse-proxy.md)
+← [Back to README](../../README.md) · [Reverse proxy and login](../hosting/reverse-proxy.md)
 
 The tracker exposes its full HTTP API as an auto-generated OpenAPI 3.1 schema, with three built-in interactive documentation views on every running instance (no extra setup or packages required):
 
@@ -17,14 +17,14 @@ The tracker exposes its full HTTP API as an auto-generated OpenAPI 3.1 schema, w
 - **Authenticated Docker deployments** (`DND_TRACKER_ADMINS` + `DND_TRACKER_TRUSTED_PROXIES`):
   - Your reverse proxy handles login and sends `Remote-User` or `Remote-Email` to the app.
   - All `GET` collection/search endpoints are readable by visitors.
-  - All `POST`, `PATCH`, and `DELETE` endpoints—plus editor-only `GET` endpoints (`/api/backup.json`, `/api/pdf-library`, `/api/pdf-import/*`)—require an identity matching `DND_TRACKER_ADMINS` (otherwise `403`).
+  - All `POST`, `PATCH`, and `DELETE` endpoints—plus editor-only `GET` endpoints (`/api/backup.json`, `/api/pdf-library`, `/api/pdf-links/audit`, `/api/pdf-import/*`)—require an identity matching `DND_TRACKER_ADMINS` (otherwise `403`).
   - Mutating requests with a cross-site `Sec-Fetch-Site` or mismatched `Origin` header are rejected (`403`). Non-browser scripts (`curl`, Python) work normally.
 
 ## Endpoint groups
 
 - **Collection** — `/api/meta`, `/api/books`, `/api/works/{work_id}`, `/api/boxsets`
 - **Books & Releases** *(editor)* — `POST/PATCH/DELETE /api/works`, `POST /api/bulk`, `POST/PATCH/DELETE /api/releases`
-- **Covers & PDFs** — `/pdf/{release_id}`, `/covers/{name}`, `PATCH /api/releases/{release_id}/pdf`, `POST/DELETE /api/releases/{release_id}/cover`, `GET /api/pdf-library`
+- **Covers & PDFs** — `/pdf/{release_id}`, `/covers/{name}`, `PATCH /api/releases/{release_id}/pdf`, `POST/DELETE /api/releases/{release_id}/cover`, `POST /api/releases/{release_id}/bookmarks`, `DELETE /api/bookmarks/{bookmark_id}`, `GET /api/pdf-library`, `GET /api/pdf-links/audit` *(editor)*
 - **PDF Search & Indexing** — `GET /api/search/pdf`, `GET /api/search/pdf.csv`, `GET/POST /api/pdf-index`, `GET /api/pdf-index/books`, `POST /api/pdf-index/{release_id}/retry`
 - **PDF Library Import** *(editor)* — `/api/pdf-import/scan`, `/api/pdf-import`, `/api/pdf-import/files`, `/api/pdf-import/link`, `/api/pdf-import/preview`, `/api/pdf-import/file`
 - **Export & Backup** — `GET /api/export.csv`, `GET /api/export-view.csv`, `GET /api/backup.json` *(editor)*, `POST /api/backup/import` *(editor)*

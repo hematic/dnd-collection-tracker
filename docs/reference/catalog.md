@@ -1,13 +1,13 @@
 # The catalog
 
-← [Back to the README](../README.md)
+← [Back to README](../../README.md)
 
 ## Extending the catalog
 
 The catalog covers the core rules, sourcebooks, setting books, adventures and
 accessories across editions, but it is not every product ever published.
 Add personal or missing books with the in-app form, or add factual entries
-to [`data/catalog.json`](../data/catalog.json) in this format (`releases` is optional):
+to [`data/catalog.json`](../../data/catalog.json) in this format (`releases` is optional):
 
 ```json
 {"id": "2e-my-book", "title": "My Book", "edition": "AD&D 2e", "type": "Sourcebook",
@@ -20,7 +20,7 @@ to [`data/catalog.json`](../data/catalog.json) in this format (`releases` is opt
  ]}
 ```
 
-Valid editions, types and release kinds are listed in [`app/db.py`](../app/db.py).
+Valid editions, types and release kinds are listed in [`app/db.py`](../../app/db.py).
 
 ### Book type definitions
 
@@ -54,11 +54,11 @@ Deleting a catalog book or release is permanent in your database: restarting or 
 
 ## Applying the catalog setting updates
 
-Product code, module and setting changes in 1.4.0, with sources: [catalog-changes-1.4.0.csv](./catalog-changes-1.4.0.csv). Adventure level ranges added in 1.7.0, with sources: [catalog-levels-1.7.0.csv](./catalog-levels-1.7.0.csv). Book series links added in 1.8.0, with sources: [catalog-series-1.8.0.csv](./catalog-series-1.8.0.csv). Like setting updates, these refresh only catalog books you haven't edited; module numbers, blank level ranges, blank series, and blank settings are also filled on edited books.
+Product code, module and setting changes in 1.4.0, with sources: [catalog-changes-1.4.0.csv](./catalog-history/catalog-changes-1.4.0.csv). Adventure level ranges added in 1.7.0, with sources: [catalog-levels-1.7.0.csv](./catalog-history/catalog-levels-1.7.0.csv). Book series links added in 1.8.0, with sources: [catalog-series-1.8.0.csv](./catalog-history/catalog-series-1.8.0.csv). Like setting updates, these refresh only catalog books you haven't edited; module numbers, blank level ranges, blank series, and blank settings are also filled on edited books.
 
-Change lists: [1.1.6 (since 1.1.5)](./catalog-setting-changes-1.1.6.csv) · [1.1.5 (since 1.1.4)](./catalog-setting-changes-1.1.5.csv) · [1.1.4 (since 1.1.3)](./catalog-setting-changes-1.1.4.csv).
+Change lists: [1.1.6 (since 1.1.5)](./catalog-history/catalog-setting-changes-1.1.6.csv) · [1.1.5 (since 1.1.4)](./catalog-history/catalog-setting-changes-1.1.5.csv) · [1.1.4 (since 1.1.3)](./catalog-history/catalog-setting-changes-1.1.4.csv).
 
-[Back up your collection](backup.md), then upgrade and restart the app. It fills in the new settings on eligible catalog entries automatically; no CSV import or database commands are needed. Your ownership, PDF links, covers, and notes are kept.
+[Back up your collection](../hosting/backup.md), then upgrade and restart the app. It fills in the new settings on eligible catalog entries automatically; no CSV import or database commands are needed. Your ownership, PDF links, covers, and notes are kept.
 
 Each change list includes the catalog work ID, title, edition, and old and new settings (a blank old setting means unassigned). Books you edited locally or that are mapped to a local record still get a setting when theirs is blank, but a setting you chose yourself is never replaced. Custom entries are left alone. To apply a change to one of those books, find it by title and edition, open **Edit book**, and update **Setting**. Deleted entries are not restored, and entries held back by the existing catalog reconciliation rules are not added by this update.
 
