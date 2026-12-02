@@ -807,6 +807,18 @@ class DatabaseOptimizationTests(unittest.TestCase):
         updated = main.update_work(created["id"], main.WorkUpdate(store_url=""))
         self.assertIsNone(updated["store_url"])
 
+    def test_pdf_for_sale_filter_returns_only_missing_pdfs_with_store_url(self):
+        with db.connect() as conn:
+            conn.execute("UPDATE work SET store_url = 'https://www.dmsguild.com/product/1/a' WHERE id = 'book'")
+            conn.execute("INSERT INTO work (id, title, edition, book_type, store_url) VALUES ('owned-pdf', 'Owned PDF', 'AD&D 1e', 'Adventure', 'https://www.dmsguild.com/product/2/b')")
+            conn.execute("INSERT INTO release (id, work_id, owned_pdf) VALUES ('owned-pdf--orig', 'owned-pdf', 1)")
+            conn.execute("INSERT INTO work (id, title, edition, book_type, store_url) VALUES ('linked-pdf', 'Linked PDF', 'AD&D 1e', 'Adventure', 'https://www.dmsguild.com/product/3/c')")
+            conn.execute("INSERT INTO release (id, work_id, pdf_path) VALUES ('linked-pdf--orig', 'linked-pdf', 'c.pdf')")
+            conn.execute("INSERT INTO work (id, title, edition, book_type) VALUES ('no-store', 'No Store', 'AD&D 1e', 'Adventure')")
+            conn.execute("INSERT INTO release (id, work_id) VALUES ('no-store--orig', 'no-store')")
+        rows = main.books(publisher=None, pdf_for_sale=True)
+        self.assertEqual([r["work_id"] for r in rows], ["book"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -36,7 +36,7 @@ if (savedTheme === 'light' || savedTheme === 'dark') {
 
 const DEFAULTS = {
   page: 'collection', view: 'shelf', sort: 'year', desc: true, grouped: true, all: false, contents: false,
-  hide: [], edition: [], type: [], setting: [], series: [], publisher: [], ymin: '', ymax: '', lmin: '', lmax: '', owned: false, not_physically_owned: false, pdf: false, no_pdf: false, q: '', book: '',
+  hide: [], edition: [], type: [], setting: [], series: [], publisher: [], ymin: '', ymax: '', lmin: '', lmax: '', owned: false, not_physically_owned: false, pdf: false, no_pdf: false, pdf_for_sale: false, q: '', book: '',
 };
 let state = { ...DEFAULTS };
 let meta = null;
@@ -73,6 +73,7 @@ function readHash() {
   s.not_physically_owned = bool('not_physically_owned', false);
   s.pdf = bool('pdf', false);
   s.no_pdf = bool('no_pdf', false);
+  s.pdf_for_sale = bool('pdf_for_sale', false);
   s.hide = list('hide');
   s.edition = list('edition');
   s.type = list('type');
@@ -171,6 +172,7 @@ function renderActiveFilters() {
   if (state.not_physically_owned) chips.push(chip('Not physically owned', 'not_physically_owned'));
   if (state.pdf) chips.push(chip('Has linked PDF', 'pdf'));
   if (state.no_pdf) chips.push(chip('Has No Linked PDF', 'no_pdf'));
+  if (state.pdf_for_sale) chips.push(chip('PDF available to buy', 'pdf_for_sale'));
   if (state.all) chips.push(chip('Every release', 'all'));
   if (state.contents) chips.push(chip('Box set contents', 'contents'));
   if (state.ymin || state.ymax) {
@@ -210,6 +212,7 @@ function syncControls() {
   $('#not-physically-owned').checked = state.not_physically_owned;
   $('#has-pdf').checked = state.pdf;
   $('#no-pdf').checked = state.no_pdf;
+  $('#pdf-for-sale').checked = state.pdf_for_sale;
   const filteredExport = $('#export-scope').value === 'filtered';
   $('#export-edition').disabled = filteredExport;
   $('#export-filtered-hint').hidden = !filteredExport;
@@ -428,6 +431,7 @@ function bindControls() {
   $('#not-physically-owned').addEventListener('change', (e) => update({ not_physically_owned: e.target.checked }));
   $('#has-pdf').addEventListener('change', (e) => update({ pdf: e.target.checked }));
   $('#no-pdf').addEventListener('change', (e) => update({ no_pdf: e.target.checked }));
+  $('#pdf-for-sale').addEventListener('change', (e) => update({ pdf_for_sale: e.target.checked }));
   for (const id of ['#year-min', '#year-max']) {
     $(id).addEventListener('change', () => update({ ymin: $('#year-min').value, ymax: $('#year-max').value }));
   }
@@ -870,6 +874,7 @@ function queryParams() {
   if (state.not_physically_owned) p.not_physically_owned = true;
   if (state.pdf) p.has_pdf = true;
   if (state.no_pdf) p.no_pdf = true;
+  if (state.pdf_for_sale) p.pdf_for_sale = true;
   if (state.q) p.q = state.q;
   const params = new URLSearchParams(p);
   state.setting.forEach(setting => params.append('setting', setting));

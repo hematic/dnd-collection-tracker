@@ -160,6 +160,7 @@ def list_books(
     not_physically_owned: bool = False,
     has_pdf: bool = False,
     no_pdf: bool = False,
+    pdf_for_sale: bool = False,
     q: str | None = None,
     sort: str = "year",
     desc: bool = False,
@@ -247,6 +248,13 @@ def list_books(
                 "AND NOT EXISTS (SELECT 1 FROM release cl "
                 "WHERE cl.work_id = c.id AND cl.pdf_path IS NOT NULL)))"
             )
+    if pdf_for_sale:
+        where.append(
+            "TRIM(COALESCE(w.store_url, '')) != '' "
+            "AND NOT EXISTS (SELECT 1 FROM release owned_or_linked "
+            "WHERE owned_or_linked.work_id = w.id "
+            "AND (owned_or_linked.pdf_path IS NOT NULL OR owned_or_linked.owned_pdf = 1))"
+        )
     if q:
         like = f"%{q.strip()}%"
         # Module numbers also match without hyphens or spaces: "EMH10" finds "EMH-10".
