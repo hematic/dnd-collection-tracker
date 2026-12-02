@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 MIN_EMBEDDED_CHARS = 30
 OCR_DPI = 200
 OCR_FALLBACK_DPI = 100
+INDEX_BATCH_PAGES = 20
 WORKER_LEASE_SECONDS = 60
 WORKER_HEARTBEAT_SECONDS = 10
 WORKER_POLL_SECONDS = 1
@@ -427,29 +428,71 @@ def _index_release(
                     "WHERE release_id = ?",
                     (page_count, start_page, release_id),
                 )
-            for page_index in range(start_page, page_count):
-                while not stop_event.is_set():
-                    if not _is_paused():
-                        break
-                    stop_event.wait(0.5)
-                if stop_event.is_set():
-                    return
+            pending_pages: list[tuple[int, str]] = []
+            last_indexed_page = start_page
+
+            def _flush_pages() -> bool:
+                """Write buffered pages and verify the release is still linked to raw_path."""
+                nonlocal pending_pages
+                if not pending_pages and last_indexed_page == start_page:
+                    return True
                 with db.connect() as conn:
                     linked = conn.execute(
                         "SELECT pdf_path FROM release WHERE id = ?", (release_id,)
                     ).fetchone()
-                if linked is None or not linked["pdf_path"]:
-                    with db.connect() as conn:
+                    if linked is None or not linked["pdf_path"]:
                         conn.execute("DELETE FROM pdf_text_page WHERE release_id = ?", (release_id,))
                         conn.execute("DELETE FROM pdf_index WHERE release_id = ?", (release_id,))
-                    return
-                if linked["pdf_path"] != raw_path:
+                        pending_pages = []
+                        return False
+                    if linked["pdf_path"] != raw_path:
+                        pending_pages = []
+                        return False
+                    if pending_pages:
+                        conn.executemany(
+                            "INSERT INTO pdf_text_page (release_id, page_number, text) VALUES (?, ?, ?) "
+                            "ON CONFLICT(release_id, page_number) DO UPDATE SET text = excluded.text",
+                            ((release_id, pno, txt) for pno, txt in pending_pages),
+                        )
+                        pending_pages = []
+                    conn.execute(
+                        "UPDATE pdf_index SET indexed_pages = ?, ocr_pages = ?, updated_at = CURRENT_TIMESTAMP "
+                        "WHERE release_id = ?",
+                        (last_indexed_page, ocr_pages, release_id),
+                    )
+                return True
+
+            for page_index in range(start_page, page_count):
+                if page_index == start_page or (page_index - start_page) % INDEX_BATCH_PAGES == 0:
+                    while not stop_event.is_set():
+                        if not _is_paused():
+                            break
+                        if pending_pages and not _flush_pages():
+                            return
+                        stop_event.wait(0.5)
+                    if stop_event.is_set():
+                        _flush_pages()
+                        return
+                elif stop_event.is_set():
+                    _flush_pages()
                     return
 
                 page_number = page_index + 1
                 page = document.load_page(page_index)
                 text = page.get_text("text", sort=True).strip()
+                did_ocr = False
                 if len(re.sub(r"\s+", "", text)) < MIN_EMBEDDED_CHARS and page.get_images():
+                    while not stop_event.is_set():
+                        if not _is_paused():
+                            break
+                        if pending_pages and not _flush_pages():
+                            return
+                        stop_event.wait(0.5)
+                    if stop_event.is_set():
+                        _flush_pages()
+                        return
+                    if not _flush_pages():
+                        return
                     ocr_started_at = time.monotonic()
                     logger.info(
                         "OCR started: %r (release %s), page %d/%d",
@@ -470,6 +513,7 @@ def _index_release(
                         text_page = page.get_textpage_ocr(language="eng", dpi=OCR_FALLBACK_DPI, full=True)
                     text = page.get_text("text", textpage=text_page, sort=True).strip()
                     ocr_pages += 1
+                    did_ocr = True
                     logger.info(
                         "OCR finished: %r (release %s), page %d/%d in %.1fs (%d characters)",
                         title,
@@ -481,18 +525,12 @@ def _index_release(
                     )
 
                 page_number = None
-                with db.connect() as conn:
-                    if text:
-                        conn.execute(
-                            "INSERT INTO pdf_text_page (release_id, page_number, text) VALUES (?, ?, ?) "
-                            "ON CONFLICT(release_id, page_number) DO UPDATE SET text = excluded.text",
-                            (release_id, page_index + 1, text),
-                        )
-                    conn.execute(
-                        "UPDATE pdf_index SET indexed_pages = ?, ocr_pages = ?, updated_at = CURRENT_TIMESTAMP "
-                        "WHERE release_id = ?",
-                        (page_index + 1, ocr_pages, release_id),
-                    )
+                if text:
+                    pending_pages.append((page_index + 1, text))
+                last_indexed_page = page_index + 1
+                if did_ocr or len(pending_pages) >= INDEX_BATCH_PAGES or (page_index + 1) % INDEX_BATCH_PAGES == 0:
+                    if not _flush_pages():
+                        return
                 if (page_index + 1) % 25 == 0:
                     logger.info(
                         "PDF indexing progress: %r (release %s), page %d/%d; %d pages OCRed",
@@ -502,6 +540,8 @@ def _index_release(
                         page_count,
                         ocr_pages,
                     )
+            if not _flush_pages():
+                return
 
         with db.connect() as conn:
             linked = conn.execute(

@@ -247,22 +247,36 @@ def _scan(generation: int, folder: Path) -> None:
         )
 
 
-def _review_rows(conn: sqlite3.Connection) -> list[dict]:
+def _review_rows(conn: sqlite3.Connection, *, query: str = "", counts_only: bool = False) -> list[dict]:
     releases = _release_rows(conn)
     reserved = dict(conn.execute(
         "SELECT chosen_release, path FROM pdf_import_file WHERE chosen_release IS NOT NULL AND ignored = 0"
     ))
+    q_fold = query.casefold()
     output = []
     for row in conn.execute("SELECT * FROM pdf_import_file ORDER BY path COLLATE NOCASE, path"):
-        proposed = json.loads(row["candidates_json"])
-        candidates = []
-        for candidate in proposed:
-            release = releases.get(candidate["id"])
-            if release is not None:
-                candidates.append({**_release_summary(release), "reasons": candidate["reasons"],
-                                   "score": candidate["score"]})
+        if q_fold and q_fold not in row["path"].casefold():
+            continue
+        if counts_only and row["ignored"]:
+            output.append({"tier": "ignored"})
+            continue
         chosen = releases.get(row["chosen_release"])
         selected = _release_summary(chosen) if chosen is not None and not chosen["pdf_path"] else None
+        if counts_only and selected is not None:
+            output.append({"tier": "ready"})
+            continue
+        if counts_only and row["tier"] != "ready":
+            tier = "review" if (chosen is not None and chosen["pdf_path"]) else row["tier"]
+            output.append({"tier": tier})
+            continue
+        proposed = json.loads(row["candidates_json"])
+        candidates = []
+        if not counts_only:
+            for candidate in proposed:
+                release = releases.get(candidate["id"])
+                if release is not None:
+                    candidates.append({**_release_summary(release), "reasons": candidate["reasons"],
+                                       "score": candidate["score"]})
         note = None if selected is not None else row["note"]
         tier = row["tier"]
         if selected is None and tier == "ready" and proposed:
@@ -275,7 +289,7 @@ def _review_rows(conn: sqlite3.Connection) -> list[dict]:
                     tier = "review"
                     note = f"Another file was assigned to this printing: {reserved[original['id']]}"
                 else:
-                    selected = candidates[0]
+                    selected = candidates[0] if candidates else _release_summary(original)
         if chosen is not None and chosen["pdf_path"]:
             note = "The chosen printing already has a linked PDF."
             tier = "review"
@@ -283,8 +297,11 @@ def _review_rows(conn: sqlite3.Connection) -> list[dict]:
             tier, selected = "ignored", None
         elif selected is not None:
             tier = "ready"
-        output.append({"path": row["path"], "tier": tier, "selected": selected, "candidates": candidates,
-                       "query": row["query"], "note": note, "manual": chosen is not None})
+        if counts_only:
+            output.append({"tier": tier})
+        else:
+            output.append({"path": row["path"], "tier": tier, "selected": selected, "candidates": candidates,
+                           "query": row["query"], "note": note, "manual": chosen is not None})
     return output
 
 
@@ -294,7 +311,7 @@ def status() -> dict:
         scan = dict(_scan_state(conn))
         counts = dict.fromkeys(("ready", "review", "none", "ignored"), 0)
         if scan["status"] != "scanning":
-            for row in _review_rows(conn):
+            for row in _review_rows(conn, counts_only=True):
                 counts[row["tier"]] += 1
     scan.pop("id")
     return {**scan, "counts": counts}
@@ -304,8 +321,9 @@ def list_files(tier: str, query: str, offset: int, limit: int) -> dict:
     with db.connect(read_only=True) as conn:
         conn.execute("BEGIN")
         scan = _scan_state(conn)
-        rows = [] if scan["status"] == "scanning" else _review_rows(conn)
-    rows = [r for r in rows if (tier == "all" or r["tier"] == tier) and query.casefold() in r["path"].casefold()]
+        rows = [] if scan["status"] == "scanning" else _review_rows(conn, query=query)
+    if tier != "all":
+        rows = [r for r in rows if r["tier"] == tier]
     return {"generation": scan["generation"], "total": len(rows), "items": rows[offset:offset + limit]}
 
 

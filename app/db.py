@@ -391,7 +391,7 @@ def list_books(
 
 
 def publisher_names() -> list[str]:
-    with connect() as conn:
+    with connect(read_only=True) as conn:
         rows = conn.execute(
             "SELECT DISTINCT TRIM(publisher) AS publisher FROM release "
             "WHERE TRIM(COALESCE(publisher, '')) != '' "
@@ -401,7 +401,7 @@ def publisher_names() -> list[str]:
 
 
 def setting_names() -> list[str]:
-    with connect() as conn:
+    with connect(read_only=True) as conn:
         rows = conn.execute(
             "SELECT DISTINCT TRIM(setting) AS setting FROM work "
             "WHERE TRIM(COALESCE(setting, '')) != '' "
@@ -411,7 +411,7 @@ def setting_names() -> list[str]:
 
 
 def series_names() -> list[str]:
-    with connect() as conn:
+    with connect(read_only=True) as conn:
         rows = conn.execute(
             "SELECT DISTINCT TRIM(series) AS series FROM work "
             "WHERE TRIM(COALESCE(series, '')) != '' "
@@ -421,12 +421,59 @@ def series_names() -> list[str]:
 
 
 def year_bounds() -> tuple[int | None, int | None]:
-    with connect() as conn:
+    with connect(read_only=True) as conn:
         row = conn.execute(
             "SELECT MIN(COALESCE(r.year, w.first_year)), MAX(COALESCE(r.year, w.first_year)) "
             "FROM release r JOIN work w ON w.id = r.work_id"
         ).fetchone()
     return row[0], row[1]
+
+
+def meta_snapshot() -> dict:
+    """Read all /api/meta catalog metadata and branding in a single read-only connection."""
+    with connect(read_only=True) as conn:
+        bounds = conn.execute(
+            "SELECT MIN(COALESCE(r.year, w.first_year)), MAX(COALESCE(r.year, w.first_year)) "
+            "FROM release r JOIN work w ON w.id = r.work_id"
+        ).fetchone()
+        publishers = [
+            row["publisher"]
+            for row in conn.execute(
+                "SELECT DISTINCT TRIM(publisher) AS publisher FROM release "
+                "WHERE TRIM(COALESCE(publisher, '')) != '' "
+                "ORDER BY publisher COLLATE NOCASE"
+            )
+        ]
+        settings_list = [
+            row["setting"]
+            for row in conn.execute(
+                "SELECT DISTINCT TRIM(setting) AS setting FROM work "
+                "WHERE TRIM(COALESCE(setting, '')) != '' "
+                "ORDER BY setting COLLATE NOCASE"
+            )
+        ]
+        series_list = [
+            row["series"]
+            for row in conn.execute(
+                "SELECT DISTINCT TRIM(series) AS series FROM work "
+                "WHERE TRIM(COALESCE(series, '')) != '' "
+                "ORDER BY series COLLATE NOCASE"
+            )
+        ]
+        brand = dict(
+            conn.execute(
+                "SELECT key, value FROM app_setting WHERE key IN ('brand_title', 'brand_logo')"
+            ).fetchall()
+        )
+    return {
+        "year_min": bounds[0],
+        "year_max": bounds[1],
+        "publishers": publishers,
+        "settings": settings_list,
+        "series": series_list,
+        "brand_title": brand.get("brand_title"),
+        "brand_logo": brand.get("brand_logo"),
+    }
 
 
 def get_branding() -> dict[str, str | None]:

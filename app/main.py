@@ -19,6 +19,7 @@ from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
@@ -66,6 +67,7 @@ app = FastAPI(
     description=API_DESCRIPTION,
     openapi_tags=OPENAPI_TAGS,
 )
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
 def _is_cross_site(request: Request) -> bool:
@@ -211,7 +213,7 @@ def scalar_docs():
 
 @app.get("/api/meta", tags=["Collection"], summary="Get app metadata, filter choices, and branding")
 def meta(request: Request):
-    lo, hi = db.year_bounds()
+    snap = db.meta_snapshot()
     return {
         "user": settings.user(request),
         "can_edit": settings.can_edit(request),
@@ -220,13 +222,14 @@ def meta(request: Request):
         "version": APP_VERSION,
         "editions": db.EDITIONS,
         "book_types": db.BOOK_TYPES,
-        "publishers": db.publisher_names(),
-        "settings": db.setting_names(),
-        "series": db.series_names(),
+        "publishers": snap["publishers"],
+        "settings": snap["settings"],
+        "series": snap["series"],
         "release_kinds": db.RELEASE_KINDS,
-        "year_min": lo,
-        "year_max": hi,
-        **_public_branding(),
+        "year_min": snap["year_min"],
+        "year_max": snap["year_max"],
+        "brand_title": snap["brand_title"],
+        "brand_logo_url": _cover_url(snap["brand_logo"]),
     }
 
 
@@ -1304,12 +1307,29 @@ class NoCacheStatic(StaticFiles):
         return resp
 
 
+_INDEX_CACHE_KEY: str | None = None
+_INDEX_CACHE_VALUE: tuple[str, str] | None = None
+
+
+def _static_stamp() -> tuple[str, list[str]]:
+    assets: list[tuple[str, int, int]] = []
+    js_files: list[str] = []
+    with os.scandir(STATIC_DIR) as it:
+        for entry in it:
+            name = entry.name
+            if name == "index.html" or name.endswith(".js") or name.endswith(".css"):
+                st = entry.stat()
+                assets.append((name, st.st_mtime_ns, st.st_size))
+                if name.endswith(".js"):
+                    js_files.append(name)
+    assets.sort()
+    js_files.sort()
+    stamp = "|".join(f"{name}:{mtime}:{size}" for name, mtime, size in assets)
+    return hashlib.sha256(f"{APP_VERSION}|{stamp}".encode()).hexdigest()[:12], js_files
+
+
 def _asset_version() -> str:
-    stamp = "|".join(
-        f"{p.name}:{s.st_mtime_ns}:{s.st_size}"
-        for p in sorted(STATIC_DIR.glob("*.[cj]s*")) for s in [p.stat()]
-    )
-    return hashlib.sha256(f"{APP_VERSION}|{stamp}".encode()).hexdigest()[:12]
+    return _static_stamp()[0]
 
 
 @app.get("/", include_in_schema=False)
@@ -1321,19 +1341,24 @@ def index():
     lifetime, so every release must load JS/CSS from new URLs. The import map
     versions the modules app.js imports, whose URLs the HTML cannot change.
     """
-    v = _asset_version()
-    modules = {f"./{p.name}": f"./{p.name}?v={v}" for p in sorted(STATIC_DIR.glob("*.js"))}
-    import_map_json = json.dumps({"imports": modules})
-    import_map_hash = base64.b64encode(hashlib.sha256(import_map_json.encode()).digest()).decode()
-    import_map = f'<script type="importmap">{import_map_json}</script>\n  '
-    html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
-    html = html.replace('href="styles.css"', f'href="styles.css?v={v}"')
-    html = html.replace('<script type="module" src="app.js">', f'{import_map}<script type="module" src="app.js?v={v}">')
-    csp = (
-        f"default-src 'self'; script-src 'self' 'sha256-{import_map_hash}'; "
-        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-        "object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
-    )
+    global _INDEX_CACHE_KEY, _INDEX_CACHE_VALUE
+    v, js_files = _static_stamp()
+    if _INDEX_CACHE_KEY != v or _INDEX_CACHE_VALUE is None:
+        modules = {f"./{name}": f"./{name}?v={v}" for name in js_files}
+        import_map_json = json.dumps({"imports": modules})
+        import_map_hash = base64.b64encode(hashlib.sha256(import_map_json.encode()).digest()).decode()
+        import_map = f'<script type="importmap">{import_map_json}</script>\n  '
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        html = html.replace('href="styles.css"', f'href="styles.css?v={v}"')
+        html = html.replace('<script type="module" src="app.js">', f'{import_map}<script type="module" src="app.js?v={v}">')
+        csp = (
+            f"default-src 'self'; script-src 'self' 'sha256-{import_map_hash}'; "
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+            "object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
+        )
+        _INDEX_CACHE_KEY = v
+        _INDEX_CACHE_VALUE = (html, csp)
+    html, csp = _INDEX_CACHE_VALUE
     return Response(html, media_type="text/html", headers={"Cache-Control": "no-cache", "Content-Security-Policy": csp})
 
 

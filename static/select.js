@@ -9,7 +9,6 @@ let lastClicked = null;         // release id, for shift-click ranges
 
 const $ = (s) => document.querySelector(s);
 const items = () => [...document.querySelectorAll('#content [data-release]')];
-const orderedIds = () => [...new Set(items().map(el => el.dataset.release))];
 
 export const isSelecting = () => on;
 
@@ -53,12 +52,15 @@ export function setMode(value) {
 export function clickItem(e, item) {
   const id = item.dataset.release;
   if (e.shiftKey && lastClicked) {
-    const ids = orderedIds();
+    const byId = new Map();
+    for (const el of items()) {
+      if (!byId.has(el.dataset.release)) byId.set(el.dataset.release, el.dataset.work);
+    }
+    const ids = [...byId.keys()];
     const [a, b] = [ids.indexOf(lastClicked), ids.indexOf(id)].sort((x, y) => x - y);
     if (a >= 0) {
       for (const rid of ids.slice(a, b + 1)) {
-        const el = document.querySelector(`#content [data-release="${CSS.escape(rid)}"]`);
-        picked.set(rid, el.dataset.work);
+        picked.set(rid, byId.get(rid));
       }
     }
   } else if (picked.has(id)) {
