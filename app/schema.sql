@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS work (
     level_max   INTEGER,            -- ending character level (e.g. 3); NULL with level_min = "N+"
     series      TEXT,               -- e.g. 'Avatar Trilogy', 'Saltmarsh'
     series_order INTEGER,           -- 1-based position in series
+    store_url   TEXT,               -- verified official PDF store link (DMs Guild / DriveThruRPG)
     description TEXT,               -- short catalog summary; always refreshed from the catalog
     notes       TEXT,
     primary_release_override INTEGER NOT NULL DEFAULT 0,

@@ -623,6 +623,11 @@ dialog h2 { margin: 0 0 14px; font: 600 20px Georgia, serif; }
 .content-item .actions { margin-top: 4px; }
 .content-item .actions button { font-size: 12px; padding: 4px 8px; }
 .drawer .meta a { color: var(--accent); }
+.store-link {
+  display: inline-flex; align-items: center; gap: 4px;
+  text-decoration: none; padding: 6px 11px; border-radius: var(--radius);
+  font-size: 13px; font-weight: 500;
+}
 
 /* "Put existing books in this set" picker */
 .picker { width: min(560px, 90vw); }

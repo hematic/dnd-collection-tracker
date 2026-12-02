@@ -744,6 +744,7 @@ class WorkIn(BaseModel):
     level_max: int | None = Field(default=None, ge=0, le=50)
     series: str | None = None
     series_order: int | None = Field(default=None, ge=1, le=999)
+    store_url: str | None = Field(default=None, max_length=500)
     notes: str | None = None
     parent_id: str | None = None
 
@@ -757,6 +758,12 @@ class WorkIn(BaseModel):
             self.series = self.series.strip() or None
         if self.series_order is not None and not self.series:
             raise ValueError("Set a series name when specifying a series book number")
+        if self.store_url is not None:
+            self.store_url = self.store_url.strip() or None
+            if self.store_url is not None:
+                parsed = urlsplit(self.store_url)
+                if parsed.scheme != "https" or not parsed.netloc:
+                    raise ValueError("Store URL must be an https:// link")
         return self
 
 
@@ -804,11 +811,11 @@ def create_work(body: NewWork):
             wid, n = f"{base}-{n}", n + 1
         conn.execute(
             "INSERT INTO work (id, title, edition, book_type, first_year, setting, module, level_min, level_max, "
-            "series, series_order, notes, parent_id, source) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')",
+            "series, series_order, store_url, notes, parent_id, source) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')",
             (wid, body.title.strip(), body.edition, body.book_type, body.first_year, body.setting,
              (body.module or "").strip() or None, body.level_min, body.level_max,
-             body.series, body.series_order, body.notes,
+             body.series, body.series_order, body.store_url, body.notes,
              body.parent_id or None),
         )
         conn.execute(
@@ -845,7 +852,7 @@ def update_work(work_id: str, body: WorkUpdate):
             if current and not fields["module"] and not current["module"]:
                 del fields["module"]
         if fields:
-            catalog_fields = {"title", "edition", "book_type", "first_year", "setting", "module", "level_min", "level_max", "series", "series_order", "parent_id"}
+            catalog_fields = {"title", "edition", "book_type", "first_year", "setting", "module", "level_min", "level_max", "series", "series_order", "store_url", "parent_id"}
             sets = ", ".join(f"{k} = ?" for k in fields)
             # Editing catalog data marks the row as user-owned so a re-seed keeps it.
             extra = ", source = 'user'" if catalog_fields & fields.keys() else ""

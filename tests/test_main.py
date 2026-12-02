@@ -788,6 +788,25 @@ class DatabaseOptimizationTests(unittest.TestCase):
         after = main.delete_bookmark(bms[0]["id"])
         self.assertEqual([b["page_number"] for b in after["releases"][0]["bookmarks"]], [142])
 
+    def test_store_url_validation_and_persistence(self):
+        from pydantic import ValidationError
+        for bad in ("javascript:alert(1)", "http://www.dmsguild.com/product/1", "not-a-url"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValidationError):
+                    main.WorkIn(store_url=bad)
+        created = main.create_work(main.NewWork(
+            title="Store Test",
+            edition="AD&D 2e",
+            book_type="Adventure",
+            store_url="https://www.dmsguild.com/product/17158/b2-the-keep-on-the-borderlands-basic",
+        ))
+        self.assertEqual(
+            created["store_url"],
+            "https://www.dmsguild.com/product/17158/b2-the-keep-on-the-borderlands-basic",
+        )
+        updated = main.update_work(created["id"], main.WorkUpdate(store_url=""))
+        self.assertIsNone(updated["store_url"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -96,7 +96,7 @@ def init_db() -> None:
                 "UPDATE release SET is_primary = 0 WHERE source = 'catalog' AND work_id IN ("
                 "SELECT id FROM work WHERE primary_release_override = 1)"
             )
-        for col in ("module", "module_aliases", "description", "series"):
+        for col in ("module", "module_aliases", "description", "series", "store_url"):
             if col not in cols:
                 conn.execute(f"ALTER TABLE work ADD COLUMN {col} TEXT")
         for col in ("level_min", "level_max", "series_order"):

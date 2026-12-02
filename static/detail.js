@@ -120,9 +120,22 @@ function releaseHTML(r, work, focus) {
   </div>`;
 }
 
+function storeLinkLabel(url) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    if (host === 'dmsguild.com' || host.endsWith('.dmsguild.com')) return 'Buy PDF on DMs Guild';
+    if (host === 'drivethrurpg.com' || host.endsWith('.drivethrurpg.com')) return 'Buy PDF on DriveThruRPG';
+  } catch { /* ignore */ }
+  return 'Buy official PDF';
+}
+
 function renderDrawer(work, focusReleaseId) {
   // Header cover: same preference as the shelf (owned, then has a cover, then primary).
   const owned = (r) => r.owned_physical || r.owned_pdf || r.has_pdf;
+  const hasAnyPdf = work.releases.some(r => r.has_pdf || r.owned_pdf);
+  const storeLink = !hasAnyPdf && work.store_url
+    ? `<a class="secondary store-link" href="${esc(work.store_url)}" target="_blank" rel="noopener noreferrer">${esc(storeLinkLabel(work.store_url))} ↗</a>`
+    : '';
   const primary = work.releases.find(r => owned(r) && r.cover_url)
     || work.releases.find(r => r.cover_url)
     || work.releases.find(r => r.is_primary) || work.releases[0];
@@ -169,6 +182,7 @@ function renderDrawer(work, focusReleaseId) {
         ${work.description ? `<p class="description">${esc(work.description)}</p>` : ''}
         ${work.notes ? `<p>${esc(work.notes)}</p>` : ''}
         <div class="actions">
+          ${storeLink}
           <button class="secondary" data-act="edit-work">Edit book</button>
           <button class="secondary" data-act="add-release">+ Add release</button>
           ${work.parent
@@ -639,14 +653,15 @@ export async function workForm(work, defaults = {}) {
       ${field('Max level', 'level_max', w.level_max, 'type="number" min="0" max="50" placeholder="e.g. 3 (blank = N+)"')}
       ${field('Series', 'series', w.series, 'placeholder="e.g. Avatar Trilogy"')}
       ${field('Series #', 'series_order', w.series_order, 'type="number" min="1" max="999" placeholder="e.g. 1"')}
+      ${field('Official PDF store URL', 'store_url', w.store_url, 'type="url" placeholder="https://www.dmsguild.com/product/…"', true)}
       ${newSet ? '' : parentPicker}
       ${editing ? `<label class="full">Notes<textarea name="notes" rows="2">${esc(w.notes || '')}</textarea></label>` : ''}
       ${releaseBlock}`,
     async (d) => {
       const parent_id = 'parent_id' in d ? (d.parent_id || null) : undefined;
       if (editing) {
-        const { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, notes } = d;
-        const body = { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, notes };
+        const { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, store_url, notes } = d;
+        const body = { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, store_url, notes };
         if (parent_id !== undefined) body.parent_id = parent_id;
         body.release_id = shelfRelease.id;
         body.release = {
@@ -662,9 +677,9 @@ export async function workForm(work, defaults = {}) {
         };
         await refresh(work, await api.updateWork(work.id, body), 'Saved');
       } else {
-        const { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, parent_id: _p, ...rel } = d;
+        const { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, store_url, parent_id: _p, ...rel } = d;
         if (rel.year == null) rel.year = first_year;
-        const created = await api.createWork({ title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, parent_id: parent_id ?? null, release: rel });
+        const created = await api.createWork({ title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, store_url, parent_id: parent_id ?? null, release: rel });
         ctx.toast('Book added');
         ctx.onChange();
         renderDrawer(created);

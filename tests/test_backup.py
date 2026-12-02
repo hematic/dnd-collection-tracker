@@ -69,6 +69,7 @@ class BackupExportImportTests(unittest.TestCase):
                 level_max=8,
                 series="Homebrew Saga",
                 series_order=1,
+                store_url="https://www.drivethrurpg.com/en/product/12345/homebrew",
                 notes="Kickstarter edition",
                 release=main.ReleaseIn(owned_physical=True, publisher="Indie Press"),
             )
@@ -115,6 +116,7 @@ class BackupExportImportTests(unittest.TestCase):
             self.assertEqual(restored_box["title"], "Custom Homebrew Box")
             self.assertEqual((restored_box["level_min"], restored_box["level_max"]), (5, 8))
             self.assertEqual((restored_box["series"], restored_box["series_order"]), ("Homebrew Saga", 1))
+            self.assertEqual(restored_box["store_url"], "https://www.drivethrurpg.com/en/product/12345/homebrew")
             self.assertEqual([c["id"] for c in restored_box["contents"]], [child["id"]])
 
             with self.assertRaises(HTTPException) as missing:

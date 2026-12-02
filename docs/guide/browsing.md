@@ -38,7 +38,7 @@ Inside the drawer you can:
 - **Copy or pivot on metadata:** Click Title, Type, Product code, Module, Levels, Setting, or Series to copy the value; click **Filter** next to Edition, Type, Setting, or Series to jump straight to matching books.
 - **Follow a Series:** Books in a named series show their position (e.g. *Book 1 of 3*) and a clickable ordered list of every book in the series.
 - **Track ownership per printing:** Toggle **Own print copy** and **Own PDF** independently for each printing, and choose which printing is the **Shelf default**.
-- **Link a PDF:** Click **Browse PDF library** to pick a file from your configured library folder (or paste a full path on a local install). Page 1 automatically becomes the cover unless you upload a custom PNG/JPEG/WebP image.
+- **Link a PDF:** Click **Browse PDF library** to pick a file from your configured library folder (or paste a full path on a local install). Page 1 automatically becomes the cover unless you upload a custom PNG/JPEG/WebP image. When a book has no owned or linked PDF and an official store link is available, a **Buy PDF on DMs Guild** (or **DriveThruRPG**) link appears in the drawer.
 - **Save PDF page bookmarks:** On any linked PDF, click **+ Bookmark** to save named page shortcuts (e.g., *p. 142 · Magic Items*). Clicking a bookmark opens the PDF directly at that page. Bookmarks are included in JSON backups.
 
 ![Browse PDF library dialog open on the Official folder, listing Adventures, Campaign Setting, Core Rulebook, Monster Book, Other and Sourcebook](../media/pdf-add.png)

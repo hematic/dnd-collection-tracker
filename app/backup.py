@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import urlsplit
 
 from . import covers, db, pdf_indexer, settings
 from .version import APP_VERSION
@@ -19,7 +20,7 @@ def export_user_data() -> dict[str, Any]:
             dict(row)
             for row in conn.execute(
                 "SELECT id, title, edition, book_type, first_year, setting, module, level_min, level_max, "
-                "series, series_order, notes, primary_release_override, parent_id, source "
+                "series, series_order, store_url, notes, primary_release_override, parent_id, source "
                 "FROM work WHERE source = 'user' ORDER BY id"
             )
         ]
@@ -147,6 +148,15 @@ def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict],
             series = w.get("series")
             if sorder is not None and (not isinstance(series, str) or not series.strip()):
                 raise ValueError(f"series_order requires a series name for {ctx}")
+            store_url = w.get("store_url")
+            if store_url is not None:
+                if not isinstance(store_url, str):
+                    raise ValueError(f"Invalid store_url for {ctx}")
+                u = store_url.strip()
+                if u:
+                    parsed = urlsplit(u)
+                    if parsed.scheme != "https" or not parsed.netloc:
+                        raise ValueError(f"store_url must be an https:// URL for {ctx}")
 
     for r in releases:
         if (
@@ -243,8 +253,8 @@ def import_user_data(payload: Any) -> dict[str, int]:
                 conn.execute(
                     """INSERT INTO work (
                            id, title, edition, book_type, first_year, setting, module, level_min, level_max,
-                           series, series_order, notes, primary_release_override, parent_id, source
-                       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')
+                           series, series_order, store_url, notes, primary_release_override, parent_id, source
+                       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')
                        ON CONFLICT(id) DO UPDATE SET
                            title = excluded.title,
                            edition = excluded.edition,
@@ -256,6 +266,7 @@ def import_user_data(payload: Any) -> dict[str, int]:
                            level_max = excluded.level_max,
                            series = excluded.series,
                            series_order = excluded.series_order,
+                           store_url = excluded.store_url,
                            notes = excluded.notes,
                            primary_release_override = excluded.primary_release_override,
                            parent_id = excluded.parent_id,
@@ -272,6 +283,7 @@ def import_user_data(payload: Any) -> dict[str, int]:
                         w.get("level_max"),
                         w.get("series"),
                         w.get("series_order"),
+                        (w.get("store_url") or "").strip() or None,
                         w.get("notes"),
                         int(bool(w.get("primary_release_override"))),
                         parent_id,
