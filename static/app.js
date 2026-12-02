@@ -118,6 +118,11 @@ function buildChecklists() {
   $('#pdf-search-editions').innerHTML =
     '<button class="secondary" type="button" data-all-editions aria-pressed="true">All editions</button>' +
     meta.editions.map(e => `<button class="secondary" type="button" data-edition="${esc(e)}" aria-pressed="true">${esc(e)}</button>`).join('');
+  const pdfType = $('#pdf-search-type');
+  if (pdfType) {
+    pdfType.innerHTML = '<option value="">All types</option>' +
+      meta.book_types.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  }
   if (meta.year_min) { $('#year-min').placeholder = meta.year_min; $('#year-max').placeholder = meta.year_max; }
 }
 
@@ -146,6 +151,13 @@ function buildCatalogChecklists() {
   const seriesChoices = [...new Set([...(meta.series || []), ...state.series])]
     .filter(Boolean).sort((a, b) => a.localeCompare(b));
   $('#series-options').innerHTML = seriesChoices.map(name => `<option value="${esc(name)}"></option>`).join('');
+  const pdfSetting = $('#pdf-search-setting');
+  if (pdfSetting) {
+    const cur = pdfSetting.value;
+    pdfSetting.innerHTML = '<option value="">All settings</option>' +
+      (meta.settings || []).map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    pdfSetting.value = cur;
+  }
 }
 
 function renderActiveFilters() {
@@ -315,6 +327,86 @@ function openBrandingDialog() {
   dlg.querySelector('input[name="title"]')?.focus();
 }
 
+async function openPdfAuditDialog() {
+  const dlg = $('#form-dialog');
+  dlg.innerHTML = `<form method="dialog" class="audit-dialog">
+    <h2>PDF link health check</h2>
+    <p class="rmeta" data-audit-status>Checking linked PDFs…</p>
+    <div data-audit-body></div>
+    <div class="form-actions">
+      <button type="button" class="secondary" data-audit-refresh>Re-check</button>
+      <span style="flex:1"></span>
+      <button type="button" class="primary" data-cancel>Close</button>
+    </div>
+  </form>`;
+  dlg.querySelector('[data-cancel]').onclick = () => dlg.close();
+  const statusEl = dlg.querySelector('[data-audit-status]');
+  const bodyEl = dlg.querySelector('[data-audit-body]');
+  const runCheck = async () => {
+    statusEl.textContent = 'Checking linked PDFs…';
+    bodyEl.innerHTML = '';
+    try {
+      const r = await api.auditPdfLinks();
+      const m = r.missing.length;
+      const d = r.duplicates.length;
+      statusEl.textContent = !m && !d
+        ? `Checked ${r.checked} linked PDF${r.checked === 1 ? '' : 's'}. All files are present and unique.`
+        : `Checked ${r.checked} linked PDF${r.checked === 1 ? '' : 's'} · ${m} missing · ${d} duplicate file${d === 1 ? '' : 's'}.`;
+      let html = '';
+      if (m) {
+        html += `<h3>Missing or unreadable PDFs (${m})</h3><ul class="audit-list">${r.missing.map(item => `
+          <li class="audit-item">
+            <div>
+              <button type="button" class="link" data-open-work="${esc(item.work_id)}" data-open-release="${esc(item.release_id)}">${esc(item.title)}</button>
+              <span class="rmeta">${esc(item.edition)} · ${esc(item.release_kind)}${item.label ? ` · ${esc(item.label)}` : ''}</span>
+              <div class="rmeta">${esc(item.pdf_path)} — ${esc(item.reason)}</div>
+            </div>
+            <button type="button" class="secondary danger" data-unlink-release="${esc(item.release_id)}">Unlink</button>
+          </li>`).join('')}</ul>`;
+      }
+      if (d) {
+        html += `<h3>Duplicate PDF targets (${d})</h3><ul class="audit-list">${r.duplicates.map(dup => `
+          <li class="audit-item audit-dup">
+            <div>
+              <div class="rmeta"><strong>${esc(dup.path)}</strong></div>
+              <div class="audit-dup-links">${dup.releases.map(item => `
+                <button type="button" class="link" data-open-work="${esc(item.work_id)}" data-open-release="${esc(item.release_id)}">${esc(item.title)} (${esc(item.edition)} · ${esc(item.release_kind)})</button>
+              `).join(' · ')}</div>
+            </div>
+          </li>`).join('')}</ul>`;
+      }
+      bodyEl.innerHTML = html;
+    } catch (err) {
+      statusEl.textContent = `Check failed: ${err.message}`;
+    }
+  };
+  bodyEl.onclick = async (e) => {
+    const openBtn = e.target.closest('[data-open-work]');
+    if (openBtn) {
+      dlg.close();
+      setActivePage('collection');
+      openDrawer(openBtn.dataset.openWork, openBtn.dataset.openRelease);
+      return;
+    }
+    const unlinkBtn = e.target.closest('[data-unlink-release]');
+    if (unlinkBtn) {
+      unlinkBtn.disabled = true;
+      try {
+        await api.linkPdf(unlinkBtn.dataset.unlinkRelease, '');
+        toast('PDF unlinked');
+        await reloadCollection();
+        await runCheck();
+      } catch (err) {
+        toast(err.message, true);
+        unlinkBtn.disabled = false;
+      }
+    }
+  };
+  dlg.querySelector('[data-audit-refresh]').onclick = runCheck;
+  dlg.showModal();
+  await runCheck();
+}
+
 function bindControls() {
   $$('.view-switch button').forEach(b => b.addEventListener('click', () => update({ view: b.dataset.view }, false)));
   bindPdfSearch();
@@ -354,13 +446,13 @@ function bindControls() {
       return;
     }
     const exact = matchSeries(val);
-    if (exact && state.series[0] !== exact) update({ series: [exact] });
+    if (exact && state.series[0] !== exact) update({ series: [exact], sort: 'series', desc: false });
   });
   seriesInput.addEventListener('change', () => {
     const exact = matchSeries(seriesInput.value);
     if (exact) {
       seriesInput.value = exact;
-      if (state.series[0] !== exact) update({ series: [exact] });
+      if (state.series[0] !== exact) update({ series: [exact], sort: 'series', desc: false });
     } else if (!seriesInput.value.trim()) {
       if (state.series.length) update({ series: [] });
     } else {
@@ -452,6 +544,7 @@ function bindControls() {
   window.addEventListener('scroll', syncTopBtn, { passive: true });
   topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   syncTopBtn();
+  $('#audit-pdf-links')?.addEventListener('click', openPdfAuditDialog);
   $('#add-book').addEventListener('click', () => workForm(null));
   $('#add-set').addEventListener('click', () => workForm(null, { book_type: 'Boxed Set', edition: state.edition[0] }));
 }
@@ -505,6 +598,8 @@ function bindPdfSearch() {
   });
   queryInput.addEventListener('compositionend', () => updateSearch(PDF_SEARCH_DELAY_MS));
   $('#pdf-search-match').addEventListener('change', () => updateSearch());
+  $('#pdf-search-type')?.addEventListener('change', () => updateSearch());
+  $('#pdf-search-setting')?.addEventListener('change', () => updateSearch());
   $('#pdf-search-form').addEventListener('submit', (e) => {
     e.preventDefault();
     updateSearch();
@@ -687,6 +782,10 @@ async function searchPdfPages() {
   if (activeEditions.length !== meta.editions.length) {
     activeEditions.forEach(item => params.append('editions', item.dataset.edition));
   }
+  const bookType = $('#pdf-search-type')?.value;
+  if (bookType) params.append('book_types', bookType);
+  const settingVal = $('#pdf-search-setting')?.value;
+  if (settingVal) params.append('setting', settingVal);
   const pageParams = new URLSearchParams(params);
   pageParams.set('limit', PDF_SEARCH_PAGE_SIZE);
   pageParams.set('offset', pdfSearchOffset);
@@ -969,7 +1068,8 @@ export function toast(msg, isError = false) {
     onFilter: (patch) => {
       closeDrawer();
       setActivePage('collection');
-      update({ ...DEFAULTS, view: state.view, sort: state.sort, desc: state.desc, grouped: state.grouped, ...patch });
+      const extra = patch.series?.length ? { sort: 'series', desc: false } : {};
+      update({ ...DEFAULTS, view: state.view, sort: state.sort, desc: state.desc, grouped: state.grouped, ...extra, ...patch });
     },
   });
   initSelect({ meta, toast, reload: reloadCollection });

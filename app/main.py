@@ -395,23 +395,29 @@ def _pdf_search_criteria(
     match: str = Query("all", pattern="^(all|any|phrase)$"),
     edition: str | None = None,
     editions: Annotated[list[str] | None, Query()] = None,
+    book_types: Annotated[list[str] | None, Query()] = None,
+    setting: Annotated[list[str] | None, Query()] = None,
 ):
     edition = edition or None
     _check_enum(edition, db.EDITIONS, "edition")
     selected = list(dict.fromkeys(editions or []))
     for item in selected:
         _check_enum(item, db.EDITIONS, "edition")
+    selected_types = list(dict.fromkeys(book_types or []))
+    for item in selected_types:
+        _check_enum(item, db.BOOK_TYPES, "book type")
+    selected_settings = list(dict.fromkeys(s.strip() for s in (setting or []) if s is not None))
     terms = re.findall(r"[\w]+", q, flags=re.UNICODE)
     if match == "phrase" and terms:
         match_query = f'"{" ".join(terms)}"*'
     else:
         operator = " AND " if match == "all" else " OR "
         match_query = operator.join(f'"{term}"*' for term in terms)
-    return q, match, edition, selected, match_query
+    return q, match, edition, selected, selected_types, selected_settings, match_query
 
 
 PdfSearchCriteria = Annotated[
-    tuple[str, str, str | None, list[str], str], Depends(_pdf_search_criteria)
+    tuple[str, str, str | None, list[str], list[str], list[str], str], Depends(_pdf_search_criteria)
 ]
 PDF_MATCH_COLUMNS = "r.id AS release_id, w.title, w.edition, r.release_kind, r.label, pdf_text_page.page_number"
 PDF_MATCH_ORDER = (
@@ -419,7 +425,9 @@ PDF_MATCH_ORDER = (
 )
 
 
-def _pdf_match_sql(edition: str | None, editions: list[str]) -> str:
+def _pdf_match_sql(
+    edition: str | None, editions: list[str], book_types: list[str], settings_list: list[str]
+) -> str:
     sql = (
         " FROM pdf_text_fts "
         "JOIN pdf_text_page ON pdf_text_page.id = pdf_text_fts.rowid "
@@ -433,6 +441,10 @@ def _pdf_match_sql(edition: str | None, editions: list[str]) -> str:
         sql += "AND w.edition = ? "
     if editions:
         sql += "AND w.edition IN (" + ", ".join("?" for _ in editions) + ") "
+    if book_types:
+        sql += "AND w.book_type IN (" + ", ".join("?" for _ in book_types) + ") "
+    if settings_list:
+        sql += "AND TRIM(COALESCE(w.setting, '')) IN (" + ", ".join("?" for _ in settings_list) + ") "
     return sql
 
 
@@ -442,12 +454,15 @@ def search_pdf_text(
     limit: int = Query(30, ge=1, le=100),
     offset: int = Query(0, ge=0),
 ):
-    q, match, edition, editions, match_query = criteria
-    result = {"query": q, "match": match, "edition": edition, "editions": editions}
+    q, match, edition, editions, book_types, settings_list, match_query = criteria
+    result = {
+        "query": q, "match": match, "edition": edition, "editions": editions,
+        "book_types": book_types, "settings": settings_list,
+    }
     if not match_query:
         return {**result, "total": 0, "results": []}
-    sql = _pdf_match_sql(edition, editions)
-    params = (match_query, *([edition] if edition else []), *editions)
+    sql = _pdf_match_sql(edition, editions, book_types, settings_list)
+    params = (match_query, *([edition] if edition else []), *editions, *book_types, *settings_list)
     with db.connect(read_only=True) as conn:
         conn.execute("BEGIN")
         total = conn.execute("SELECT COUNT(*)" + sql, params).fetchone()[0]
@@ -462,7 +477,7 @@ def search_pdf_text(
 
 @app.get("/api/search/pdf.csv", tags=["PDF Search & Indexing"], summary="Export all PDF full-text search matches as CSV")
 def export_pdf_search(criteria: PdfSearchCriteria):
-    _, _, edition, editions, match_query = criteria
+    _, _, edition, editions, book_types, settings_list, match_query = criteria
     output = StringIO(newline="")
     writer = csv.writer(output, lineterminator="\r\n")
     writer.writerow([
@@ -473,8 +488,8 @@ def export_pdf_search(criteria: PdfSearchCriteria):
         with db.connect(read_only=True) as conn:
             rows = conn.execute(
                 "SELECT " + PDF_MATCH_COLUMNS + ", w.book_type, r.publisher, r.owned_physical"
-                + _pdf_match_sql(edition, editions) + PDF_MATCH_ORDER,
-                (match_query, *([edition] if edition else []), *editions),
+                + _pdf_match_sql(edition, editions, book_types, settings_list) + PDF_MATCH_ORDER,
+                (match_query, *([edition] if edition else []), *editions, *book_types, *settings_list),
             )
             for _, matching_pages in groupby(rows, key=lambda row: row["release_id"]):
                 first = next(matching_pages)
@@ -628,6 +643,20 @@ def work_detail(work_id: str):
             "WHERE r.work_id = ? ORDER BY r.is_primary DESC, r.year, r.id",
             (work_id,),
         ).fetchall()
+        bookmarks_by_release: dict[str, list[dict]] = {}
+        pdf_rel_ids = [r["id"] for r in rels if r["pdf_path"]]
+        if pdf_rel_ids:
+            marks = ",".join("?" * len(pdf_rel_ids))
+            for bm in conn.execute(
+                f"SELECT id, release_id, page_number, label FROM pdf_bookmark "
+                f"WHERE release_id IN ({marks}) ORDER BY page_number, id",
+                pdf_rel_ids,
+            ):
+                bookmarks_by_release.setdefault(bm["release_id"], []).append({
+                    "id": bm["id"],
+                    "page_number": bm["page_number"],
+                    "label": bm["label"],
+                })
         parent = conn.execute("SELECT id, title FROM work WHERE id = ?", (w["parent_id"],)).fetchone()
         children = conn.execute(
             "SELECT id, title, book_type, first_year FROM work WHERE parent_id = ? ORDER BY title", (work_id,)
@@ -667,7 +696,10 @@ def work_detail(work_id: str):
                 for r in series_rows
             ]
     out = dict(w)
-    out["releases"] = [_public_release(dict(r)) for r in rels]
+    out["releases"] = [
+        {**_public_release(dict(r)), "bookmarks": bookmarks_by_release.get(r["id"], [])}
+        for r in rels
+    ]
     out["parent"] = dict(parent) if parent else None
     out["contents"] = kids
     out["series_books"] = series_books
@@ -872,6 +904,10 @@ def bulk_update(body: BulkIn):
     _check_enum(wf.get("book_type"), db.BOOK_TYPES, "book type")
     if "parent_id" in wf:
         wf["parent_id"] = wf["parent_id"] or None
+    if "module" in wf:
+        wf["module"] = (wf["module"] or "").strip()
+    if "series" in wf and not wf["series"]:
+        wf["series_order"] = None
     for k in ("owned_physical", "owned_pdf"):
         if k in rf:
             rf[k] = int(bool(rf[k]))
@@ -979,6 +1015,94 @@ def delete_release(release_id: str):
 
 
 # ---------------------------------------------------------------- PDFs & covers
+
+class BookmarkIn(BaseModel):
+    page_number: int = Field(ge=1, le=99999)
+    label: str = Field(min_length=1, max_length=120)
+
+
+@app.post("/api/releases/{release_id}/bookmarks", status_code=201, tags=["Covers & PDFs"], summary="Add a page bookmark to a release's linked PDF")
+def add_bookmark(release_id: str, body: BookmarkIn):
+    label = body.label.strip()
+    if not label:
+        raise HTTPException(422, "Bookmark label cannot be blank")
+    with db.connect() as conn:
+        rel = _get_release(conn, release_id)
+        if not rel["pdf_path"]:
+            raise HTTPException(422, "Link a PDF before adding page bookmarks")
+        conn.execute(
+            "INSERT INTO pdf_bookmark (release_id, page_number, label) VALUES (?, ?, ?)",
+            (release_id, body.page_number, label),
+        )
+    return work_detail(rel["work_id"])
+
+
+@app.delete("/api/bookmarks/{bookmark_id}", tags=["Covers & PDFs"], summary="Delete a PDF page bookmark")
+def delete_bookmark(bookmark_id: int):
+    with db.connect() as conn:
+        row = conn.execute(
+            "SELECT b.id, r.work_id FROM pdf_bookmark b JOIN release r ON r.id = b.release_id WHERE b.id = ?",
+            (bookmark_id,),
+        ).fetchone()
+        if row is None:
+            raise HTTPException(404, "Bookmark not found")
+        conn.execute("DELETE FROM pdf_bookmark WHERE id = ?", (bookmark_id,))
+    return work_detail(row["work_id"])
+
+
+@app.get("/api/pdf-links/audit", tags=["Covers & PDFs"], summary="Check all linked PDFs for missing files and duplicate targets (editor only)")
+def audit_pdf_links(request: Request):
+    if not settings.can_edit(request):
+        raise HTTPException(403, "You have read-only access to this collection.")
+    with db.connect(read_only=True) as conn:
+        rows = [
+            dict(r) for r in conn.execute(
+                "SELECT r.id AS release_id, r.work_id, w.title, w.edition, r.release_kind, r.label, r.pdf_path "
+                "FROM release r JOIN work w ON w.id = r.work_id "
+                "WHERE r.pdf_path IS NOT NULL "
+                "ORDER BY w.title COLLATE NOCASE, r.is_primary DESC, r.id"
+            )
+        ]
+    missing = []
+    by_identity: dict[tuple[int, int] | str, list[dict]] = {}
+    identity_display: dict[tuple[int, int] | str, str] = {}
+    for r in rows:
+        raw = r["pdf_path"]
+        display_path = raw[len(settings.LIBRARY_PREFIX):] if raw.startswith(settings.LIBRARY_PREFIX) else raw
+        entry = {
+            "release_id": r["release_id"],
+            "work_id": r["work_id"],
+            "title": r["title"],
+            "edition": r["edition"],
+            "release_kind": r["release_kind"],
+            "label": r["label"],
+            "pdf_path": display_path,
+        }
+        p = settings.local_path(raw)
+        if p is None:
+            missing.append({**entry, "reason": "Path is outside the configured library or not a .pdf"})
+            continue
+        try:
+            st = p.stat()
+            if not stat.S_ISREG(st.st_mode):
+                raise FileNotFoundError
+        except OSError:
+            missing.append({**entry, "reason": "File not found on disk"})
+            continue
+        ident: tuple[int, int] | str = (st.st_dev, st.st_ino) if st.st_ino else os.path.normcase(str(p.resolve()))
+        by_identity.setdefault(ident, []).append(entry)
+        identity_display.setdefault(ident, display_path)
+
+    duplicates = [
+        {"path": identity_display[ident], "releases": items}
+        for ident, items in by_identity.items()
+        if len(items) > 1
+    ]
+    return JSONResponse(
+        {"checked": len(rows), "missing": missing, "duplicates": duplicates},
+        headers={"Cache-Control": "private, no-store"},
+    )
+
 
 @app.get("/api/pdf-library", tags=["Covers & PDFs"], summary="Browse folders and PDFs inside the configured PDF library (editor only)")
 def browse_pdf_library(request: Request, directory: str = ""):

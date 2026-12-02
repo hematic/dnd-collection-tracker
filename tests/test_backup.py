@@ -82,6 +82,7 @@ class BackupExportImportTests(unittest.TestCase):
             )
         )
         main.delete_work("cat-delete")
+        main.add_bookmark("cat-book--reprint", main.BookmarkIn(page_number=88, label="Town Map"))
 
         exported = backup.export_user_data()
         self.assertEqual(exported["format"], backup.FORMAT)
@@ -97,6 +98,7 @@ class BackupExportImportTests(unittest.TestCase):
             summary = backup.import_user_data(exported)
             self.assertEqual(summary["skipped_pdf_paths"], 0)
             self.assertEqual(summary["deletions_applied"], 1)
+            self.assertEqual(summary["bookmarks_applied"], 1)
 
             cat = main.work_detail("cat-book")
             self.assertEqual(cat["notes"], "My personal note")
@@ -107,6 +109,7 @@ class BackupExportImportTests(unittest.TestCase):
             self.assertEqual(reprint["is_primary"], 1)
             self.assertEqual(reprint["pdf_path"], "library:2e/book.pdf")
             self.assertEqual(reprint["notes"], "Signed")
+            self.assertEqual([(b["page_number"], b["label"]) for b in reprint["bookmarks"]], [(88, "Town Map")])
 
             restored_box = main.work_detail(custom["id"])
             self.assertEqual(restored_box["title"], "Custom Homebrew Box")

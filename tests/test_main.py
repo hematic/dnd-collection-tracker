@@ -698,6 +698,96 @@ class DatabaseOptimizationTests(unittest.TestCase):
         self.assertIn("@scalar/api-reference", html)
         self.assertIn('data-url="/openapi.json"', html)
 
+    def test_audit_pdf_links_detects_missing_and_duplicate_files(self):
+        lib = db.DATA_DIR / "lib"
+        lib.mkdir()
+        shared = lib / "shared.pdf"
+        shared.write_bytes(b"%PDF-1.4\n")
+        with db.connect() as conn:
+            conn.execute("UPDATE release SET pdf_path = 'library:shared.pdf' WHERE id = 'release'")
+            conn.execute("INSERT INTO work (id, title, edition, book_type) VALUES ('b2', 'Second', 'AD&D 1e', 'Sourcebook')")
+            conn.execute("INSERT INTO release (id, work_id, pdf_path) VALUES ('r2', 'b2', 'library:shared.pdf')")
+            conn.execute("INSERT INTO work (id, title, edition, book_type) VALUES ('b3', 'Missing Book', 'AD&D 1e', 'Adventure')")
+            conn.execute("INSERT INTO release (id, work_id, pdf_path) VALUES ('r3', 'b3', 'library:gone.pdf')")
+
+        req = Request({"type": "http", "method": "GET", "path": "/api/pdf-links/audit", "headers": []})
+        with patch.object(settings, "PDF_ROOT", str(lib)), patch.object(settings, "ADMINS", set()):
+            data = json.loads(main.audit_pdf_links(req).body)
+        self.assertEqual(data["checked"], 3)
+        self.assertEqual([m["release_id"] for m in data["missing"]], ["r3"])
+        self.assertEqual(len(data["duplicates"]), 1)
+        self.assertEqual({r["release_id"] for r in data["duplicates"][0]["releases"]}, {"release", "r2"})
+
+        with patch.object(settings, "ADMINS", {"admin@example.com"}):
+            with self.assertRaises(HTTPException) as denied:
+                main.audit_pdf_links(req)
+            self.assertEqual(denied.exception.status_code, 403)
+
+    def test_bulk_edit_supports_series_levels_and_module_and_series_sort(self):
+        with db.connect() as conn:
+            conn.execute(
+                "INSERT INTO work (id, title, edition, book_type, series, series_order) "
+                "VALUES ('u1', 'Part One', 'AD&D 1e', 'Adventure', 'Saltmarsh', 1)"
+            )
+            conn.execute("INSERT INTO release (id, work_id) VALUES ('u1--orig', 'u1')")
+        main.bulk_update(main.BulkIn(
+            work_ids=["book"],
+            work=main.WorkIn(series="Saltmarsh", level_min=2, level_max=4, module="U2"),
+        ))
+        detail = main.work_detail("book")
+        self.assertEqual(detail["series"], "Saltmarsh")
+        self.assertEqual((detail["level_min"], detail["level_max"]), (2, 4))
+        self.assertEqual(detail["module"], "U2")
+
+        with db.connect() as conn:
+            conn.execute("UPDATE work SET series_order = 2 WHERE id = 'book'")
+        ordered = main.books(publisher=None, series=["Saltmarsh"], sort="series", desc=False)
+        self.assertEqual([b["work_id"] for b in ordered], ["u1", "book"])
+
+        # Clearing series also clears series_order.
+        main.bulk_update(main.BulkIn(work_ids=["book"], work=main.WorkIn(series="")))
+        cleared = main.work_detail("book")
+        self.assertIsNone(cleared["series"])
+        self.assertIsNone(cleared["series_order"])
+
+    def test_pdf_search_filters_by_book_type_and_setting(self):
+        with db.connect() as conn:
+            conn.execute("UPDATE work SET book_type = 'Adventure', setting = 'Ravenloft' WHERE id = 'book'")
+            conn.execute("UPDATE release SET pdf_path = 'a.pdf' WHERE id = 'release'")
+            conn.execute("INSERT INTO pdf_index (release_id, status, page_count, indexed_pages) VALUES ('release', 'done', 1, 1)")
+            conn.execute("INSERT INTO pdf_text_page (release_id, page_number, text) VALUES ('release', 1, 'Strahd rules Barovia')")
+            conn.execute(
+                "INSERT INTO work (id, title, edition, book_type, setting) "
+                "VALUES ('mm', 'Monster Manual', 'AD&D 1e', 'Monster Book', 'Setting Agnostic')"
+            )
+            conn.execute("INSERT INTO release (id, work_id, pdf_path) VALUES ('mm--orig', 'mm', 'b.pdf')")
+            conn.execute("INSERT INTO pdf_index (release_id, status, page_count, indexed_pages) VALUES ('mm--orig', 'done', 1, 1)")
+            conn.execute("INSERT INTO pdf_text_page (release_id, page_number, text) VALUES ('mm--orig', 4, 'Strahd vampire stats')")
+
+        crit_type = main._pdf_search_criteria(q="Strahd", match="all", book_types=["Monster Book"])
+        res_type = main.search_pdf_text(crit_type, limit=30, offset=0)
+        self.assertEqual([r["release_id"] for r in res_type["results"]], ["mm--orig"])
+
+        crit_setting = main._pdf_search_criteria(q="Strahd", match="all", setting=["Ravenloft"])
+        res_setting = main.search_pdf_text(crit_setting, limit=30, offset=0)
+        self.assertEqual([r["release_id"] for r in res_setting["results"]], ["release"])
+
+    def test_pdf_bookmarks_crud_and_validation(self):
+        # Cannot add bookmark without a linked PDF.
+        with self.assertRaises(HTTPException) as no_pdf:
+            main.add_bookmark("release", main.BookmarkIn(page_number=12, label="Magic Items"))
+        self.assertEqual(no_pdf.exception.status_code, 422)
+
+        with db.connect() as conn:
+            conn.execute("UPDATE release SET pdf_path = 'book.pdf' WHERE id = 'release'")
+        detail = main.add_bookmark("release", main.BookmarkIn(page_number=142, label="Magic Items"))
+        detail = main.add_bookmark("release", main.BookmarkIn(page_number=10, label="Intro"))
+        bms = detail["releases"][0]["bookmarks"]
+        self.assertEqual([(b["page_number"], b["label"]) for b in bms], [(10, "Intro"), (142, "Magic Items")])
+
+        after = main.delete_bookmark(bms[0]["id"])
+        self.assertEqual([b["page_number"] for b in after["releases"][0]["bookmarks"]], [142])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -371,6 +371,13 @@ def list_books(
             return (-1, -1) if desc else (999, 999)
         return (r["level_min"], r["level_max"] if r["level_max"] is not None else 999)
 
+    def series_key(r: dict) -> tuple[int, str, int, int]:
+        name = (r["series"] or "").strip().lower()
+        if not name:
+            return (-1, "", -1, -1) if desc else (1, "~", 9999, 9999)
+        order = r["series_order"] if r["series_order"] is not None else (-1 if desc else 9999)
+        return (0, name, order, year(r))
+
     # Primary sort key honours the direction; ties always fall back to title A→Z
     # (stable two-pass sort).
     year = lambda r: r["display_year"] or 0
@@ -382,6 +389,7 @@ def list_books(
         "code": lambda r: (r["product_code"] or "~").lower(),
         "module": lambda r: (r["module"] or "").strip().lower() or "~",
         "level": level_key,
+        "series": series_key,
         "setting": lambda r: (r["setting"] or "").strip().lower() or "~",
         "publisher": lambda r: (r["publisher"] or "").strip().lower() or "~",
     }

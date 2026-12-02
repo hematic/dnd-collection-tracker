@@ -74,6 +74,12 @@ def export_user_data() -> dict[str, Any]:
                 "SELECT entity_type, entity_id FROM catalog_deletion ORDER BY entity_type, entity_id"
             )
         ]
+        bookmarks = [
+            {"release_id": row["release_id"], "page_number": row["page_number"], "label": row["label"]}
+            for row in conn.execute(
+                "SELECT release_id, page_number, label FROM pdf_bookmark ORDER BY release_id, page_number, id"
+            )
+        ]
         brand_row = conn.execute(
             "SELECT value FROM app_setting WHERE key = 'brand_title'"
         ).fetchone()
@@ -87,6 +93,7 @@ def export_user_data() -> dict[str, Any]:
         "works": [*user_works, *catalog_work_overrides],
         "releases": [*user_releases, *catalog_release_overrides],
         "deletions": deletions,
+        "bookmarks": bookmarks,
     }
 
 
@@ -98,7 +105,7 @@ def _check_opt_int(value: Any, name: str, lo: int, hi: int, ctx: str) -> int | N
     return value
 
 
-def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict]]:
+def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
     if not isinstance(payload, dict):
         raise ValueError("Backup file must contain a JSON object")
     if payload.get("format") != FORMAT:
@@ -109,8 +116,14 @@ def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict]]
     works = payload.get("works", [])
     releases = payload.get("releases", [])
     deletions = payload.get("deletions", [])
-    if not isinstance(works, list) or not isinstance(releases, list) or not isinstance(deletions, list):
-        raise ValueError("Backup lists (works, releases, deletions) must be JSON arrays")
+    bookmarks = payload.get("bookmarks", [])
+    if (
+        not isinstance(works, list)
+        or not isinstance(releases, list)
+        or not isinstance(deletions, list)
+        or not isinstance(bookmarks, list)
+    ):
+        raise ValueError("Backup lists (works, releases, deletions, bookmarks) must be JSON arrays")
 
     for w in works:
         if not isinstance(w, dict) or not isinstance(w.get("id"), str) or not w["id"].strip():
@@ -159,7 +172,20 @@ def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict]]
         ):
             raise ValueError("Invalid deletion entry in backup")
 
-    return works, releases, deletions
+    for bm in bookmarks:
+        if (
+            not isinstance(bm, dict)
+            or not isinstance(bm.get("release_id"), str)
+            or not bm["release_id"].strip()
+            or not isinstance(bm.get("label"), str)
+            or not bm["label"].strip()
+        ):
+            raise ValueError("Invalid bookmark entry in backup")
+        _check_opt_int(bm.get("page_number"), "page_number", 1, 99999, f"bookmark on {bm['release_id']!r}")
+        if bm.get("page_number") is None:
+            raise ValueError(f"Missing page_number for bookmark on {bm['release_id']!r}")
+
+    return works, releases, deletions, bookmarks
 
 
 def _safe_pdf_path(raw: Any) -> tuple[str | None, bool]:
@@ -184,10 +210,11 @@ def _safe_pdf_path(raw: Any) -> tuple[str | None, bool]:
 
 def import_user_data(payload: Any) -> dict[str, int]:
     """Merge a JSON backup into the current database inside a single transaction."""
-    works, releases, deletions = _validate_payload(payload)
+    works, releases, deletions, bookmarks = _validate_payload(payload)
     works_applied = 0
     releases_applied = 0
     deletions_applied = 0
+    bookmarks_applied = 0
     skipped_pdf_paths = 0
 
     with db.connect() as conn:
@@ -360,6 +387,22 @@ def import_user_data(payload: Any) -> dict[str, int]:
                                 db.set_primary_release(conn, rel["work_id"], replacement["id"])
             deletions_applied += 1
 
+        for bm in bookmarks:
+            rid = bm["release_id"]
+            if not conn.execute("SELECT 1 FROM release WHERE id = ?", (rid,)).fetchone():
+                continue
+            label = bm["label"].strip()[:120]
+            page = bm["page_number"]
+            if not conn.execute(
+                "SELECT 1 FROM pdf_bookmark WHERE release_id = ? AND page_number = ? AND label = ?",
+                (rid, page, label),
+            ).fetchone():
+                conn.execute(
+                    "INSERT INTO pdf_bookmark (release_id, page_number, label) VALUES (?, ?, ?)",
+                    (rid, page, label),
+                )
+            bookmarks_applied += 1
+
         if "brand_title" in payload:
             bt = payload["brand_title"]
             if bt is None:
@@ -375,5 +418,6 @@ def import_user_data(payload: Any) -> dict[str, int]:
         "works_applied": works_applied,
         "releases_applied": releases_applied,
         "deletions_applied": deletions_applied,
+        "bookmarks_applied": bookmarks_applied,
         "skipped_pdf_paths": skipped_pdf_paths,
     }

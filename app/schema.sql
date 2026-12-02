@@ -178,3 +178,13 @@ CREATE TABLE IF NOT EXISTS pdf_import_file (
     ignored         INTEGER NOT NULL DEFAULT 0,
     chosen_release  TEXT REFERENCES release(id) ON DELETE SET NULL
 );
+
+CREATE TABLE IF NOT EXISTS pdf_bookmark (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    release_id  TEXT NOT NULL REFERENCES release(id) ON DELETE CASCADE,
+    page_number INTEGER NOT NULL CHECK (page_number >= 1),
+    label       TEXT NOT NULL,
+    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_pdf_bookmark_release ON pdf_bookmark(release_id, page_number);

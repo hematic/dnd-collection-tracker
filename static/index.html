@@ -42,6 +42,7 @@
             <option value="code">Product code</option>
             <option value="module">Module</option>
             <option value="level">Level</option>
+            <option value="series">Series order</option>
             <option value="setting">Setting</option>
             <option value="publisher">Publisher</option>
           </select>
@@ -146,6 +147,7 @@
         <div class="backup-section">
           <a id="export-backup" class="secondary wide export-download" href="/api/backup.json" download>Download JSON backup</a>
           <label class="secondary wide export-download" style="cursor:pointer">Restore JSON backup<input id="import-backup" type="file" accept="application/json,.json" hidden></label>
+          <button id="audit-pdf-links" class="secondary wide" type="button">Check PDF links</button>
           <p class="rmeta">Saves ownership, notes, custom books, and PDF links. Uploaded covers and the PDF search index are not included.</p>
         </div>
       </details>
@@ -190,6 +192,16 @@
                 <option value="all">All words</option>
                 <option value="any">Any word</option>
                 <option value="phrase">Exact phrase</option>
+              </select>
+            </label>
+            <label>Book type
+              <select id="pdf-search-type">
+                <option value="">All types</option>
+              </select>
+            </label>
+            <label>Setting
+              <select id="pdf-search-setting">
+                <option value="">All settings</option>
               </select>
             </label>
           </form>

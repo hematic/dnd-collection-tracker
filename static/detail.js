@@ -87,6 +87,16 @@ function releaseHTML(r, work, focus) {
       <div class="flags">${flags}</div>
       ${r.pdf_path ? `<div class="pdf-path" title="Linked PDF">📄 ${esc(libraryPath ? r.pdf_path.slice('library:'.length) : r.pdf_path)}</div>` : ''}
       ${r.has_pdf && r.ocr_pages != null ? `<div class="rmeta">OCR: ${r.ocr_pages} of ${r.pdf_page_count} PDF pages</div>` : ''}
+      ${r.has_pdf && r.bookmarks?.length ? `<div class="bookmarks" aria-label="PDF page bookmarks">${r.bookmarks.map(bm => `
+        <span class="bookmark-chip">
+          <a href="${api.pdfUrl(r.id)}#page=${bm.page_number}" target="_blank" rel="noopener">p. ${bm.page_number} · ${esc(bm.label)}</a>
+          <button type="button" class="bookmark-del" data-act="delete-bookmark" data-bookmark-id="${bm.id}" aria-label="Remove bookmark ${esc(bm.label)}" title="Remove bookmark">×</button>
+        </span>`).join('')}</div>` : ''}
+      ${r.has_pdf ? `<div class="bookmark-form" hidden data-bookmark-form>
+        <input type="number" name="page_number" min="1" max="99999" placeholder="Page #" aria-label="Page number">
+        <input type="text" name="label" maxlength="120" placeholder="Label, e.g. Magic Items" aria-label="Bookmark label">
+        <button type="button" class="secondary" data-act="save-bookmark">Add</button>
+      </div>` : ''}
       <div class="pdf-link" ${r.has_pdf || libraryEnabled ? 'hidden' : ''} data-pdf-form>
         <input type="text" aria-label="PDF path on the server" placeholder='Paste full PDF path, e.g. D:\\Books\\DnD\\PHB.pdf' value="${esc(libraryPath ? '' : r.pdf_path || '')}">
         <button class="secondary" data-act="save-pdf">Link</button>
@@ -95,6 +105,7 @@ function releaseHTML(r, work, focus) {
         ${r.has_pdf ? `
           <button class="primary" data-act="open-pdf">Open PDF</button>
           <button class="secondary" data-act="open-ext" title="Open in your default PDF app">Open in app</button>
+          <button class="secondary" data-act="toggle-bookmark">+ Bookmark</button>
           <button class="secondary" data-act="unlink-pdf">Unlink</button>` : ''}
         ${libraryEnabled ? `<button class="${r.has_pdf ? 'secondary' : 'primary'}" data-act="browse-pdf">${r.has_pdf ? 'Change PDF' : 'Browse PDF library'}</button>` : ''}
         ${libraryEnabled || r.has_pdf ? `<button class="secondary" data-act="change-pdf">${libraryEnabled ? 'Enter path manually' : 'Change PDF'}</button>` : ''}
@@ -184,6 +195,8 @@ function renderDrawer(work, focusReleaseId) {
   el.onkeydown = (e) => {
     if (e.key === 'Enter' && e.target.matches('[data-pdf-form] input')) {
       e.target.closest('[data-pdf-form]').querySelector('[data-act="save-pdf"]').click();
+    } else if (e.key === 'Enter' && e.target.matches('[data-bookmark-form] input')) {
+      e.target.closest('[data-bookmark-form]').querySelector('[data-act="save-bookmark"]').click();
     }
   };
 }
@@ -258,6 +271,22 @@ async function handleClick(e, work) {
         return refresh(work, await api.updateWork(work.id, { parent_id: null }), 'Removed from box set');
       case 'open-pdf': return window.open(api.pdfUrl(rid), '_blank');
       case 'open-ext': await api.openExternal(rid); return ctx.toast('Opened in your PDF app');
+      case 'toggle-bookmark': {
+        const form = relEl.querySelector('[data-bookmark-form]');
+        form.hidden = !form.hidden;
+        if (!form.hidden) form.querySelector('input[name="page_number"]').focus();
+        return;
+      }
+      case 'save-bookmark': {
+        const form = relEl.querySelector('[data-bookmark-form]');
+        const page = Number(form.querySelector('input[name="page_number"]').value);
+        const label = form.querySelector('input[name="label"]').value.trim();
+        if (!Number.isInteger(page) || page < 1) return ctx.toast('Enter a valid page number', true);
+        if (!label) return ctx.toast('Enter a label for the bookmark', true);
+        return refresh(work, await api.addBookmark(rid, { page_number: page, label }), 'Bookmark saved');
+      }
+      case 'delete-bookmark':
+        return refresh(work, await api.deleteBookmark(btn.dataset.bookmarkId), 'Bookmark removed');
       case 'browse-pdf': return pickLibraryPdf(work, rel, btn);
       case 'change-pdf': {
         const form = relEl.querySelector('[data-pdf-form]');
