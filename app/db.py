@@ -99,7 +99,7 @@ def init_db() -> None:
         for col in ("module", "module_aliases", "description", "series", "store_url"):
             if col not in cols:
                 conn.execute(f"ALTER TABLE work ADD COLUMN {col} TEXT")
-        for col in ("level_min", "level_max", "series_order"):
+        for col in ("level_min", "level_max", "series_order", "page_count"):
             if col not in cols:
                 conn.execute(f"ALTER TABLE work ADD COLUMN {col} INTEGER")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_work_parent ON work(parent_id)")
@@ -156,6 +156,8 @@ def list_books(
     year_max: int | None = None,
     level_min: int | None = None,
     level_max: int | None = None,
+    pages_min: int | None = None,
+    pages_max: int | None = None,
     owned: bool = False,
     not_physically_owned: bool = False,
     has_pdf: bool = False,
@@ -215,6 +217,12 @@ def list_books(
     if level_max is not None:
         where.append("w.level_min IS NOT NULL AND w.level_min <= ?")
         params.append(level_max)
+    if pages_min is not None:
+        where.append("w.page_count IS NOT NULL AND w.page_count >= ?")
+        params.append(pages_min)
+    if pages_max is not None:
+        where.append("w.page_count IS NOT NULL AND w.page_count <= ?")
+        params.append(pages_max)
     if owned:
         where.append(
             "(r.owned_physical = 1 OR EXISTS (SELECT 1 FROM release box_physical "
@@ -297,7 +305,7 @@ def list_books(
             WHERE rn = 1
         )
         SELECT r.*, w.title, w.edition, w.book_type, w.first_year, w.setting, w.module,
-               w.level_min, w.level_max, w.series, w.series_order, w.parent_id,
+               w.level_min, w.level_max, w.series, w.series_order, w.page_count, w.parent_id,
                p.title AS parent_title,
                COALESCE(bs.content_count, 0) AS content_count,
                pr.any_physical AS parent_physical,
@@ -386,6 +394,11 @@ def list_books(
         order = r["series_order"] if r["series_order"] is not None else (-1 if desc else 9999)
         return (0, name, order, year(r))
 
+    def pages_key(r: dict) -> int:
+        if r["page_count"] is None:
+            return -1 if desc else 999999
+        return r["page_count"]
+
     # Primary sort key honours the direction; ties always fall back to title A→Z
     # (stable two-pass sort).
     year = lambda r: r["display_year"] or 0
@@ -398,6 +411,7 @@ def list_books(
         "module": lambda r: (r["module"] or "").strip().lower() or "~",
         "level": level_key,
         "series": series_key,
+        "pages": pages_key,
         "setting": lambda r: (r["setting"] or "").strip().lower() or "~",
         "publisher": lambda r: (r["publisher"] or "").strip().lower() or "~",
     }
@@ -542,7 +556,7 @@ def export_books(*, edition: str | None = None, physical_owned: bool | None = No
         ),
         inventory AS (
             SELECT w.id, w.title, w.edition, w.book_type, w.first_year, w.setting, w.module,
-                   w.level_min, w.level_max, w.series, w.series_order,
+                   w.level_min, w.level_max, w.series, w.series_order, w.page_count,
                    parent.title AS parent_title,
                    release.year AS release_year, release.release_kind,
                    release.publisher, release.product_code, release.isbn,

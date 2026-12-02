@@ -42,6 +42,7 @@
             <option value="code">Product code</option>
             <option value="module">Module</option>
             <option value="level">Level</option>
+            <option value="pages">Pages</option>
             <option value="series">Series order</option>
             <option value="setting">Setting</option>
             <option value="publisher">Publisher</option>
@@ -95,6 +96,15 @@
           <input id="level-min" type="number" placeholder="From" min="0" max="50" aria-label="Minimum level">
           <span>–</span>
           <input id="level-max" type="number" placeholder="To" min="0" max="50" aria-label="Maximum level">
+        </div>
+      </details>
+
+      <details class="filter-group" data-filter-group="pages">
+        <summary>Pages <span class="filter-count" data-count-for="pages" hidden></span></summary>
+        <div class="row years">
+          <input id="pages-min" type="number" placeholder="Min" min="1" max="99999" aria-label="Minimum pages">
+          <span>–</span>
+          <input id="pages-max" type="number" placeholder="Max" min="1" max="99999" aria-label="Maximum pages">
         </div>
       </details>
 

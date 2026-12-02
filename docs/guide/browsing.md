@@ -10,7 +10,7 @@ Switch between **Shelves**, **Grid**, and **Table** in the toolbar:
 
 - **Shelves** groups books by edition (newest RPG editions first, with *D&D Companions* and *Other* at the bottom). Use the **edition jump bar** above the shelves to hop straight to an edition, or **Collapse all / Expand all** to focus on one era.
 - **Grid** displays covers in a responsive grid without shelf planks.
-- **Table** shows sortable columns for Title, Edition, Type, Year, Release, Code, Module, Levels, Setting, and Owned.
+- **Table** shows sortable columns for Title, Edition, Type, Year, Release, Code, Module, Levels, Pages, Setting, and Owned.
 
 Use the **Cover size** slider in the sidebar to scale thumbnails, and the **↑ Top** button when scrolled down a long shelf.
 
@@ -21,7 +21,7 @@ Use the **Cover size** slider in the sidebar to scale thumbnails, and the **↑ 
 ## Searching, Filtering & Sorting
 
 - **Search (`/`):** Press `/` anywhere outside an input to focus the search bar (`Escape` clears or blurs). Search matches title, description, notes, product code, module number (with or without hyphens), series, ISBN, setting, publisher, and box-set contents.
-- **Sidebar filters:** Combine **Releases** (all releases separately, box-set contents, hide reprints/alt covers/digital/etc.), **My Collection** (physically owned, not physically owned, has linked PDF, has no linked PDF), **Year**, **Level** range, **Edition**, **Book Type**, **Setting**, **Series**, and **Publisher**.
+- **Sidebar filters:** Combine **Releases** (all releases separately, box-set contents, hide reprints/alt covers/digital/etc.), **My Collection** (physically owned, not physically owned, has linked PDF, has no linked PDF, PDF available to buy), **Year**, **Level** range, **Pages** range, **Edition**, **Book Type**, **Setting**, **Series**, and **Publisher**.
 - **Active filter chips:** Active filters appear above the shelves with one-click removal and **Clear all**.
 - **Bookmarkable URLs:** Every filter, sort order, view mode, and open book drawer is stored in the URL hash so you can bookmark or share a view.
 - **Sorting:** Sort ascending or descending by Year, Title, Edition, Book type, Product code, Module, Level, **Series order**, Setting, or Publisher. Selecting a **Series** filter automatically sorts by **Series order**.

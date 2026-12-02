@@ -98,6 +98,7 @@ def _flatten(works: list[dict]) -> list[dict]:
                 **({"level_max": c["level_max"]} if c.get("level_max") is not None else {}),
                 **({"series": c["series"]} if c.get("series") else {}),
                 **({"series_order": c["series_order"]} if c.get("series_order") is not None else {}),
+                **({"pages": c["pages"]} if c.get("pages") is not None else {}),
                 **({"store_url": c["store_url"]} if c.get("store_url") else {}),
                 **({"description": c["description"]} if c.get("description") else {}),
                 "publisher": c.get("publisher", w.get("publisher")),
@@ -176,20 +177,21 @@ def seed_catalog(conn: sqlite3.Connection, catalog_works: list[dict], *,
                 local_parent = None
             conn.execute(
                 """INSERT INTO work (id, title, edition, book_type, first_year, setting, parent_id, module,
-                                     level_min, level_max, series, series_order, store_url, source)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'catalog')
+                                     level_min, level_max, series, series_order, page_count, store_url, source)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'catalog')
                    ON CONFLICT(id) DO UPDATE SET
                      title=excluded.title, edition=excluded.edition,
                      book_type=excluded.book_type, first_year=excluded.first_year,
                      module=COALESCE(excluded.module, work.module),
                      level_min=excluded.level_min, level_max=excluded.level_max,
                      series=excluded.series, series_order=excluded.series_order,
+                     page_count=excluded.page_count,
                      store_url=excluded.store_url,
                      setting=excluded.setting, parent_id=excluded.parent_id
                    WHERE work.source = 'catalog' AND NOT ?""",
                 (local_id, w["title"], w["edition"], w["type"], w.get("year"), w.get("setting"), local_parent,
                  w.get("module"), w.get("level_min"), w.get("level_max"),
-                 w.get("series"), w.get("series_order"), w.get("store_url"),
+                 w.get("series"), w.get("series_order"), w.get("pages"), w.get("store_url"),
                  bool(w.get("preserve_existing_bibliography"))),
             )
         if w.get("setting") and not w.get("preserve_existing_bibliography"):
@@ -210,6 +212,11 @@ def seed_catalog(conn: sqlite3.Connection, catalog_works: list[dict], *,
                 "UPDATE work SET series = ?, series_order = ? "
                 "WHERE id = ? AND TRIM(COALESCE(series, '')) = ''",
                 (w["series"], w.get("series_order"), local_id),
+            )
+        if w.get("pages") is not None and not w.get("preserve_existing_bibliography"):
+            conn.execute(
+                "UPDATE work SET page_count = ? WHERE id = ? AND page_count IS NULL",
+                (w["pages"], local_id),
             )
         if w.get("store_url") and not w.get("preserve_existing_bibliography"):
             conn.execute(

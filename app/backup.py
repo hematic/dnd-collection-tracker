@@ -20,7 +20,7 @@ def export_user_data() -> dict[str, Any]:
             dict(row)
             for row in conn.execute(
                 "SELECT id, title, edition, book_type, first_year, setting, module, level_min, level_max, "
-                "series, series_order, store_url, notes, primary_release_override, parent_id, source "
+                "series, series_order, page_count, store_url, notes, primary_release_override, parent_id, source "
                 "FROM work WHERE source = 'user' ORDER BY id"
             )
         ]
@@ -148,6 +148,7 @@ def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict],
             series = w.get("series")
             if sorder is not None and (not isinstance(series, str) or not series.strip()):
                 raise ValueError(f"series_order requires a series name for {ctx}")
+            _check_opt_int(w.get("page_count"), "page_count", 1, 99999, ctx)
             store_url = w.get("store_url")
             if store_url is not None:
                 if not isinstance(store_url, str):
@@ -253,8 +254,8 @@ def import_user_data(payload: Any) -> dict[str, int]:
                 conn.execute(
                     """INSERT INTO work (
                            id, title, edition, book_type, first_year, setting, module, level_min, level_max,
-                           series, series_order, store_url, notes, primary_release_override, parent_id, source
-                       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')
+                           series, series_order, page_count, store_url, notes, primary_release_override, parent_id, source
+                       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')
                        ON CONFLICT(id) DO UPDATE SET
                            title = excluded.title,
                            edition = excluded.edition,
@@ -266,6 +267,7 @@ def import_user_data(payload: Any) -> dict[str, int]:
                            level_max = excluded.level_max,
                            series = excluded.series,
                            series_order = excluded.series_order,
+                           page_count = excluded.page_count,
                            store_url = excluded.store_url,
                            notes = excluded.notes,
                            primary_release_override = excluded.primary_release_override,
@@ -283,6 +285,7 @@ def import_user_data(payload: Any) -> dict[str, int]:
                         w.get("level_max"),
                         w.get("series"),
                         w.get("series_order"),
+                        w.get("page_count"),
                         (w.get("store_url") or "").strip() or None,
                         w.get("notes"),
                         int(bool(w.get("primary_release_override"))),

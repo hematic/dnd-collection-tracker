@@ -819,6 +819,28 @@ class DatabaseOptimizationTests(unittest.TestCase):
         rows = main.books(publisher=None, pdf_for_sale=True)
         self.assertEqual([r["work_id"] for r in rows], ["book"])
 
+    def test_page_count_filter_sort_validation_and_csv(self):
+        from pydantic import ValidationError
+        with self.assertRaises(ValidationError):
+            main.WorkIn(page_count=0)
+        main.update_work("book", main.WorkUpdate(page_count=128))
+        short = main.create_work(main.NewWork(title="Short Module", edition="AD&D 1e", book_type="Adventure", page_count=32))
+        long = main.create_work(main.NewWork(title="Big Tome", edition="AD&D 1e", book_type="Sourcebook", page_count=320))
+        unrated = main.create_work(main.NewWork(title="Unknown Pages", edition="AD&D 1e", book_type="Other"))
+
+        ranged = main.books(publisher=None, pages_min=50, pages_max=200)
+        self.assertEqual([r["work_id"] for r in ranged], ["book"])
+
+        asc = main.books(publisher=None, sort="pages", desc=False)
+        self.assertEqual([r["work_id"] for r in asc], [short["id"], "book", long["id"], unrated["id"]])
+
+        desc_rows = main.books(publisher=None, sort="pages", desc=True)
+        self.assertEqual([r["work_id"] for r in desc_rows], [long["id"], "book", short["id"], unrated["id"]])
+
+        resp = main.export_view_csv(rows=ranged)
+        csv_rows = list(csv.DictReader(StringIO(bytes(resp.body).decode("utf-8-sig"))))
+        self.assertEqual(csv_rows[0]["Pages"], "128")
+
 
 if __name__ == "__main__":
     unittest.main()

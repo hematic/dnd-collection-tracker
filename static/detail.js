@@ -173,6 +173,7 @@ function renderDrawer(work, focusReleaseId) {
           <dt>Product code</dt><dd>${productCode ? copyable(productCode, 'Product code') : '—'}</dd>
           ${work.module ? `<dt>Module</dt><dd>${copyable(work.module, 'Module')}</dd>` : ''}
           ${levels ? `<dt>Levels</dt><dd>${copyable(levels, 'Levels')}</dd>` : ''}
+          ${work.page_count ? `<dt>Pages</dt><dd>${copyable(String(work.page_count), 'Pages')}</dd>` : ''}
           ${work.setting ? `<dt>Setting</dt><dd>${copyable(work.setting, 'Setting')} ${filterBtn('setting', work.setting)}</dd>` : ''}
           ${work.series ? `<dt>Series</dt><dd>${copyable(work.series, 'Series')}${seriesPos ? ` <span class="rmeta">(${esc(seriesPos)})</span>` : ''} ${filterBtn('series', work.series)}</dd>` : ''}
           ${work.parent ? `<dt>Part of</dt><dd><a href="#" data-act="open-work" data-id="${esc(work.parent.id)}">📦 ${esc(work.parent.title)}</a></dd>` : ''}
@@ -527,7 +528,7 @@ function showForm(title, fieldsHTML, onSubmit) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
     form.querySelectorAll('input[type=checkbox]').forEach(c => { data[c.name] = c.checked; });
-    for (const k of ['first_year', 'year', 'level_min', 'level_max', 'series_order']) {
+    for (const k of ['first_year', 'year', 'level_min', 'level_max', 'series_order', 'page_count']) {
       if (k in data) data[k] = data[k] === '' ? null : Number(data[k]);
     }
     for (const [k, v] of Object.entries(data)) if (v === '') data[k] = null;
@@ -647,6 +648,7 @@ export async function workForm(work, defaults = {}) {
       ${select('Edition', 'edition', ctx.meta.editions, w.edition)}
       ${select('Book type', 'book_type', ctx.meta.book_types, w.book_type)}
       ${field('First published', 'first_year', w.first_year, 'type="number" min="1970" max="2100"')}
+      ${field('Pages', 'page_count', w.page_count, 'type="number" min="1" max="99999" placeholder="e.g. 256"')}
       ${field('Setting', 'setting', w.setting, 'placeholder="e.g. Forgotten Realms"')}
       ${field('Module number', 'module', w.module, 'placeholder="e.g. B2"')}
       ${field('Min level', 'level_min', w.level_min, 'type="number" min="0" max="50" placeholder="e.g. 1"')}
@@ -660,8 +662,8 @@ export async function workForm(work, defaults = {}) {
     async (d) => {
       const parent_id = 'parent_id' in d ? (d.parent_id || null) : undefined;
       if (editing) {
-        const { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, store_url, notes } = d;
-        const body = { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, store_url, notes };
+        const { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, page_count, store_url, notes } = d;
+        const body = { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, page_count, store_url, notes };
         if (parent_id !== undefined) body.parent_id = parent_id;
         body.release_id = shelfRelease.id;
         body.release = {
@@ -677,9 +679,9 @@ export async function workForm(work, defaults = {}) {
         };
         await refresh(work, await api.updateWork(work.id, body), 'Saved');
       } else {
-        const { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, store_url, parent_id: _p, ...rel } = d;
+        const { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, page_count, store_url, parent_id: _p, ...rel } = d;
         if (rel.year == null) rel.year = first_year;
-        const created = await api.createWork({ title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, store_url, parent_id: parent_id ?? null, release: rel });
+        const created = await api.createWork({ title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, page_count, store_url, parent_id: parent_id ?? null, release: rel });
         ctx.toast('Book added');
         ctx.onChange();
         renderDrawer(created);

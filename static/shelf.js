@@ -44,6 +44,7 @@ function tooltip(b) {
   if (b.module) parts.push(`Module ${b.module}`);
   const levels = formatLevels(b);
   if (levels) parts.push(`Levels ${levels}`);
+  if (b.page_count) parts.push(`${b.page_count} pages`);
   const owned = [b.own_hc && 'hardcover', b.own_pdf && 'PDF'].filter(Boolean);
   if (owned.length) parts.push(`Owned: ${owned.join(' + ')}`);
   if (b.release_count > 1) parts.push(`${b.release_count} releases of this book`);
@@ -167,6 +168,7 @@ const COLS = [
   ['code', 'Code', b => b.product_code || ''],
   ['module', 'Module', b => b.module || ''],
   ['level', 'Levels', b => formatLevels(b)],
+  ['pages', 'Pages', b => b.page_count ?? ''],
   ['setting', 'Setting', b => b.setting || ''],
   [null, 'Owned', b => [b.own_hc && 'HC', b.own_pdf && (b.pdf_release_id ? 'PDF' : 'PDF (unlinked)')].filter(Boolean).join(' + ')],
 ];
