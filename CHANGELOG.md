@@ -2,6 +2,15 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.2.0] - 2026-12-02
+
+### Added
+- **Official PDF store links:** Books without an owned or linked PDF now show a direct **Buy PDF on DMs Guild ↗** (or **DriveThruRPG ↗**) button in the book details drawer whenever a verified official PDF link is available (visible to both editors and read-only visitors). Editors can also set a custom `https://` store URL on any book (included in JSON backups).
+- Populated **819 verified official Wizards of the Coast DMs Guild PDF links** in `data/catalog.json` across OD&D through 5e.
+
+### Changed
+- Streamlined [README.md](README.md) into a concise landing page and reorganized documentation into `docs/guide/`, `docs/hosting/`, and `docs/reference/` (with dedicated user guides for browsing, PDF library import, and PDF search).
+
 ## [2.1.0] - 2026-12-01
 
 ### Added
