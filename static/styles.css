@@ -505,11 +505,16 @@ body.selecting .cover-hover { display: none; }
 .grid .caption:hover .t { text-decoration: underline; }
 
 /* ---------- table ---------- */
-.table-wrap { overflow-x: auto; }
-table.books { border-collapse: separate; border-spacing: 0; width: 100%; background: var(--panel); border-radius: var(--radius); border: 1px solid var(--line); }
+.table-wrap {
+  overflow: auto;
+  max-height: calc(100vh - var(--topbar-h) - var(--collection-toolbar-h, 0px) - 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+table.books { border-collapse: separate; border-spacing: 0; width: 100%; background: var(--panel); }
 table.books th, table.books td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 table.books thead th {
-  position: sticky; top: calc(var(--topbar-h) + var(--collection-toolbar-h, 0px) - 3px); z-index: 4;
+  position: sticky; top: 0; z-index: 4;
   background: var(--panel); border-bottom: 2px solid var(--line);
   font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); cursor: pointer; user-select: none;
 }
@@ -889,7 +894,10 @@ table.books tr.selected td { background: color-mix(in srgb, var(--accent) 22%, t
 }
 .tag-del:hover { color: var(--ink); }
 .tag-add-form { display: inline-flex; align-items: center; gap: 4px; }
-.tag-add-form input { width: 130px; padding: 3px 8px; font-size: 12px; }
+.tag-add-form input {
+  width: 130px; padding: 3px 8px; font-size: 12px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius);
+}
 .tag-add-form button { padding: 3px 8px; font-size: 12px; }
 .audit-dialog { width: min(640px, 92vw); }
 .audit-dialog h3 { margin: 14px 0 6px; font-size: 14px; }

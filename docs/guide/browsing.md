@@ -57,10 +57,10 @@ Inside the drawer you can:
 
 ## Exports, JSON Backups & Link Health Check
 
-Open **Export & Backup** in the sidebar to:
+Click **Export** in the top bar to:
 
 - **Download CSV:** Export the **Current filtered view**, or a full, physically owned, or not-physically-owned inventory (optionally scoped to one edition).
-- **JSON backup / restore** *(editors)*: Download or restore a portable JSON snapshot of your ownership, notes, custom/edited books, deletions, PDF links, PDF page bookmarks, and custom header title. See [Back up and restore](../hosting/backup.md) for full `/data` disaster-recovery backups.
+- **JSON backup / restore** *(editors)*: Download or restore a portable JSON snapshot of your ownership, notes, collector details, custom tags, custom/edited books, deletions, PDF links, PDF page bookmarks, and custom header title. See [Back up and restore](../hosting/backup.md) for full `/data` disaster-recovery backups.
 - **Check PDF links** *(editors)*: Audit all linked PDFs for missing/unreadable files on disk or multiple releases pointing to the same PDF, with one-click navigation and unlinking.
 
-Use the **?** buttons throughout the app for contextual help, version info, and release notes.
+Click **Stats** in the top bar for an at-a-glance completion summary (total books, Print/PDF ownership percentages, total owned pages, and clickable per-edition progress bars). Use the **?** buttons (or press `?`) throughout the app for contextual help, version info, and release notes.
