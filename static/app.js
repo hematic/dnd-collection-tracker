@@ -1053,7 +1053,7 @@ export function toast(msg, isError = false) {
   try {
     meta = await api.meta();
   } catch (e) {
-    $('#content').innerHTML = `<div class="empty">Could not reach the tracker server: ${e.message}</div>`;
+    $('#content').innerHTML = `<div class="empty">Could not reach the tracker server: ${esc(e.message)}</div>`;
     return;
   }
   state = readHash();

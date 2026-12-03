@@ -222,6 +222,8 @@ def remove(release_id: str) -> None:
 
 def cover_file(name: str) -> Path | None:
     """The stored cover called ``name``, or None. ``name`` comes from the request URL."""
+    if ".preview." in name:
+        return None
     try:
         path = _in_covers_dir(name)
     except ValueError:
@@ -255,10 +257,10 @@ def _render_preview(source: Path) -> Path:
     mime = ext_to_mime.get(source.suffix.lower())
     if mime:
         with source.open("rb") as fh:
-            header = fh.read(65536)
+            header = fh.read(MAX_UPLOAD_BYTES)
         dims = _image_dimensions(mime, header)
-        if dims is not None and dims[0] * dims[1] > MAX_IMAGE_PIXELS:
-            logger.warning("Skipping preview for oversized cover %s (%dx%d)", source.name, dims[0], dims[1])
+        if dims is None or dims[0] * dims[1] > MAX_IMAGE_PIXELS:
+            logger.warning("Skipping preview for cover %s (dims=%s)", source.name, dims)
             return source
 
     pix = pymupdf.Pixmap(str(source))

@@ -107,6 +107,22 @@ class CoverFileTests(unittest.TestCase):
         covers.remove("2e-dmg--orig")
         self.assertEqual(covers.cover_version(name), "0")
 
+    def test_rejects_direct_preview_requests_to_prevent_recursive_generation(self):
+        (self.covers / "2e-phb--orig.preview.jpg").write_bytes(b"\xff\xd8\xffpreview")
+        self.assertIsNone(covers.cover_file("2e-phb--orig.preview.jpg"))
+        self.assertIsNone(covers.preview_file("2e-phb--orig.preview.jpg"))
+        with self.assertRaises(HTTPException) as raised:
+            main.serve_cover("2e-phb--orig.preview.jpg")
+        self.assertEqual(raised.exception.status_code, 404)
+        self.assertFalse((self.covers / "2e-phb--orig.preview.preview.jpg").exists())
+
+    def test_preview_skips_decoding_when_image_dimensions_cannot_be_parsed(self):
+        unparseable = self.covers / "bad-header.png"
+        unparseable.write_bytes(b"\x89PNG\r\n\x1a\nnot-an-ihdr-chunk")
+        self.assertEqual(covers.preview_file("bad-header.png"), unparseable.resolve())
+        self.assertFalse((self.covers / "bad-header.preview.png").exists())
+        self.assertFalse((self.covers / "bad-header.preview.jpg").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

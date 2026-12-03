@@ -883,6 +883,26 @@ class DatabaseOptimizationTests(unittest.TestCase):
         after = main.remove_work_tag("book", tag="current campaign")
         self.assertEqual(after["tags"], ["Wishlist"])
 
+    def test_link_pdf_does_not_expand_environment_variables(self):
+        lib = db.DATA_DIR / "lib"
+        lib.mkdir()
+        with patch.object(settings, "PDF_ROOT", str(lib)), patch.dict("os.environ", {"SECRET_TOKEN": "top-secret-value"}):
+            with self.assertRaises(HTTPException) as raised:
+                main.link_pdf("release", main.PdfIn(path=f"{lib}/$SECRET_TOKEN.pdf"))
+        self.assertEqual(raised.exception.status_code, 422)
+        self.assertNotIn("top-secret-value", str(raised.exception.detail))
+
+    def test_docs_and_redoc_include_content_security_policy(self):
+        async def ok(_request):
+            return main.Response("ok")
+
+        for path in ("/docs", "/redoc"):
+            req = Request({"type": "http", "method": "GET", "path": path, "headers": []})
+            resp = asyncio.run(main._read_only_guard(req, ok))
+            csp = resp.headers.get("content-security-policy", "")
+            self.assertIn("object-src 'none'", csp)
+            self.assertIn("frame-ancestors 'self'", csp)
+
 
 if __name__ == "__main__":
     unittest.main()

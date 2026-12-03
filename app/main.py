@@ -100,7 +100,18 @@ async def _read_only_guard(request: Request, call_next):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "same-origin")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
-    if request.url.path not in ("/api/docs", "/docs", "/redoc"):
+    if request.url.path in ("/docs", "/redoc"):
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
+            "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; "
+            "img-src 'self' data: https://fastapi.tiangolo.com https://cdn.jsdelivr.net; "
+            "connect-src 'self'; "
+            "object-src 'none'; base-uri 'none'; frame-ancestors 'self'",
+        )
+    elif request.url.path != "/api/docs":
         response.headers.setdefault(
             "Content-Security-Policy",
             "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'",
@@ -1232,7 +1243,9 @@ def link_pdf(release_id: str, body: PdfIn):
             raise HTTPException(422, "Select a PDF from the library")
         raw = settings.LIBRARY_PREFIX + body.library_path
     else:
-        raw = os.path.expandvars(os.path.expanduser((body.path or "").strip().strip('"').strip("'")))
+        raw = (body.path or "").strip().strip('"').strip("'")
+        if not settings.PDF_ROOT:
+            raw = os.path.expanduser(raw)
     work_id, warning = _set_release_pdf(release_id, raw)
     out = work_detail(work_id)
     if raw:
