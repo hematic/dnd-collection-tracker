@@ -2,6 +2,17 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.5.0] - 2026-12-03
+
+### Added
+- **Collection Stats modal:** Click **Stats** in the top bar for an at-a-glance overview of total books, Print and PDF completion percentages, total owned pages, and clickable per-edition progress bars.
+- **Top-bar Export & Backup dialog:** Moved CSV inventory export, JSON backup/restore, and the PDF link health check out of the filter sidebar into a dedicated **Export** button in the top bar.
+
+### Changed
+- **Segmented "My Collection" filters:** Replaced the five ownership/PDF checkboxes with compact mutually exclusive segmented controls (**Print:** `Any | Owned | Missing`, **PDF:** `Any | Linked | Missing | Buyable`), preserving existing URL-hash bookmarks.
+- **Detail drawer & release cards:** Added a sticky top bar (title, prev/next navigation, close) to the book details drawer, restored keyboard focus when closing the drawer, and tucked secondary/destructive release actions into a compact `⋯` menu.
+- **Browsing & accessibility polish:** Added hover action pills (`PDF ↗` + `i` info button, or `Details`/`Contents`) on covers, sticky column headers in Table view, a one-click **Reset filters** button in empty results, a subtle loading fade while fetching, a mobile active-filter count badge on the `☰` button, keyboard `Enter`/`Space` on table rows, `?` to open Help, and `Esc` to close the mobile filter sidebar.
+
 ## [2.4.1] - 2026-12-03
 
 ### Security
