@@ -2,6 +2,12 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.4.0] - 2026-12-03
+
+### Added
+- **Physical copy collector notes:** Printings with **Own print copy** checked now support optional collector details (**Condition** with presets, **Price paid**, **Acquired from**, and **Acquired date**) via an inline **+ Collector notes / Edit collector notes** form in the book details drawer. Notes stay hidden when a printing isn't marked as physically owned, never override catalog metadata ownership, and are included in JSON backups.
+- **Custom tags:** Organize books with lightweight tags (such as `Wishlist`, `Current Campaign`, or `One-Shot Ideas`) from the book details drawer (with autocomplete) or in bulk via **Add tag / Remove tag** in Select mode. Click any `#tag` chip to filter, use the new **Tags** filter in the sidebar (with active chips and URL-hash persistence), or search by tag name. Tags are included in JSON backups.
+
 ## [2.3.1] - 2026-12-02
 
 ### Changed
