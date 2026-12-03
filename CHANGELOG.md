@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.5.1] - 2026-12-03
+
+### Changed
+- Fixed sticky table header offset in Table view and dark-mode styling on the book details tag input; updated guide docs and screenshots for the 2.5 UI.
+
 ## [2.5.0] - 2026-12-03
 
 ### Added
