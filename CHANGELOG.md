@@ -2,6 +2,20 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.4.1] - 2026-12-03
+
+### Security
+- Blocked direct requests to `.preview.*` files in `/covers/{name}` to prevent recursive preview generation and disk amplification.
+- Failed closed in cover preview generation when image dimensions cannot be parsed or exceed the 40 MP cap (reading up to `MAX_UPLOAD_BYTES` for JPEG headers).
+- Stopped expanding environment variables in manual PDF paths (`PATCH /api/releases/{id}/pdf`).
+- Escaped server error messages during UI boot in `static/app.js` and added `Content-Security-Policy` headers to `/docs` and `/redoc`.
+
+### Changed
+- Offloaded synchronous SQLite, JSON, and cover I/O in async upload/backup routes via `run_in_threadpool` so concurrent reads and `/healthz` stay responsive.
+- Replaced `O(N)` cover-directory scans on cover updates with `O(1)` targeted unlinks and added double-checked locking for preview generation.
+- Switched read-only endpoints (including polled PDF index status) to `read_only=True` SQLite connections with a single read snapshot, and deferred PDF import `candidates_json` decoding until after tier filtering and pagination.
+- Avoided unnecessary `/api/meta` and full shelf reloads when saving bookmarks, collector notes, ownership checkboxes, covers, or PDF links in the book details drawer.
+
 ## [2.4.0] - 2026-12-03
 
 ### Added
