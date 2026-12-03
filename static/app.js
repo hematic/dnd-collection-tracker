@@ -219,11 +219,10 @@ function syncControls() {
   $('#group-shelves').closest('label').hidden = state.view !== 'shelf';
   $('#all-releases').checked = state.all;
   $('#show-contents').checked = state.contents;
-  $('#owned').checked = state.owned;
-  $('#not-physically-owned').checked = state.not_physically_owned;
-  $('#has-pdf').checked = state.pdf;
-  $('#no-pdf').checked = state.no_pdf;
-  $('#pdf-for-sale').checked = state.pdf_for_sale;
+  const printMode = state.owned ? 'owned' : state.not_physically_owned ? 'missing' : 'any';
+  const pdfMode = state.pdf ? 'pdf' : state.no_pdf ? 'no_pdf' : state.pdf_for_sale ? 'pdf_for_sale' : 'any';
+  $$('[data-seg-print]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.segPrint === printMode)));
+  $$('[data-seg-pdf]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.segPdf === pdfMode)));
   const filteredExport = $('#export-scope').value === 'filtered';
   $('#export-edition').disabled = filteredExport;
   $('#export-filtered-hint').hidden = !filteredExport;
@@ -238,20 +237,30 @@ function syncControls() {
   if ($('#search') !== document.activeElement) $('#search').value = state.q;
   $$('[data-hide]').forEach(c => { c.checked = c.dataset.hide.split('|').every(k => state.hide.includes(k)); });
   $$('[data-list]').forEach(c => { c.checked = state[c.dataset.list].includes(c.value); });
+  let totalFilters = 0;
   $$('[data-filter-group]').forEach(group => {
-    const count = group.dataset.filterGroup === 'year'
-      ? [$('#year-min').value, $('#year-max').value].filter(Boolean).length
-      : group.dataset.filterGroup === 'level'
-        ? [$('#level-min').value, $('#level-max').value].filter(Boolean).length
-        : group.dataset.filterGroup === 'pages'
-          ? [$('#pages-min')?.value, $('#pages-max')?.value].filter(Boolean).length
-          : group.dataset.filterGroup === 'series'
-          ? state.series.length
-          : group.querySelectorAll('input[type="checkbox"]:checked').length;
+    const g = group.dataset.filterGroup;
+    const count = g === 'collection'
+      ? (printMode !== 'any' ? 1 : 0) + (pdfMode !== 'any' ? 1 : 0)
+      : g === 'year'
+        ? [$('#year-min').value, $('#year-max').value].filter(Boolean).length
+        : g === 'level'
+          ? [$('#level-min').value, $('#level-max').value].filter(Boolean).length
+          : g === 'pages'
+            ? [$('#pages-min')?.value, $('#pages-max')?.value].filter(Boolean).length
+            : g === 'series'
+              ? state.series.length
+              : group.querySelectorAll('input[type="checkbox"]:checked').length;
+    totalFilters += count;
     const badge = group.querySelector('[data-count-for]');
     badge.textContent = count ? String(count) : '';
     badge.hidden = !count;
   });
+  const mobileBadge = $('#mobile-filter-count');
+  if (mobileBadge) {
+    mobileBadge.textContent = totalFilters ? String(totalFilters) : '';
+    mobileBadge.hidden = !totalFilters;
+  }
   renderActiveFilters();
 }
 
@@ -442,11 +451,21 @@ function bindControls() {
   $('#all-releases').addEventListener('change', (e) => update({ all: e.target.checked }));
   $('#show-contents').addEventListener('change', (e) => update({ contents: e.target.checked }));
   $('#cover-size').addEventListener('input', (e) => setCoverSize(e.target.value));
-  $('#owned').addEventListener('change', (e) => update({ owned: e.target.checked }));
-  $('#not-physically-owned').addEventListener('change', (e) => update({ not_physically_owned: e.target.checked }));
-  $('#has-pdf').addEventListener('change', (e) => update({ pdf: e.target.checked }));
-  $('#no-pdf').addEventListener('change', (e) => update({ no_pdf: e.target.checked }));
-  $('#pdf-for-sale').addEventListener('change', (e) => update({ pdf_for_sale: e.target.checked }));
+  $$('[data-seg-print]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.segPrint;
+    update({ owned: v === 'owned', not_physically_owned: v === 'missing' });
+  }));
+  $$('[data-seg-pdf]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.segPdf;
+    update({ pdf: v === 'pdf', no_pdf: v === 'no_pdf', pdf_for_sale: v === 'pdf_for_sale' });
+  }));
+  $('#open-stats')?.addEventListener('click', openStatsDialog);
+  const exportDialog = $('#export-dialog');
+  $('#open-export')?.addEventListener('click', () => {
+    syncControls();
+    exportDialog?.showModal();
+  });
+  $$('[data-close-export]').forEach(b => b.addEventListener('click', () => exportDialog?.close()));
   for (const id of ['#year-min', '#year-max']) {
     $(id).addEventListener('change', () => update({ ymin: $('#year-min').value, ymax: $('#year-max').value }));
   }
@@ -489,12 +508,22 @@ function bindControls() {
     else $('#search').blur();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey
-        && state.page === 'collection' && !document.querySelector('dialog[open]')
-        && $('#drawer').hidden && !e.target.closest('input, textarea, select, [contenteditable]')) {
+    if (e.key === 'Escape' && $('#filters').classList.contains('open') && !document.querySelector('dialog[open]') && $('#drawer').hidden) {
+      $('#filters').classList.remove('open');
+      $('#toggle-filters').setAttribute('aria-expanded', 'false');
+      $('#toggle-filters').setAttribute('aria-label', 'Show filters');
+      $('#toggle-filters').focus();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || !$('#drawer').hidden) return;
+    if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === '/' && state.page === 'collection') {
       e.preventDefault();
       $('#search').focus();
       $('#search').select();
+    } else if (e.key === '?') {
+      e.preventDefault();
+      $('#open-help').click();
     }
   });
   $$('[data-checklist-filter]').forEach(input => {
@@ -567,7 +596,10 @@ function bindControls() {
   window.addEventListener('scroll', syncTopBtn, { passive: true });
   topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   syncTopBtn();
-  $('#audit-pdf-links')?.addEventListener('click', openPdfAuditDialog);
+  $('#audit-pdf-links')?.addEventListener('click', () => {
+    $('#export-dialog')?.close();
+    openPdfAuditDialog();
+  });
   $('#add-book').addEventListener('click', () => workForm(null));
   $('#add-set').addEventListener('click', () => workForm(null, { book_type: 'Boxed Set', edition: state.edition[0] }));
 }
@@ -929,6 +961,8 @@ async function reloadCollection({ meta: refreshMeta = true } = {}) {
 let loadSeq = 0;
 async function load() {
   const seq = ++loadSeq;
+  const content = $('#content');
+  content?.classList.add('loading');
   try {
     const result = await api.books(queryParams());
     if (seq !== loadSeq) return; // a newer request superseded this one
@@ -936,7 +970,86 @@ async function load() {
     render();
   } catch (e) {
     toast(e.message, true);
+  } finally {
+    if (seq === loadSeq) content?.classList.remove('loading');
   }
+}
+
+async function openStatsDialog() {
+  const dlg = $('#stats-dialog');
+  if (!dlg) return;
+  dlg.innerHTML = `<div class="help-dialog-head">
+      <h2 id="stats-title">Collection Stats</h2>
+      <button class="icon-btn" type="button" data-close-stats aria-label="Close">×</button>
+    </div>
+    <p class="rmeta">Calculating collection statistics…</p>`;
+  dlg.querySelector('[data-close-stats]').onclick = () => dlg.close();
+  dlg.showModal();
+  let allBooks = books;
+  const isUnfiltered = !state.all && !state.contents && JSON.stringify({ ...state, page: 0, view: 0, sort: 0, desc: 0, grouped: 0, book: 0 }) ===
+    JSON.stringify({ ...DEFAULTS, page: 0, view: 0, sort: 0, desc: 0, grouped: 0, book: 0 });
+  if (!isUnfiltered) {
+    try {
+      allBooks = await api.books({ sort: 'year', desc: true });
+    } catch (e) {
+      dlg.innerHTML = `<div class="help-dialog-head">
+          <h2 id="stats-title">Collection Stats</h2>
+          <button class="icon-btn" type="button" data-close-stats aria-label="Close">×</button>
+        </div>
+        <p class="form-error">${esc(e.message)}</p>`;
+      dlg.querySelector('[data-close-stats]').onclick = () => dlg.close();
+      return;
+    }
+  }
+  const total = allBooks.length;
+  const hc = allBooks.filter(b => b.own_hc).length;
+  const pdf = allBooks.filter(b => b.own_pdf).length;
+  const both = allBooks.filter(b => b.own_hc || b.own_pdf).length;
+  const ownedPages = allBooks.reduce((sum, b) => sum + ((b.own_hc || b.own_pdf) && b.page_count ? b.page_count : 0), 0);
+  const pct = (n, d) => d ? Math.round((n / d) * 100) : 0;
+  const byEd = new Map(meta.editions.map(e => [e, { total: 0, hc: 0, pdf: 0 }]));
+  for (const b of allBooks) {
+    const row = byEd.get(b.edition) || (byEd.set(b.edition, { total: 0, hc: 0, pdf: 0 }), byEd.get(b.edition));
+    row.total++;
+    if (b.own_hc) row.hc++;
+    if (b.own_pdf) row.pdf++;
+  }
+  const edRows = [...byEd].filter(([, s]) => s.total > 0);
+  dlg.innerHTML = `
+    <div class="help-dialog-head">
+      <h2 id="stats-title">Collection Stats</h2>
+      <button class="icon-btn" type="button" data-close-stats aria-label="Close">×</button>
+    </div>
+    <div class="stats-cards">
+      <div class="stat-card"><strong>${total.toLocaleString()}</strong><span>Total books</span></div>
+      <div class="stat-card"><strong>${hc.toLocaleString()} <small>${pct(hc, total)}%</small></strong><span>Print owned</span></div>
+      <div class="stat-card"><strong>${pdf.toLocaleString()} <small>${pct(pdf, total)}%</small></strong><span>PDF owned / linked</span></div>
+      <div class="stat-card"><strong>${both.toLocaleString()} <small>${pct(both, total)}%</small></strong><span>Any format owned</span></div>
+      ${ownedPages ? `<div class="stat-card"><strong>${ownedPages.toLocaleString()}</strong><span>Owned pages</span></div>` : ''}
+    </div>
+    <h3>By Edition</h3>
+    <div class="stats-editions">${edRows.map(([ed, s]) => {
+      const color = EDITION_COLORS[ed] || '#555';
+      return `<button type="button" class="stats-ed-row" data-stats-edition="${esc(ed)}" title="Filter collection to ${esc(ed)}">
+        <span class="stats-ed-name"><span class="swatch" style="background:${color}"></span>${esc(ed)}</span>
+        <span class="stats-ed-bars">
+          <span class="stats-bar" title="Print: ${s.hc} / ${s.total} (${pct(s.hc, s.total)}%)"><span class="stats-fill hc" style="width:${pct(s.hc, s.total)}%"></span></span>
+          <span class="stats-bar" title="PDF: ${s.pdf} / ${s.total} (${pct(s.pdf, s.total)}%)"><span class="stats-fill pdf" style="width:${pct(s.pdf, s.total)}%"></span></span>
+        </span>
+        <span class="stats-ed-nums rmeta">${s.hc} HC · ${s.pdf} PDF / ${s.total}</span>
+      </button>`;
+    }).join('')}</div>
+    <div class="form-actions">
+      <button class="primary" type="button" data-close-stats>Done</button>
+    </div>`;
+  dlg.querySelectorAll('[data-close-stats]').forEach(b => { b.onclick = () => dlg.close(); });
+  dlg.querySelectorAll('[data-stats-edition]').forEach(b => {
+    b.onclick = () => {
+      dlg.close();
+      setActivePage('collection');
+      update({ ...DEFAULTS, view: state.view, sort: state.sort, desc: state.desc, grouped: state.grouped, edition: [b.dataset.statsEdition] });
+    };
+  });
 }
 
 function render() {
@@ -949,7 +1062,9 @@ function render() {
   $('#summary').textContent = `${books.length} ${unit}${singular ? '' : 's'}` +
     (filtered ? ` match${singular ? 'es' : ''} your filters` : '') + pdfSummary;
   if (!books.length) {
-    el.innerHTML = '<div class="empty">No books match these filters.</div>';
+    el.innerHTML = filtered
+      ? '<div class="empty"><p>No books match these filters.</p><button type="button" class="secondary" data-reset-empty>Reset filters</button></div>'
+      : '<div class="empty">No books match these filters.</div>';
     return;
   }
   const opts = { editions: meta.editions, showAll: state.all, grouped: state.grouped, collapsed, sort: state.sort, desc: state.desc };
@@ -971,6 +1086,9 @@ function update(patch, reload = true) {
 function bindContent() {
   const content = $('#content');
   const activate = (e) => {
+    if (e.target.closest('[data-reset-empty]')) {
+      return update({ ...DEFAULTS, view: state.view, sort: state.sort, desc: state.desc, grouped: state.grouped });
+    }
     const jumpBtn = e.target.closest('[data-jump]');
     if (jumpBtn) {
       const ed = jumpBtn.dataset.jump;
@@ -1033,7 +1151,7 @@ function bindContent() {
   };
   content.addEventListener('click', activate);
   content.addEventListener('keydown', (e) => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.book')) { e.preventDefault(); activate(e); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.book, tr[data-release]')) { e.preventDefault(); activate(e); }
   });
 }
 

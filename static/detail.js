@@ -24,12 +24,15 @@ export function initDetail(context) {
 // Release id of the shelf/grid/table item the drawer was opened from; prev/next step from it.
 let shelfKey = null;
 let drawerSeq = 0;
+let lastTrigger = null;
 
 export function closeDrawer() {
   drawerSeq++;
   drawer().hidden = true;
   backdrop().hidden = true;
   ctx?.onDrawerChange?.(null);
+  if (lastTrigger?.isConnected) lastTrigger.focus();
+  lastTrigger = null;
 }
 
 function shelfItems() {
@@ -51,6 +54,9 @@ function stepShelf(dir) {
 }
 
 export async function openDrawer(workId, focusReleaseId, { fromShelf = false } = {}) {
+  if (drawer().hidden && document.activeElement && !drawer().contains(document.activeElement)) {
+    lastTrigger = document.activeElement;
+  }
   if (fromShelf) shelfKey = focusReleaseId;
   const seq = ++drawerSeq;
   try {
@@ -118,20 +124,26 @@ function releaseHTML(r, work, focus) {
         <button class="secondary" data-act="save-pdf">Link</button>
       </div>
       <div class="actions">
-        ${r.owned_physical ? `<button class="secondary" data-act="toggle-collector">${collectorParts.length ? 'Edit collector notes' : '+ Collector notes'}</button>` : ''}
         ${r.has_pdf ? `
           <button class="primary" data-act="open-pdf">Open PDF</button>
           <button class="secondary" data-act="open-ext" title="Open in your default PDF app">Open in app</button>
-          <button class="secondary" data-act="toggle-bookmark">+ Bookmark</button>
-          <button class="secondary" data-act="unlink-pdf">Unlink</button>` : ''}
-        ${libraryEnabled ? `<button class="${r.has_pdf ? 'secondary' : 'primary'}" data-act="browse-pdf">${r.has_pdf ? 'Change PDF' : 'Browse PDF library'}</button>` : ''}
-        ${libraryEnabled || r.has_pdf ? `<button class="secondary" data-act="change-pdf">${libraryEnabled ? 'Enter path manually' : 'Change PDF'}</button>` : ''}
-        <label class="secondary" style="cursor:pointer">Upload cover<input type="file" accept="image/png,image/jpeg,image/webp" data-act="upload" hidden></label>
-        ${r.cover_source === 'upload' ? `<button class="secondary" data-act="reset-cover">${r.has_pdf ? 'Use PDF cover' : 'Remove cover'}</button>` : ''}
-        ${r.cover_source === 'pdf' ? '<button class="secondary" data-act="reset-cover">Re-render cover</button>' : ''}
-        ${!r.is_primary ? '<button class="secondary" data-act="make-primary">Make shelf default</button>' : ''}
+          <button class="secondary" data-act="toggle-bookmark">+ Bookmark</button>` : ''}
+        ${!r.has_pdf && libraryEnabled ? '<button class="primary" data-act="browse-pdf">Browse PDF library</button>' : ''}
+        ${r.owned_physical ? `<button class="secondary" data-act="toggle-collector">${collectorParts.length ? 'Edit collector notes' : '+ Collector notes'}</button>` : ''}
         <button class="secondary" data-act="edit-release">Edit</button>
-        ${work.releases.length > 1 ? '<button class="secondary danger" data-act="delete-release">Delete</button>' : ''}
+        <details class="more-menu">
+          <summary class="secondary" aria-label="More release actions" title="More actions">⋯</summary>
+          <div class="more-menu-panel">
+            ${r.has_pdf && libraryEnabled ? '<button type="button" data-act="browse-pdf">Change PDF</button>' : ''}
+            ${libraryEnabled || r.has_pdf ? `<button type="button" data-act="change-pdf">${libraryEnabled ? 'Enter PDF path manually' : 'Change PDF'}</button>` : ''}
+            <label class="more-menu-item">Upload cover<input type="file" accept="image/png,image/jpeg,image/webp" data-act="upload" hidden></label>
+            ${r.cover_source === 'upload' ? `<button type="button" data-act="reset-cover">${r.has_pdf ? 'Use PDF cover' : 'Remove cover'}</button>` : ''}
+            ${r.cover_source === 'pdf' ? '<button type="button" data-act="reset-cover">Re-render cover</button>' : ''}
+            ${!r.is_primary ? '<button type="button" data-act="make-primary">Make shelf default</button>' : ''}
+            ${r.has_pdf ? '<button type="button" data-act="unlink-pdf">Unlink PDF</button>' : ''}
+            ${work.releases.length > 1 ? '<button type="button" class="danger" data-act="delete-release">Delete release</button>' : ''}
+          </div>
+        </details>
       </div>
     </div>
   </div>`;
@@ -176,7 +188,12 @@ function renderDrawer(work, focusReleaseId) {
     </div>` : '';
   el.classList.toggle('has-nav', Boolean(nav));
   el.innerHTML = `
-    <button class="icon-btn close" data-act="close" aria-label="Close">✕</button>${nav}
+    <div class="drawer-bar">
+      <span class="drawer-bar-title">${esc(work.title)}</span>
+      ${nav}
+      <button class="icon-btn close" data-act="close" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body">
     <div class="drawer-head">
       <div class="cover">${coverHTML({ ...primary, title: work.title, edition: work.edition })}</div>
       <div>
@@ -231,6 +248,7 @@ function renderDrawer(work, focusReleaseId) {
     ${contentsHTML(work)}
     <h3>Releases &amp; printings</h3>
     ${work.releases.map(r => releaseHTML(r, work, r.id === focusReleaseId)).join('')}
+    </div>
   `;
   el.hidden = false;
   backdrop().hidden = false;
@@ -298,8 +316,13 @@ async function refresh(work, updated, msg, { shelf = true, meta = true } = {}) {
 }
 
 async function handleClick(e, work) {
+  const clickedMenu = e.target.closest('details.more-menu');
+  drawer().querySelectorAll('details.more-menu[open]').forEach(menu => {
+    if (menu !== clickedMenu) menu.open = false;
+  });
   const btn = e.target.closest('[data-act]');
   if (!btn || btn.tagName === 'INPUT') return;
+  if (clickedMenu && btn.closest('.more-menu-panel')) clickedMenu.open = false;
   const relEl = btn.closest('[data-release]');
   const rid = relEl?.dataset.release;
   const rel = work.releases.find(r => r.id === rid);

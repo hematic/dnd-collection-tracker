@@ -67,11 +67,16 @@ function bookCard(b, showAll) {
     !showAll && b.release_count > 1 ? `<span class="badge more" title="${b.release_count} releases (printings/reprints) of this book">${b.release_count} rel.</span>` : '',
   ].join('');
   const more = chips ? `<span class="chips">${chips}</span>` : '';
+  const opensPdf = Boolean(!b.content_count && b.pdf_release_id);
+  const hoverAction = opensPdf
+    ? `<span class="cover-hover"><span class="cover-action" aria-hidden="true">PDF ↗</span><button type="button" class="cover-info-btn" data-info aria-label="Details: ${esc(b.title)}" title="Book details">i</button></span>`
+    : `<span class="cover-hover"><span class="cover-action" aria-hidden="true">${b.content_count ? 'Contents' : 'Details'}</span></span>`;
   return `<div class="book" data-work="${esc(b.work_id)}" data-release="${esc(b.id)}" data-pdf-release="${esc(b.content_count ? '' : b.pdf_release_id || '')}"
               role="button" tabindex="0" title="${esc(tooltip(b))}">
       <span class="cover">${coverHTML(b)}
         ${ribbonHTML(b.release_kind)}
         ${more}
+        ${hoverAction}
         <span class="badges">
           ${b.display_year ? `<span class="badge">${esc(b.display_year)}</span>` : ''}
           ${ownedBadge(b)}
@@ -176,7 +181,7 @@ const COLS = [
 export function renderTable(el, books, { sort, desc }) {
   el.innerHTML = `<div class="table-wrap"><table class="books">
     <thead><tr>${COLS.map(([key, label]) => `<th ${key ? `data-sort="${key}"` : ''}>${label}${key === sort ? (desc ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead>
-    <tbody>${books.map(b => `<tr data-work="${esc(b.work_id)}" data-release="${esc(b.id)}">${COLS.map(([key, , fn, raw]) =>
+    <tbody>${books.map(b => `<tr data-work="${esc(b.work_id)}" data-release="${esc(b.id)}" tabindex="0">${COLS.map(([key, , fn, raw]) =>
       `<td class="${key === 'title' ? 'title' : ''}">${raw ? fn(b) : esc(fn(b))}</td>`).join('')}</tr>`).join('')}</tbody>
   </table></div>`;
 }

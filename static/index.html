@@ -19,7 +19,9 @@
     <button id="open-pdf-import" class="secondary page-tab" type="button" aria-pressed="false" hidden>Import PDFs</button>
     <span class="topbar-spacer" aria-hidden="true"></span>
     <span id="whoami" class="whoami"></span>
-    <button id="open-help" class="icon-btn help-trigger" type="button" aria-label="Help and app version" title="Help and app version">?</button>
+    <button id="open-stats" class="secondary" type="button" title="Collection completion and statistics">Stats</button>
+    <button id="open-export" class="secondary" type="button" title="Export CSV, JSON backup, and PDF link check">Export</button>
+    <button id="open-help" class="icon-btn help-trigger" type="button" aria-label="Help and app version" title="Help and app version (?)">?</button>
     <button id="toggle-theme" class="secondary" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">☾ Dark</button>
   </header>
 
@@ -74,11 +76,23 @@
 
       <details class="filter-group" data-filter-group="collection" open>
         <summary>My Collection <span class="filter-count" data-count-for="collection" hidden></span></summary>
-        <label class="check"><input type="checkbox" id="owned"> Physically owned</label>
-        <label class="check"><input type="checkbox" id="not-physically-owned"> Not physically owned</label>
-        <label class="check"><input type="checkbox" id="has-pdf"> Has linked PDF</label>
-        <label class="check" title="Find books without a PDF linked to any release (or box sets with books still missing a PDF); when showing every release separately, find individual releases without links."><input type="checkbox" id="no-pdf"> Has No Linked PDF</label>
-        <label class="check" title="Find books with an official PDF store link that you don't own or have linked yet."><input type="checkbox" id="pdf-for-sale"> PDF available to buy</label>
+        <div class="seg-field">
+          <span class="seg-label">Print</span>
+          <div class="segmented" role="group" aria-label="Physical copy ownership">
+            <button type="button" data-seg-print="any" aria-pressed="true">Any</button>
+            <button type="button" data-seg-print="owned" aria-pressed="false">Owned</button>
+            <button type="button" data-seg-print="missing" aria-pressed="false">Missing</button>
+          </div>
+        </div>
+        <div class="seg-field">
+          <span class="seg-label">PDF</span>
+          <div class="segmented" role="group" aria-label="PDF availability">
+            <button type="button" data-seg-pdf="any" aria-pressed="true">Any</button>
+            <button type="button" data-seg-pdf="pdf" aria-pressed="false">Linked</button>
+            <button type="button" data-seg-pdf="no_pdf" aria-pressed="false" title="Find books without a PDF linked to any release (or box sets with books still missing a PDF)">Missing</button>
+            <button type="button" data-seg-pdf="pdf_for_sale" aria-pressed="false" title="Find books with an official PDF store link that you don't own or have linked yet">Buyable</button>
+          </div>
+        </div>
       </details>
 
       <details class="filter-group" data-filter-group="year">
@@ -147,36 +161,13 @@
         <div id="publisher-list" class="checklist"></div>
       </details>
 
-      <details class="filter-group" data-filter-group="export">
-        <summary>Export &amp; Backup <span class="filter-count" data-count-for="export" hidden></span></summary>
-        <label class="export-field">Inventory
-          <select id="export-scope">
-            <option value="all">All books</option>
-            <option value="filtered">Current filtered view</option>
-            <option value="missing">Not physically owned</option>
-            <option value="owned">Physically owned</option>
-          </select>
-        </label>
-        <label class="export-field">Edition
-          <select id="export-edition"></select>
-        </label>
-        <p id="export-filtered-hint" class="rmeta" hidden>Uses the collection filters, sort order, and release options above.</p>
-        <a id="export-csv" class="secondary wide export-download" href="/api/export.csv?scope=all" download>Download CSV</a>
-        <div class="backup-section">
-          <a id="export-backup" class="secondary wide export-download" href="/api/backup.json" download>Download JSON backup</a>
-          <label class="secondary wide export-download" style="cursor:pointer">Restore JSON backup<input id="import-backup" type="file" accept="application/json,.json" hidden></label>
-          <button id="audit-pdf-links" class="secondary wide" type="button">Check PDF links</button>
-          <p class="rmeta">Saves ownership, notes, custom books, and PDF links. Uploaded covers and the PDF search index are not included.</p>
-        </div>
-      </details>
-
     </aside>
 
     <main id="main">
       <div id="collection-page">
       <div class="collection-toolbar">
         <input id="search" type="search" placeholder="Search title, code, module, ISBN, setting… (/)" autocomplete="off">
-        <button id="toggle-filters" class="icon-btn" aria-label="Show filters" aria-expanded="false" aria-controls="filters" title="Filters">☰</button>
+        <button id="toggle-filters" class="icon-btn" aria-label="Show filters" aria-expanded="false" aria-controls="filters" title="Filters">☰<span id="mobile-filter-count" class="mobile-filter-badge" hidden></span></button>
         <div class="collection-toolbar-end">
           <div class="collection-actions">
             <button id="select-mode" class="secondary" title="Select several books and change them all at once">Select</button>
@@ -314,6 +305,43 @@
   <aside id="drawer" class="drawer" hidden aria-modal="true" role="dialog"></aside>
 
   <dialog id="form-dialog"></dialog>
+  <dialog id="stats-dialog" aria-labelledby="stats-title"></dialog>
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <div class="help-dialog-head">
+      <h2 id="export-title">Export &amp; Backup</h2>
+      <button class="icon-btn" type="button" data-close-export aria-label="Close" title="Close">×</button>
+    </div>
+    <div class="export-dialog-body">
+      <h3>CSV Inventory</h3>
+      <div class="form-grid">
+        <label>Inventory
+          <select id="export-scope">
+            <option value="all">All books</option>
+            <option value="filtered">Current filtered view</option>
+            <option value="missing">Not physically owned</option>
+            <option value="owned">Physically owned</option>
+          </select>
+        </label>
+        <label>Edition
+          <select id="export-edition"></select>
+        </label>
+      </div>
+      <p id="export-filtered-hint" class="rmeta" hidden>Uses the collection filters, sort order, and release options currently active.</p>
+      <a id="export-csv" class="primary wide export-download" href="/api/export.csv?scope=all" download>Download CSV</a>
+      <div class="backup-section">
+        <h3>Backup &amp; Maintenance</h3>
+        <div class="export-backup-actions">
+          <a id="export-backup" class="secondary export-download" href="/api/backup.json" download>Download JSON backup</a>
+          <label class="secondary export-download" style="cursor:pointer">Restore JSON backup<input id="import-backup" type="file" accept="application/json,.json" hidden></label>
+          <button id="audit-pdf-links" class="secondary" type="button">Check PDF links</button>
+        </div>
+        <p class="rmeta">Saves ownership, notes, collector details, tags, bookmarks, custom books, and PDF links. Uploaded covers and the PDF search index are not included.</p>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="secondary" type="button" data-close-export>Done</button>
+    </div>
+  </dialog>
   <dialog id="pdf-library-dialog" aria-labelledby="pdf-library-title" aria-describedby="pdf-library-description"></dialog>
   <dialog id="pdf-import-picker" aria-labelledby="pdf-import-picker-title"></dialog>
   <dialog id="help-dialog" aria-labelledby="help-title">
@@ -340,7 +368,7 @@
     </details>
     <details data-help-section="exports">
       <summary>Exporting &amp; backing up your inventory</summary>
-      <p>Open Export &amp; Backup in the sidebar and choose “Current filtered view” to download just the matching collection entries, using the active filters, sort order, and release options. With “Show every release separately” enabled, each matching release gets its own CSV row. The separate export Edition control is disabled for this option because the collection's edition filters are used instead. You can also export the full inventory, physically owned books, or books not physically owned, optionally choosing one edition. Editors can also download or restore a JSON backup of user-owned data (ownership flags, notes, custom books/releases, deletions, and PDF links).</p>
+      <p>Click <strong>Export</strong> in the top bar and choose “Current filtered view” to download just the matching collection entries, using the active filters, sort order, and release options. With “Show every release separately” enabled, each matching release gets its own CSV row. The separate export Edition control is disabled for this option because the collection's edition filters are used instead. You can also export the full inventory, physically owned books, or books not physically owned, optionally choosing one edition. Editors can also download or restore a JSON backup of user-owned data (ownership flags, notes, collector details, tags, bookmarks, custom books/releases, deletions, and PDF links) and run the PDF link health check.</p>
     </details>
     <details data-help-section="pdf-search">
       <summary>Searching PDF contents</summary>
