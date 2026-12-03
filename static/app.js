@@ -412,7 +412,7 @@ async function openPdfAuditDialog() {
       try {
         await api.linkPdf(unlinkBtn.dataset.unlinkRelease, '');
         toast('PDF unlinked');
-        await reloadCollection();
+        await reloadCollection({ meta: false });
         await runCheck();
       } catch (err) {
         toast(err.message, true);
@@ -913,13 +913,15 @@ function exportUrl() {
   return `/api/export.csv?${params}`;
 }
 
-async function reloadCollection() {
-  try {
-    Object.assign(meta, await api.meta());
-    buildCatalogChecklists();
-    syncControls();
-  } catch (e) {
-    toast(`Could not refresh setting and publisher choices: ${e.message}`, true);
+async function reloadCollection({ meta: refreshMeta = true } = {}) {
+  if (refreshMeta) {
+    try {
+      Object.assign(meta, await api.meta());
+      buildCatalogChecklists();
+      syncControls();
+    } catch (e) {
+      toast(`Could not refresh setting and publisher choices: ${e.message}`, true);
+    }
   }
   await load();
 }

@@ -247,62 +247,91 @@ def _scan(generation: int, folder: Path) -> None:
         )
 
 
-def _review_rows(conn: sqlite3.Connection, *, query: str = "", counts_only: bool = False) -> list[dict]:
+def _review_rows(
+    conn: sqlite3.Connection,
+    *,
+    query: str = "",
+    counts_only: bool = False,
+    tier_filter: str = "all",
+    offset: int = 0,
+    limit: int | None = None,
+) -> tuple[list[dict], int]:
     releases = _release_rows(conn)
     reserved = dict(conn.execute(
         "SELECT chosen_release, path FROM pdf_import_file WHERE chosen_release IS NOT NULL AND ignored = 0"
     ))
     q_fold = query.casefold()
-    output = []
+    matched: list[tuple[sqlite3.Row, str, dict | None, str | None, list[dict] | None, bool]] = []
     for row in conn.execute("SELECT * FROM pdf_import_file ORDER BY path COLLATE NOCASE, path"):
         if q_fold and q_fold not in row["path"].casefold():
             continue
-        if counts_only and row["ignored"]:
-            output.append({"tier": "ignored"})
-            continue
-        chosen = releases.get(row["chosen_release"])
-        selected = _release_summary(chosen) if chosen is not None and not chosen["pdf_path"] else None
-        if counts_only and selected is not None:
-            output.append({"tier": "ready"})
-            continue
-        if counts_only and row["tier"] != "ready":
-            tier = "review" if (chosen is not None and chosen["pdf_path"]) else row["tier"]
-            output.append({"tier": tier})
-            continue
-        proposed = json.loads(row["candidates_json"])
-        candidates = []
-        if not counts_only:
-            for candidate in proposed:
-                release = releases.get(candidate["id"])
-                if release is not None:
-                    candidates.append({**_release_summary(release), "reasons": candidate["reasons"],
-                                       "score": candidate["score"]})
-        note = None if selected is not None else row["note"]
-        tier = row["tier"]
-        if selected is None and tier == "ready" and proposed:
-            original = releases.get(proposed[0]["id"])
-            if original is None or _release_summary(original) != proposed[0]["printing"]:
-                tier = "review"
-                note = "The suggested printing changed or already has a linked PDF. Check the alternatives."
-            elif chosen is None:
-                if original["id"] in reserved:
-                    tier = "review"
-                    note = f"Another file was assigned to this printing: {reserved[original['id']]}"
-                else:
-                    selected = candidates[0] if candidates else _release_summary(original)
-        if chosen is not None and chosen["pdf_path"]:
-            note = "The chosen printing already has a linked PDF."
-            tier = "review"
         if row["ignored"]:
-            tier, selected = "ignored", None
-        elif selected is not None:
-            tier = "ready"
-        if counts_only:
-            output.append({"tier": tier})
+            tier = "ignored"
+            selected = None
+            note = None
+            proposed = None
         else:
-            output.append({"path": row["path"], "tier": tier, "selected": selected, "candidates": candidates,
-                           "query": row["query"], "note": note, "manual": chosen is not None})
-    return output
+            chosen = releases.get(row["chosen_release"])
+            selected = _release_summary(chosen) if chosen is not None and not chosen["pdf_path"] else None
+            proposed = None
+            note = None if selected is not None else row["note"]
+            tier = row["tier"]
+            if chosen is not None and chosen["pdf_path"]:
+                note = "The chosen printing already has a linked PDF."
+                tier = "review"
+            elif selected is not None:
+                tier = "ready"
+            elif tier == "ready":
+                proposed = json.loads(row["candidates_json"])
+                if proposed:
+                    original = releases.get(proposed[0]["id"])
+                    if original is None or _release_summary(original) != proposed[0]["printing"]:
+                        tier = "review"
+                        note = "The suggested printing changed or already has a linked PDF. Check the alternatives."
+                    elif original["id"] in reserved:
+                        tier = "review"
+                        note = f"Another file was assigned to this printing: {reserved[original['id']]}"
+                    else:
+                        selected = {
+                            **_release_summary(original),
+                            "reasons": proposed[0]["reasons"],
+                            "score": proposed[0]["score"],
+                        }
+        if tier_filter != "all" and tier != tier_filter:
+            continue
+        if counts_only:
+            matched.append((row, tier, None, None, None, False))
+        else:
+            matched.append((row, tier, selected, note, proposed, row["chosen_release"] is not None))
+
+    total = len(matched)
+    if counts_only:
+        return [{"tier": entry[1]} for entry in matched], total
+
+    page = matched[offset:offset + limit] if limit is not None else matched[offset:]
+    output = []
+    for row, tier, selected, note, proposed, manual in page:
+        if proposed is None:
+            proposed = json.loads(row["candidates_json"])
+        candidates = []
+        for candidate in proposed:
+            release = releases.get(candidate["id"])
+            if release is not None:
+                candidates.append({
+                    **_release_summary(release),
+                    "reasons": candidate["reasons"],
+                    "score": candidate["score"],
+                })
+        output.append({
+            "path": row["path"],
+            "tier": tier,
+            "selected": selected,
+            "candidates": candidates,
+            "query": row["query"],
+            "note": note,
+            "manual": manual,
+        })
+    return output, total
 
 
 def status() -> dict:
@@ -311,7 +340,8 @@ def status() -> dict:
         scan = dict(_scan_state(conn))
         counts = dict.fromkeys(("ready", "review", "none", "ignored"), 0)
         if scan["status"] != "scanning":
-            for row in _review_rows(conn, counts_only=True):
+            rows, _ = _review_rows(conn, counts_only=True)
+            for row in rows:
                 counts[row["tier"]] += 1
     scan.pop("id")
     return {**scan, "counts": counts}
@@ -321,10 +351,11 @@ def list_files(tier: str, query: str, offset: int, limit: int) -> dict:
     with db.connect(read_only=True) as conn:
         conn.execute("BEGIN")
         scan = _scan_state(conn)
-        rows = [] if scan["status"] == "scanning" else _review_rows(conn, query=query)
-    if tier != "all":
-        rows = [r for r in rows if r["tier"] == tier]
-    return {"generation": scan["generation"], "total": len(rows), "items": rows[offset:offset + limit]}
+        if scan["status"] == "scanning":
+            items, total = [], 0
+        else:
+            items, total = _review_rows(conn, query=query, tier_filter=tier, offset=offset, limit=limit)
+    return {"generation": scan["generation"], "total": total, "items": items}
 
 
 def _check_generation(conn: sqlite3.Connection, generation: int) -> None:

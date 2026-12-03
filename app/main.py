@@ -19,6 +19,7 @@ from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -268,12 +269,17 @@ def update_branding(body: BrandingIn):
 @app.post("/api/branding/logo", tags=["Branding"], summary="Upload a custom header logo (PNG, JPEG, or WebP)")
 async def upload_brand_logo(file: UploadFile = File(...)):
     data = await file.read(covers.MAX_UPLOAD_BYTES + 1)
-    try:
-        name = covers.save_upload("brand-logo", file.content_type or "", data)
-    except ValueError as exc:
-        raise HTTPException(422, str(exc)) from exc
-    db.set_app_setting("brand_logo", name)
-    return _public_branding()
+    content_type = file.content_type or ""
+
+    def _save():
+        try:
+            name = covers.save_upload("brand-logo", content_type, data)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        db.set_app_setting("brand_logo", name)
+        return _public_branding()
+
+    return await run_in_threadpool(_save)
 
 
 @app.delete("/api/branding/logo", tags=["Branding"], summary="Remove the custom header logo")
@@ -363,7 +369,7 @@ def pdf_index_books(
     limit: int = Query(500, ge=1, le=1000),
     offset: int = Query(0, ge=0),
 ):
-    with db.connect() as conn:
+    with db.connect(read_only=True) as conn:
         rows = conn.execute(
             "SELECT r.id AS release_id, w.title, w.edition, r.release_kind, r.label, "
             "COALESCE(i.status, 'not_indexed') AS status, "
@@ -628,14 +634,18 @@ async def import_backup(file: UploadFile = File(...)):
     raw = await file.read(backup.MAX_IMPORT_BYTES + 1)
     if len(raw) > backup.MAX_IMPORT_BYTES:
         raise HTTPException(422, "Backup file is larger than 20 MB")
-    try:
-        payload = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise HTTPException(422, f"Invalid JSON backup file: {exc}") from exc
-    try:
-        return backup.import_user_data(payload)
-    except ValueError as exc:
-        raise HTTPException(422, str(exc)) from exc
+
+    def _restore():
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise HTTPException(422, f"Invalid JSON backup file: {exc}") from exc
+        try:
+            return backup.import_user_data(payload)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    return await run_in_threadpool(_restore)
 
 
 @app.get("/api/works/{work_id}", tags=["Collection"], summary="Get full details, releases, box-set contents, and series siblings for a book")
@@ -653,7 +663,7 @@ def work_detail(work_id: str):
         "(SELECT tag FROM work_tag WHERE work_id = w.id ORDER BY tag COLLATE NOCASE)) AS _tags_json "
         "FROM work w WHERE w.id = ?"
     )
-    with db.connect() as conn:
+    with db.connect(read_only=True) as conn:
         w = conn.execute(work_sql, (work_id,)).fetchone()
         if w is None:
             redirect = conn.execute("SELECT work_id FROM catalog_work_redirect WHERE old_id=?", (work_id,)).fetchone()
@@ -735,7 +745,7 @@ def work_detail(work_id: str):
 @app.get("/api/boxsets", tags=["Collection"], summary="List books eligible to act as a parent box set")
 def boxsets():
     """Works that can hold other books (anything not itself inside a set)."""
-    with db.connect() as conn:
+    with db.connect(read_only=True) as conn:
         rows = conn.execute(
             "SELECT id, title, edition, book_type, first_year FROM work WHERE parent_id IS NULL "
             "ORDER BY (book_type != 'Boxed Set'), title"
@@ -1453,14 +1463,19 @@ def open_pdf_import(_: ImportAccess, path: str):
 @app.post("/api/releases/{release_id}/cover", tags=["Covers & PDFs"], summary="Upload a custom cover image (PNG, JPEG, or WebP) for a release")
 async def upload_cover(release_id: str, file: UploadFile = File(...)):
     data = await file.read(covers.MAX_UPLOAD_BYTES + 1)
-    with db.connect() as conn:
-        rel = _get_release(conn, release_id)
-        try:
-            name = covers.save_upload(release_id, file.content_type or "", data)
-        except ValueError as e:
-            raise HTTPException(422, str(e))
-        conn.execute("UPDATE release SET cover_path = ?, cover_source = 'upload' WHERE id = ?", (name, release_id))
-    return work_detail(rel["work_id"])
+    content_type = file.content_type or ""
+
+    def _save():
+        with db.connect() as conn:
+            rel = _get_release(conn, release_id)
+            try:
+                name = covers.save_upload(release_id, content_type, data)
+            except ValueError as e:
+                raise HTTPException(422, str(e))
+            conn.execute("UPDATE release SET cover_path = ?, cover_source = 'upload' WHERE id = ?", (name, release_id))
+        return work_detail(rel["work_id"])
+
+    return await run_in_threadpool(_save)
 
 
 @app.delete("/api/releases/{release_id}/cover", tags=["Covers & PDFs"], summary="Reset a release cover back to its linked PDF's first page (or none)")
@@ -1482,7 +1497,7 @@ def reset_cover(release_id: str):
 
 @app.get("/pdf/{release_id}", tags=["Covers & PDFs"], summary="Serve a release's linked PDF inline")
 def serve_pdf(release_id: str):
-    with db.connect() as conn:
+    with db.connect(read_only=True) as conn:
         rel = _get_release(conn, release_id)
     path = rel["pdf_path"] and settings.local_path(rel["pdf_path"])
     if not path or path.suffix.lower() != ".pdf":
@@ -1505,7 +1520,7 @@ def serve_pdf(release_id: str):
 
 @app.post("/api/releases/{release_id}/open-external", status_code=204, tags=["Covers & PDFs"], summary="Open a linked PDF in the host's default viewer (Windows local only)")
 def open_external(release_id: str):
-    with db.connect() as conn:
+    with db.connect(read_only=True) as conn:
         rel = _get_release(conn, release_id)
     path = rel["pdf_path"] and settings.local_path(rel["pdf_path"])
     if not path or path.suffix.lower() != ".pdf" or not path.is_file():

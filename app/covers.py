@@ -88,13 +88,22 @@ def _in_covers_dir(name: str) -> Path:
     return Path(candidate)
 
 
+_COVER_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".preview.jpg", ".preview.png")
+
+
 def _clear_existing(release_id: str) -> None:
-    """Delete this release's cover and its cached previews."""
-    prefix = _safe_name(release_id) + "."
-    for p in db.COVERS_DIR.iterdir():
-        if p.name.startswith(prefix):
-            p.unlink(missing_ok=True)
-    _invalidate_version_cache()
+    """Delete this release's cover and its cached previews in O(1)."""
+    safe = _safe_name(release_id)
+    removed = False
+    for suffix in _COVER_SUFFIXES:
+        target = db.COVERS_DIR / f"{safe}{suffix}"
+        try:
+            target.unlink()
+            removed = True
+        except FileNotFoundError:
+            pass
+    if removed:
+        _invalidate_version_cache()
 
 
 def render_from_pdf(release_id: str, pdf_path: str) -> str:
@@ -231,22 +240,32 @@ def cover_file(name: str) -> Path | None:
     return path if path.is_file() else None
 
 
+def _cached_preview(source: Path, source_mtime_ns: int) -> Path | None:
+    for extension in (".jpg", ".png"):
+        preview = source.with_name(f"{source.stem}.preview{extension}")
+        try:
+            if preview.stat().st_mtime_ns >= source_mtime_ns:
+                return preview
+        except FileNotFoundError:
+            pass
+    return None
+
+
 def preview_file(name: str) -> Path | None:
     """Return a cached, display-sized preview for PNG/JPEG covers."""
     source = cover_file(name)
     if source is None or source.suffix.lower() not in {".png", ".jpg", ".jpeg"}:
         return source
 
-    source_stat = source.stat()
-    for extension in (".jpg", ".png"):
-        preview = source.with_name(f"{source.stem}.preview{extension}")
-        try:
-            if preview.stat().st_mtime_ns >= source_stat.st_mtime_ns:
-                return preview
-        except FileNotFoundError:
-            pass
+    source_mtime_ns = source.stat().st_mtime_ns
+    cached = _cached_preview(source, source_mtime_ns)
+    if cached is not None:
+        return cached
 
     with _PDF_LOCK:
+        cached = _cached_preview(source, source_mtime_ns)
+        if cached is not None:
+            return cached
         return _render_preview(source)
 
 

@@ -11,7 +11,7 @@ const script = new Script(source.slice(
   source.indexOf('// ---------------------------------------------------------------- filter UI'),
 ) + source.slice(
   source.indexOf('function queryParams()'),
-  source.indexOf('async function reloadCollection()'),
+  source.indexOf('async function reloadCollection('),
 ) + '\n({ DEFAULTS, readHash, writeHash, queryParams, exportUrl, setState: next => { state = next; } });');
 
 function urlState(hash = '', exportOptions = {}) {

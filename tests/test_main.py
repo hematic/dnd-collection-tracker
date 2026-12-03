@@ -405,8 +405,8 @@ class DatabaseOptimizationTests(unittest.TestCase):
         original_connect = db.connect
 
         @contextmanager
-        def traced_connect():
-            with original_connect() as conn:
+        def traced_connect(*args, **kwargs):
+            with original_connect(*args, **kwargs) as conn:
                 conn.set_trace_callback(statements.append)
                 yield conn
 

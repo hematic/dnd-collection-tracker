@@ -112,7 +112,8 @@ def clear_release_index(conn: sqlite3.Connection, release_id: str) -> None:
 
 
 def status() -> dict:
-    with db.connect() as conn:
+    with db.connect(read_only=True) as conn:
+        conn.execute("BEGIN")
         control = conn.execute(
             "SELECT paused, worker_id, worker_heartbeat FROM pdf_index_control WHERE id = 1"
         ).fetchone()
@@ -598,6 +599,6 @@ def _index_release(
 
 
 def _is_paused() -> bool:
-    with db.connect() as conn:
+    with db.connect(read_only=True) as conn:
         row = conn.execute("SELECT paused FROM pdf_index_control WHERE id = 1").fetchone()
     return row is None or bool(row["paused"])

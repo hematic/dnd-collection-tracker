@@ -597,5 +597,5 @@ def export_books(*, edition: str | None = None, physical_owned: bool | None = No
     """
     if physical_owned is not None:
         params.append(int(physical_owned))
-    with connect() as conn:
+    with connect(read_only=True) as conn:
         return [dict(row) for row in conn.execute(sql, params)]

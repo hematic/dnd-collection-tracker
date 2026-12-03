@@ -290,11 +290,11 @@ function contentsHTML(work) {
     </div>`;
 }
 
-async function refresh(work, updated, msg) {
+async function refresh(work, updated, msg, { shelf = true, meta = true } = {}) {
   if (updated?.warning) ctx.toast(updated.warning, true);
   else if (msg) ctx.toast(msg);
   renderDrawer(updated || await api.work(work.id));
-  ctx.onChange();
+  if (shelf) ctx.onChange({ meta });
 }
 
 async function handleClick(e, work) {
@@ -335,10 +335,10 @@ async function handleClick(e, work) {
         const label = form.querySelector('input[name="label"]').value.trim();
         if (!Number.isInteger(page) || page < 1) return ctx.toast('Enter a valid page number', true);
         if (!label) return ctx.toast('Enter a label for the bookmark', true);
-        return refresh(work, await api.addBookmark(rid, { page_number: page, label }), 'Bookmark saved');
+        return refresh(work, await api.addBookmark(rid, { page_number: page, label }), 'Bookmark saved', { shelf: false, meta: false });
       }
       case 'delete-bookmark':
-        return refresh(work, await api.deleteBookmark(btn.dataset.bookmarkId), 'Bookmark removed');
+        return refresh(work, await api.deleteBookmark(btn.dataset.bookmarkId), 'Bookmark removed', { shelf: false, meta: false });
       case 'toggle-collector': {
         const form = relEl.querySelector('[data-collector-form]');
         form.hidden = !form.hidden;
@@ -353,7 +353,7 @@ async function handleClick(e, work) {
           acquired_from: form.querySelector('input[name="acquired_from"]').value.trim() || null,
           acquired_date: form.querySelector('input[name="acquired_date"]').value.trim() || null,
         };
-        return refresh(work, await api.updateRelease(rid, body), 'Collector notes saved');
+        return refresh(work, await api.updateRelease(rid, body), 'Collector notes saved', { shelf: false, meta: false });
       }
       case 'add-tag': {
         const input = drawer().querySelector('[data-tag-form] input[name="tag"]');
@@ -373,14 +373,14 @@ async function handleClick(e, work) {
       case 'save-pdf': {
         const path = relEl.querySelector('[data-pdf-form] input').value;
         if (!path.trim()) return ctx.toast('Paste the full path to a PDF first', true);
-        return refresh(work, await api.linkPdf(rid, path), 'PDF linked');
+        return refresh(work, await api.linkPdf(rid, path), 'PDF linked', { meta: false });
       }
       case 'unlink-pdf':
-        return refresh(work, await api.linkPdf(rid, ''), 'PDF unlinked');
+        return refresh(work, await api.linkPdf(rid, ''), 'PDF unlinked', { meta: false });
       case 'reset-cover':
-        return refresh(work, await api.resetCover(rid), 'Cover updated');
+        return refresh(work, await api.resetCover(rid), 'Cover updated', { meta: false });
       case 'make-primary':
-        return refresh(work, await api.updateRelease(rid, { is_primary: true }));
+        return refresh(work, await api.updateRelease(rid, { is_primary: true }), null, { meta: false });
       case 'edit-release':
         return releaseForm(work, rel);
       case 'add-release':
@@ -410,9 +410,9 @@ async function handleChange(e, work) {
       if (e.target.dataset.flag === 'owned_physical') {
         renderDrawer(updated);
       }
-      ctx.onChange();
+      ctx.onChange({ meta: false });
     } else if (e.target.dataset.act === 'upload' && e.target.files[0]) {
-      await refresh(work, await api.uploadCover(rid, e.target.files[0]), 'Cover uploaded');
+      await refresh(work, await api.uploadCover(rid, e.target.files[0]), 'Cover uploaded', { meta: false });
     }
   } catch (err) {
     ctx.toast(err.message, true);
@@ -559,7 +559,7 @@ function pickLibraryPdf(work, release, trigger) {
     try {
       const updated = await api.linkLibraryPdf(release.id, selected.value);
       dlg.close();
-      await refresh(work, updated, 'PDF linked');
+      await refresh(work, updated, 'PDF linked', { meta: false });
       drawer().querySelector(`[data-release="${CSS.escape(release.id)}"] [data-act="browse-pdf"]`)?.focus();
     } catch (err) {
       showError(err);

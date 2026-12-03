@@ -211,3 +211,21 @@ class PdfImportTests(unittest.TestCase):
         with db.connect(read_only=True) as conn:
             stored = conn.execute("SELECT pdf_path FROM release WHERE id = 'atlas'").fetchone()[0]
         self.assertEqual(stored, "library:other.pdf")
+
+    def test_list_files_only_decodes_candidates_for_requested_page(self):
+        for i in range(5):
+            self.pdf(f"Unmatched File {i}.pdf")
+        self.scan()
+        calls = 0
+        real_loads = json.loads
+
+        def counting_loads(text):
+            nonlocal calls
+            calls += 1
+            return real_loads(text)
+
+        with patch.object(pdf_import.json, "loads", side_effect=counting_loads):
+            page = pdf_import.list_files("none", "", offset=0, limit=2)
+        self.assertEqual(page["total"], 5)
+        self.assertEqual(len(page["items"]), 2)
+        self.assertEqual(calls, 2)
