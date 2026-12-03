@@ -54,7 +54,10 @@ RELEASE_KINDS = [
     "Compilation",
 ]
 
-USER_FIELDS = ("pdf_path", "cover_path", "cover_source", "owned_physical", "owned_pdf", "notes")
+USER_FIELDS = (
+    "pdf_path", "cover_path", "cover_source", "owned_physical", "owned_pdf",
+    "copy_condition", "price_paid", "acquired_from", "acquired_date", "notes",
+)
 
 
 @contextmanager
@@ -104,6 +107,10 @@ def init_db() -> None:
                 conn.execute(f"ALTER TABLE work ADD COLUMN {col} INTEGER")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_work_parent ON work(parent_id)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_work_series ON work(series)")
+        rel_cols = {r["name"] for r in conn.execute("PRAGMA table_info(release)")}
+        for col in ("copy_condition", "price_paid", "acquired_from", "acquired_date"):
+            if col not in rel_cols:
+                conn.execute(f"ALTER TABLE release ADD COLUMN {col} TEXT")
         pdf_index_cols = {r["name"] for r in conn.execute("PRAGMA table_info(pdf_index)")}
         if "ocr_pages" not in pdf_index_cols:
             conn.execute("ALTER TABLE pdf_index ADD COLUMN ocr_pages INTEGER")
@@ -150,6 +157,7 @@ def list_books(
     publishers: list[str] | None = None,
     settings: list[str] | None = None,
     series: list[str] | None = None,
+    tags: list[str] | None = None,
     kinds: list[str] | None = None,
     hide_kinds: list[str] | None = None,
     year_min: int | None = None,
@@ -200,6 +208,12 @@ def list_books(
         in_clause("TRIM(COALESCE(w.setting, ''))", settings)
     if series:
         in_clause("TRIM(COALESCE(w.series, ''))", series)
+    if tags:
+        marks = ",".join("?" * len(tags))
+        where.append(
+            f"EXISTS (SELECT 1 FROM work_tag wt WHERE wt.work_id = w.id AND wt.tag IN ({marks}))"
+        )
+        params.extend(tags)
     where.append("w.book_type != 'DM Screen/Kit'")
     if kinds:
         in_clause("r.release_kind", kinds)
@@ -272,9 +286,10 @@ def list_books(
             "OR w.setting LIKE ? OR r.isbn LIKE ? OR r.publisher LIKE ? "
             "OR w.module LIKE ? OR w.module_aliases LIKE ? OR REPLACE(w.module, '-', '') LIKE ? "
             "OR w.series LIKE ? OR w.description LIKE ? OR w.notes LIKE ? "
+            "OR w.id IN (SELECT wt.work_id FROM work_tag wt WHERE wt.tag LIKE ?) "
             "OR w.id IN (SELECT c.parent_id FROM work c WHERE c.title LIKE ?))"
         )
-        params.extend([like] * 8 + [f"%{compact}%" if compact else like, like, like, like, like])
+        params.extend([like] * 8 + [f"%{compact}%" if compact else like, like, like, like, like, like])
 
     sql = f"""
         WITH box_stats AS (
@@ -490,6 +505,12 @@ def meta_snapshot() -> dict:
                 "ORDER BY series COLLATE NOCASE"
             )
         ]
+        tags_list = [
+            row["tag"]
+            for row in conn.execute(
+                "SELECT DISTINCT tag FROM work_tag ORDER BY tag COLLATE NOCASE"
+            )
+        ]
         brand = dict(
             conn.execute(
                 "SELECT key, value FROM app_setting WHERE key IN ('brand_title', 'brand_logo')"
@@ -501,6 +522,7 @@ def meta_snapshot() -> dict:
         "publishers": publishers,
         "settings": settings_list,
         "series": series_list,
+        "tags": tags_list,
         "brand_title": brand.get("brand_title"),
         "brand_logo": brand.get("brand_logo"),
     }

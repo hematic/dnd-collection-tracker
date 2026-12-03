@@ -52,7 +52,16 @@ class BackupExportImportTests(unittest.TestCase):
         main.update_work("cat-book", main.WorkUpdate(notes="My personal note"))
         main.update_release(
             "cat-book--reprint",
-            main.ReleaseIn(owned_physical=True, owned_pdf=True, is_primary=True, notes="Signed"),
+            main.ReleaseIn(
+                owned_physical=True,
+                owned_pdf=True,
+                is_primary=True,
+                copy_condition="Very Good",
+                price_paid="$40",
+                acquired_from="Gen Con",
+                acquired_date="2025-08",
+                notes="Signed",
+            ),
         )
         with db.connect() as conn:
             conn.execute(
@@ -85,6 +94,7 @@ class BackupExportImportTests(unittest.TestCase):
         )
         main.delete_work("cat-delete")
         main.add_bookmark("cat-book--reprint", main.BookmarkIn(page_number=88, label="Town Map"))
+        main.add_work_tag("cat-book", main.TagIn(tag="Wishlist"))
 
         exported = backup.export_user_data()
         self.assertEqual(exported["format"], backup.FORMAT)
@@ -101,15 +111,21 @@ class BackupExportImportTests(unittest.TestCase):
             self.assertEqual(summary["skipped_pdf_paths"], 0)
             self.assertEqual(summary["deletions_applied"], 1)
             self.assertEqual(summary["bookmarks_applied"], 1)
+            self.assertEqual(summary["tags_applied"], 1)
 
             cat = main.work_detail("cat-book")
             self.assertEqual(cat["notes"], "My personal note")
             self.assertEqual(cat["primary_release_override"], 1)
+            self.assertEqual(cat["tags"], ["Wishlist"])
             reprint = next(r for r in cat["releases"] if r["id"] == "cat-book--reprint")
             self.assertEqual(reprint["owned_physical"], 1)
             self.assertEqual(reprint["owned_pdf"], 1)
             self.assertEqual(reprint["is_primary"], 1)
             self.assertEqual(reprint["pdf_path"], "library:2e/book.pdf")
+            self.assertEqual(reprint["copy_condition"], "Very Good")
+            self.assertEqual(reprint["price_paid"], "$40")
+            self.assertEqual(reprint["acquired_from"], "Gen Con")
+            self.assertEqual(reprint["acquired_date"], "2025-08")
             self.assertEqual(reprint["notes"], "Signed")
             self.assertEqual([(b["page_number"], b["label"]) for b in reprint["bookmarks"]], [(88, "Town Map")])
 

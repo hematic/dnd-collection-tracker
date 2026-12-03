@@ -23,7 +23,7 @@ The tracker exposes its full HTTP API as an auto-generated OpenAPI 3.1 schema, w
 ## Endpoint groups
 
 - **Collection** — `/api/meta`, `/api/books`, `/api/works/{work_id}`, `/api/boxsets`
-- **Books & Releases** *(editor)* — `POST/PATCH/DELETE /api/works`, `POST /api/bulk`, `POST/PATCH/DELETE /api/releases`
+- **Books & Releases** *(editor)* — `POST/PATCH/DELETE /api/works`, `POST/DELETE /api/works/{work_id}/tags`, `POST /api/bulk`, `POST/PATCH/DELETE /api/releases`
 - **Covers & PDFs** — `/pdf/{release_id}`, `/covers/{name}`, `PATCH /api/releases/{release_id}/pdf`, `POST/DELETE /api/releases/{release_id}/cover`, `POST /api/releases/{release_id}/bookmarks`, `DELETE /api/bookmarks/{bookmark_id}`, `GET /api/pdf-library`, `GET /api/pdf-links/audit` *(editor)*
 - **PDF Search & Indexing** — `GET /api/search/pdf`, `GET /api/search/pdf.csv`, `GET/POST /api/pdf-index`, `GET /api/pdf-index/books`, `POST /api/pdf-index/{release_id}/retry`
 - **PDF Library Import** *(editor)* — `/api/pdf-import/scan`, `/api/pdf-import`, `/api/pdf-import/files`, `/api/pdf-import/link`, `/api/pdf-import/preview`, `/api/pdf-import/file`

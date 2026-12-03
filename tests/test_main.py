@@ -841,6 +841,48 @@ class DatabaseOptimizationTests(unittest.TestCase):
         csv_rows = list(csv.DictReader(StringIO(bytes(resp.body).decode("utf-8-sig"))))
         self.assertEqual(csv_rows[0]["Pages"], "128")
 
+    def test_physical_collector_notes_preserve_catalog_source(self):
+        updated = main.update_release(
+            "release",
+            main.ReleaseIn(
+                owned_physical=True,
+                copy_condition="  Fine  ",
+                price_paid=" $35 ",
+                acquired_from=" Local Game Store ",
+                acquired_date=" 2026-05 ",
+            ),
+        )
+        rel = updated["releases"][0]
+        self.assertEqual(rel["source"], "catalog")
+        self.assertEqual(rel["copy_condition"], "Fine")
+        self.assertEqual(rel["price_paid"], "$35")
+        self.assertEqual(rel["acquired_from"], "Local Game Store")
+        self.assertEqual(rel["acquired_date"], "2026-05")
+
+    def test_custom_tags_crud_filter_search_and_bulk(self):
+        detail = main.add_work_tag("book", main.TagIn(tag="  Current   Campaign  "))
+        self.assertEqual(detail["tags"], ["Current Campaign"])
+        # Case-insensitive dedupe
+        detail = main.add_work_tag("book", main.TagIn(tag="current campaign"))
+        self.assertEqual(detail["tags"], ["Current Campaign"])
+        self.assertEqual(detail["source"], "catalog")
+
+        other = main.create_work(main.NewWork(title="Untagged Book", edition="AD&D 1e", book_type="Adventure"))
+        tagged = main.books(publisher=None, tag=["Current Campaign"])
+        self.assertEqual([r["work_id"] for r in tagged], ["book"])
+        searched = main.books(publisher=None, q="Current Campaign")
+        self.assertEqual([r["work_id"] for r in searched], ["book"])
+
+        main.bulk_update(main.BulkIn(work_ids=["book", other["id"]], add_tag="Wishlist"))
+        wishlist = main.books(publisher=None, tag=["Wishlist"])
+        self.assertEqual({r["work_id"] for r in wishlist}, {"book", other["id"]})
+
+        main.bulk_update(main.BulkIn(work_ids=[other["id"]], remove_tag="wishlist"))
+        self.assertEqual(main.work_detail(other["id"])["tags"], [])
+
+        after = main.remove_work_tag("book", tag="current campaign")
+        self.assertEqual(after["tags"], ["Wishlist"])
+
 
 if __name__ == "__main__":
     unittest.main()

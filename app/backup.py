@@ -44,7 +44,8 @@ def export_user_data() -> dict[str, Any]:
             dict(row)
             for row in conn.execute(
                 "SELECT id, work_id, release_kind, label, year, publisher, product_code, isbn, "
-                "is_primary, pdf_path, owned_physical, owned_pdf, notes, source "
+                "is_primary, pdf_path, owned_physical, owned_pdf, "
+                "copy_condition, price_paid, acquired_from, acquired_date, notes, source "
                 "FROM release WHERE source = 'user' ORDER BY id"
             )
         ]
@@ -57,14 +58,24 @@ def export_user_data() -> dict[str, Any]:
                 "pdf_path": row["pdf_path"],
                 "owned_physical": row["owned_physical"],
                 "owned_pdf": row["owned_pdf"],
+                "copy_condition": row["copy_condition"],
+                "price_paid": row["price_paid"],
+                "acquired_from": row["acquired_from"],
+                "acquired_date": row["acquired_date"],
                 "notes": row["notes"],
             }
             for row in conn.execute(
-                "SELECT r.id, r.work_id, r.is_primary, r.pdf_path, r.owned_physical, r.owned_pdf, r.notes "
+                "SELECT r.id, r.work_id, r.is_primary, r.pdf_path, r.owned_physical, r.owned_pdf, "
+                "r.copy_condition, r.price_paid, r.acquired_from, r.acquired_date, r.notes "
                 "FROM release r JOIN work w ON w.id = r.work_id "
                 "WHERE r.source = 'catalog' AND ("
                 "r.owned_physical = 1 OR r.owned_pdf = 1 OR r.pdf_path IS NOT NULL "
-                "OR TRIM(COALESCE(r.notes, '')) != '' OR w.primary_release_override = 1"
+                "OR TRIM(COALESCE(r.notes, '')) != '' "
+                "OR TRIM(COALESCE(r.copy_condition, '')) != '' "
+                "OR TRIM(COALESCE(r.price_paid, '')) != '' "
+                "OR TRIM(COALESCE(r.acquired_from, '')) != '' "
+                "OR TRIM(COALESCE(r.acquired_date, '')) != '' "
+                "OR w.primary_release_override = 1"
                 ") ORDER BY r.id"
             )
         ]
@@ -81,6 +92,12 @@ def export_user_data() -> dict[str, Any]:
                 "SELECT release_id, page_number, label FROM pdf_bookmark ORDER BY release_id, page_number, id"
             )
         ]
+        tags = [
+            {"work_id": row["work_id"], "tag": row["tag"]}
+            for row in conn.execute(
+                "SELECT work_id, tag FROM work_tag ORDER BY work_id, tag COLLATE NOCASE"
+            )
+        ]
         brand_row = conn.execute(
             "SELECT value FROM app_setting WHERE key = 'brand_title'"
         ).fetchone()
@@ -95,6 +112,7 @@ def export_user_data() -> dict[str, Any]:
         "releases": [*user_releases, *catalog_release_overrides],
         "deletions": deletions,
         "bookmarks": bookmarks,
+        "tags": tags,
     }
 
 
@@ -106,7 +124,7 @@ def _check_opt_int(value: Any, name: str, lo: int, hi: int, ctx: str) -> int | N
     return value
 
 
-def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
+def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict], list[dict], list[dict]]:
     if not isinstance(payload, dict):
         raise ValueError("Backup file must contain a JSON object")
     if payload.get("format") != FORMAT:
@@ -118,13 +136,15 @@ def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict],
     releases = payload.get("releases", [])
     deletions = payload.get("deletions", [])
     bookmarks = payload.get("bookmarks", [])
+    tags = payload.get("tags", [])
     if (
         not isinstance(works, list)
         or not isinstance(releases, list)
         or not isinstance(deletions, list)
         or not isinstance(bookmarks, list)
+        or not isinstance(tags, list)
     ):
-        raise ValueError("Backup lists (works, releases, deletions, bookmarks) must be JSON arrays")
+        raise ValueError("Backup lists (works, releases, deletions, bookmarks, tags) must be JSON arrays")
 
     for w in works:
         if not isinstance(w, dict) or not isinstance(w.get("id"), str) or not w["id"].strip():
@@ -196,7 +216,17 @@ def _validate_payload(payload: Any) -> tuple[list[dict], list[dict], list[dict],
         if bm.get("page_number") is None:
             raise ValueError(f"Missing page_number for bookmark on {bm['release_id']!r}")
 
-    return works, releases, deletions, bookmarks
+    for t in tags:
+        if (
+            not isinstance(t, dict)
+            or not isinstance(t.get("work_id"), str)
+            or not t["work_id"].strip()
+            or not isinstance(t.get("tag"), str)
+            or not t["tag"].strip()
+        ):
+            raise ValueError("Invalid tag entry in backup")
+
+    return works, releases, deletions, bookmarks, tags
 
 
 def _safe_pdf_path(raw: Any) -> tuple[str | None, bool]:
@@ -221,11 +251,12 @@ def _safe_pdf_path(raw: Any) -> tuple[str | None, bool]:
 
 def import_user_data(payload: Any) -> dict[str, int]:
     """Merge a JSON backup into the current database inside a single transaction."""
-    works, releases, deletions, bookmarks = _validate_payload(payload)
+    works, releases, deletions, bookmarks, tags = _validate_payload(payload)
     works_applied = 0
     releases_applied = 0
     deletions_applied = 0
     bookmarks_applied = 0
+    tags_applied = 0
     skipped_pdf_paths = 0
 
     with db.connect() as conn:
@@ -319,8 +350,9 @@ def import_user_data(payload: Any) -> dict[str, int]:
                 conn.execute(
                     """INSERT INTO release (
                            id, work_id, release_kind, label, year, publisher, product_code, isbn,
-                           is_primary, pdf_path, owned_physical, owned_pdf, notes, source
-                       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')
+                           is_primary, pdf_path, owned_physical, owned_pdf,
+                           copy_condition, price_paid, acquired_from, acquired_date, notes, source
+                       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user')
                        ON CONFLICT(id) DO UPDATE SET
                            work_id = excluded.work_id,
                            release_kind = excluded.release_kind,
@@ -333,6 +365,10 @@ def import_user_data(payload: Any) -> dict[str, int]:
                            pdf_path = excluded.pdf_path,
                            owned_physical = excluded.owned_physical,
                            owned_pdf = excluded.owned_pdf,
+                           copy_condition = excluded.copy_condition,
+                           price_paid = excluded.price_paid,
+                           acquired_from = excluded.acquired_from,
+                           acquired_date = excluded.acquired_date,
                            notes = excluded.notes,
                            source = 'user'""",
                     (
@@ -348,18 +384,27 @@ def import_user_data(payload: Any) -> dict[str, int]:
                         pdf_path,
                         int(bool(r.get("owned_physical"))),
                         int(bool(r.get("owned_pdf"))),
+                        r.get("copy_condition"),
+                        r.get("price_paid"),
+                        r.get("acquired_from"),
+                        r.get("acquired_date"),
                         r.get("notes"),
                     ),
                 )
                 releases_applied += 1
             else:
                 cur = conn.execute(
-                    "UPDATE release SET owned_physical = ?, owned_pdf = ?, pdf_path = ?, notes = ?, "
-                    "is_primary = ? WHERE id = ? AND work_id = ?",
+                    "UPDATE release SET owned_physical = ?, owned_pdf = ?, pdf_path = ?, "
+                    "copy_condition = ?, price_paid = ?, acquired_from = ?, acquired_date = ?, "
+                    "notes = ?, is_primary = ? WHERE id = ? AND work_id = ?",
                     (
                         int(bool(r.get("owned_physical"))),
                         int(bool(r.get("owned_pdf"))),
                         pdf_path,
+                        r.get("copy_condition"),
+                        r.get("price_paid"),
+                        r.get("acquired_from"),
+                        r.get("acquired_date"),
                         r.get("notes"),
                         int(bool(r.get("is_primary"))),
                         rid,
@@ -418,6 +463,16 @@ def import_user_data(payload: Any) -> dict[str, int]:
                 )
             bookmarks_applied += 1
 
+        for t in tags:
+            wid = resolve_work(t["work_id"])
+            if not conn.execute("SELECT 1 FROM work WHERE id = ?", (wid,)).fetchone():
+                continue
+            tag = " ".join(t["tag"].split())[:40]
+            if not tag:
+                continue
+            conn.execute("INSERT OR IGNORE INTO work_tag (work_id, tag) VALUES (?, ?)", (wid, tag))
+            tags_applied += 1
+
         if "brand_title" in payload:
             bt = payload["brand_title"]
             if bt is None:
@@ -434,5 +489,6 @@ def import_user_data(payload: Any) -> dict[str, int]:
         "releases_applied": releases_applied,
         "deletions_applied": deletions_applied,
         "bookmarks_applied": bookmarks_applied,
+        "tags_applied": tags_applied,
         "skipped_pdf_paths": skipped_pdf_paths,
     }

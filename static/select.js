@@ -93,7 +93,12 @@ async function editDialog() {
   try { sets = await api.boxsets(); } catch { /* picker stays empty */ }
   const opts = (list) => list.map(v => `<option>${esc(v)}</option>`).join('');
   const seriesDatalist = `<datalist id="bulk-series-list">${(meta.series || []).map(s => `<option value="${esc(s)}"></option>`).join('')}</datalist>`;
+  const tagDatalist = `<datalist id="bulk-tag-list">${(meta.tags || []).map(t => `<option value="${esc(t)}"></option>`).join('')}</datalist>`;
   const FIELDS = {
+    add_tag: ['Add tag', `<input name="v" list="bulk-tag-list" maxlength="40" placeholder="e.g. Wishlist, Current Campaign">${tagDatalist}`,
+      f => ({ add_tag: f.v.value.trim() })],
+    remove_tag: ['Remove tag', `<input name="v" list="bulk-tag-list" maxlength="40" placeholder="Tag to remove">${tagDatalist}`,
+      f => ({ remove_tag: f.v.value.trim() })],
     edition: ['Edition', `<select name="v">${opts(meta.editions)}</select>`, f => ({ work: { edition: f.v.value.trim() } })],
     book_type: ['Book type', `<select name="v">${opts(meta.book_types)}</select>`, f => ({ work: { book_type: f.v.value.trim() } })],
     first_year: ['First published (year)', '<input name="v" type="number" min="1970" max="2100" placeholder="blank = clear">',

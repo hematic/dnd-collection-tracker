@@ -21,7 +21,7 @@ Use the **Cover size** slider in the sidebar to scale thumbnails, and the **↑ 
 ## Searching, Filtering & Sorting
 
 - **Search (`/`):** Press `/` anywhere outside an input to focus the search bar (`Escape` clears or blurs). Search matches title, description, notes, product code, module number (with or without hyphens), series, ISBN, setting, publisher, and box-set contents.
-- **Sidebar filters:** Combine **Releases** (all releases separately, box-set contents, hide reprints/alt covers/digital/etc.), **My Collection** (physically owned, not physically owned, has linked PDF, has no linked PDF, PDF available to buy), **Year**, **Level** range, **Pages** range, **Edition**, **Book Type**, **Setting**, **Series**, and **Publisher**.
+- **Sidebar filters:** Combine **Releases** (all releases separately, box-set contents, hide reprints/alt covers/digital/etc.), **My Collection** (physically owned, not physically owned, has linked PDF, has no linked PDF, PDF available to buy), **Year**, **Level** range, **Pages** range, **Edition**, **Book Type**, **Setting**, **Series**, **Tags**, and **Publisher**.
 - **Active filter chips:** Active filters appear above the shelves with one-click removal and **Clear all**.
 - **Bookmarkable URLs:** Every filter, sort order, view mode, and open book drawer is stored in the URL hash so you can bookmark or share a view.
 - **Sorting:** Sort ascending or descending by Year, Title, Edition, Book type, Product code, Module, Level, **Series order**, Setting, or Publisher. Selecting a **Series** filter automatically sorts by **Series order**.
@@ -37,7 +37,8 @@ Inside the drawer you can:
 - **Navigate without closing:** Use **‹ ›** or the `←` / `→` arrow keys to step through the current shelf (`Escape` closes).
 - **Copy or pivot on metadata:** Click Title, Type, Product code, Module, Levels, Setting, or Series to copy the value; click **Filter** next to Edition, Type, Setting, or Series to jump straight to matching books.
 - **Follow a Series:** Books in a named series show their position (e.g. *Book 1 of 3*) and a clickable ordered list of every book in the series.
-- **Track ownership per printing:** Toggle **Own print copy** and **Own PDF** independently for each printing, and choose which printing is the **Shelf default**.
+- **Track ownership & collector notes per printing:** Toggle **Own print copy** and **Own PDF** independently for each printing, and choose which printing is the **Shelf default**. When **Own print copy** is checked, an optional **+ Collector notes** button appears for recording condition, price paid, where you acquired it, and acquisition date.
+- **Organize with custom tags:** Add lightweight tags (such as `Wishlist`, `Current Campaign`, or `One-Shot Ideas`) directly in a book's details or in bulk via Select mode. Click any tag chip to filter the collection, or use the **Tags** filter in the sidebar. Tags and collector notes are preserved across catalog updates and included in JSON backups.
 - **Link a PDF:** Click **Browse PDF library** to pick a file from your configured library folder (or paste a full path on a local install). Page 1 automatically becomes the cover unless you upload a custom PNG/JPEG/WebP image. When a book has no owned or linked PDF and an official store link is available, a **Buy PDF on DMs Guild** (or **DriveThruRPG**) link appears in the drawer.
 - **Save PDF page bookmarks:** On any linked PDF, click **+ Bookmark** to save named page shortcuts (e.g., *p. 142 · Magic Items*). Clicking a bookmark opens the PDF directly at that page. Bookmarks are included in JSON backups.
 

@@ -751,6 +751,31 @@ table.books tr.selected td { background: color-mix(in srgb, var(--accent) 22%, t
 .bookmark-form { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
 .bookmark-form input[name="page_number"] { width: 84px; }
 .bookmark-form input[name="label"] { flex: 1; min-width: 150px; }
+.collector-meta { margin-top: 4px; }
+.collector-form {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px;
+  margin: 8px 0 6px;
+}
+.collector-form button { justify-self: start; }
+.tags-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 10px; }
+.tag-chip {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px 8px; border-radius: 999px; font-size: 12px;
+  background: var(--bg); border: 1px solid var(--line);
+}
+.tag-filter {
+  border: 0; background: transparent; color: var(--accent); cursor: pointer;
+  padding: 0; font-size: 12px; font-weight: 500;
+}
+.tag-filter:hover { text-decoration: underline; }
+.tag-del {
+  border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  padding: 0 2px; font-size: 13px; line-height: 1;
+}
+.tag-del:hover { color: var(--ink); }
+.tag-add-form { display: inline-flex; align-items: center; gap: 4px; }
+.tag-add-form input { width: 130px; padding: 3px 8px; font-size: 12px; }
+.tag-add-form button { padding: 3px 8px; font-size: 12px; }
 .audit-dialog { width: min(640px, 92vw); }
 .audit-dialog h3 { margin: 14px 0 6px; font-size: 14px; }
 .audit-list {
@@ -776,6 +801,6 @@ body.selecting .back-to-top { bottom: 76px; }
 .whoami:empty { display: none; }
 .readonly #select-mode, .readonly #add-set, .readonly #add-book, .readonly .backup-section, .readonly #edit-branding,
 .readonly .drawer [data-act]:not([data-act="open-pdf"]):not([data-act="open-ext"]):not([data-act="open-work"]):not([data-act="open-child-pdf"]):not([data-act="close"]):not([data-act="copy"]):not([data-act="nav"]):not([data-act="filter"]),
-.readonly .drawer [data-pdf-form], .readonly .drawer .pdf-path, .readonly .drawer label.secondary { display: none !important; }
+.readonly .drawer [data-pdf-form], .readonly .drawer [data-collector-form], .readonly .drawer [data-tag-form], .readonly .drawer .pdf-path, .readonly .drawer label.secondary { display: none !important; }
 .readonly .drawer .flags { pointer-events: none; opacity: .8; }
 .no-external [data-act="open-ext"] { display: none !important; }

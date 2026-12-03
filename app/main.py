@@ -225,6 +225,7 @@ def meta(request: Request):
         "publishers": snap["publishers"],
         "settings": snap["settings"],
         "series": snap["series"],
+        "tags": snap["tags"],
         "release_kinds": db.RELEASE_KINDS,
         "year_min": snap["year_min"],
         "year_max": snap["year_max"],
@@ -296,6 +297,7 @@ def books(
     contents: bool = False,
     setting: Annotated[list[str] | None, Query()] = None,
     series: Annotated[list[str] | None, Query()] = None,
+    tag: Annotated[list[str] | None, Query()] = None,
 ):
     rows = db.list_books(
         editions=_split(edition),
@@ -303,6 +305,7 @@ def books(
         publishers=publisher,
         settings=setting,
         series=series,
+        tags=tag,
         kinds=_split(kinds),
         hide_kinds=_split(hide_kinds),
         year_min=year_min,
@@ -634,13 +637,18 @@ def get_work(work_id: str, request: Request):
 
 
 def work_detail(work_id: str):
+    work_sql = (
+        "SELECT w.*, (SELECT COALESCE(json_group_array(tag), '[]') FROM "
+        "(SELECT tag FROM work_tag WHERE work_id = w.id ORDER BY tag COLLATE NOCASE)) AS _tags_json "
+        "FROM work w WHERE w.id = ?"
+    )
     with db.connect() as conn:
-        w = conn.execute("SELECT * FROM work WHERE id = ?", (work_id,)).fetchone()
+        w = conn.execute(work_sql, (work_id,)).fetchone()
         if w is None:
             redirect = conn.execute("SELECT work_id FROM catalog_work_redirect WHERE old_id=?", (work_id,)).fetchone()
             if redirect:
                 work_id = redirect["work_id"]
-                w = conn.execute("SELECT * FROM work WHERE id=?", (work_id,)).fetchone()
+                w = conn.execute(work_sql, (work_id,)).fetchone()
         if w is None:
             raise HTTPException(404, "Book not found")
         rels = conn.execute(
@@ -702,6 +710,7 @@ def work_detail(work_id: str):
                 for r in series_rows
             ]
     out = dict(w)
+    out["tags"] = json.loads(out.pop("_tags_json", "[]") or "[]")
     out["releases"] = [
         {**_public_release(dict(r)), "bookmarks": bookmarks_by_release.get(r["id"], [])}
         for r in rels
@@ -784,7 +793,19 @@ class ReleaseIn(BaseModel):
     is_primary: bool | None = None
     owned_physical: bool | None = None
     owned_pdf: bool | None = None
+    copy_condition: str | None = Field(default=None, max_length=60)
+    price_paid: str | None = Field(default=None, max_length=40)
+    acquired_from: str | None = Field(default=None, max_length=120)
+    acquired_date: str | None = Field(default=None, max_length=40)
     notes: str | None = None
+
+    @model_validator(mode="after")
+    def clean_collector_fields(self):
+        for name in ("copy_condition", "price_paid", "acquired_from", "acquired_date"):
+            val = getattr(self, name)
+            if val is not None:
+                setattr(self, name, val.strip() or None)
+        return self
 
 
 class WorkUpdate(WorkIn):
@@ -827,12 +848,14 @@ def create_work(body: NewWork):
         )
         conn.execute(
             "INSERT INTO release (id, work_id, release_kind, label, year, publisher, product_code, isbn, "
-            "is_primary, owned_physical, owned_pdf, source) VALUES (?,?,?,?,?,?,?,?,1,?,?,'user')",
+            "is_primary, owned_physical, owned_pdf, copy_condition, price_paid, acquired_from, acquired_date, source) "
+            "VALUES (?,?,?,?,?,?,?,?,1,?,?,?,?,?,?,'user')",
             (
                 f"{wid}--u1", wid, rel.release_kind or "Original", rel.label,
                 rel.year if rel.year is not None else body.first_year,
                 rel.publisher, rel.product_code, rel.isbn,
                 int(bool(rel.owned_physical)), int(bool(rel.owned_pdf)),
+                rel.copy_condition, rel.price_paid, rel.acquired_from, rel.acquired_date,
             ),
         )
     return work_detail(wid)
@@ -895,6 +918,44 @@ def update_work(work_id: str, body: WorkUpdate):
     return work_detail(work_id)
 
 
+def _clean_tag(raw: str) -> str:
+    tag = " ".join(raw.split())
+    if not tag or len(tag) > 40:
+        raise HTTPException(422, "Tag must be between 1 and 40 characters")
+    return tag
+
+
+class TagIn(BaseModel):
+    tag: str = Field(min_length=1, max_length=40)
+
+
+@app.post("/api/works/{work_id}/tags", status_code=201, tags=["Books & Releases"], summary="Add a custom tag to a book")
+def add_work_tag(work_id: str, body: TagIn):
+    tag = _clean_tag(body.tag)
+    with db.connect() as conn:
+        if not conn.execute("SELECT 1 FROM work WHERE id = ?", (work_id,)).fetchone():
+            raise HTTPException(404, "Book not found")
+        existing = conn.execute(
+            "SELECT tag FROM work_tag WHERE work_id = ? AND tag = ? COLLATE NOCASE",
+            (work_id, tag),
+        ).fetchone()
+        if not existing:
+            conn.execute("INSERT INTO work_tag (work_id, tag) VALUES (?, ?)", (work_id, tag))
+    return work_detail(work_id)
+
+
+@app.delete("/api/works/{work_id}/tags", tags=["Books & Releases"], summary="Remove a custom tag from a book")
+def remove_work_tag(work_id: str, tag: str = Query(..., min_length=1, max_length=40)):
+    with db.connect() as conn:
+        if not conn.execute("SELECT 1 FROM work WHERE id = ?", (work_id,)).fetchone():
+            raise HTTPException(404, "Book not found")
+        conn.execute(
+            "DELETE FROM work_tag WHERE work_id = ? AND tag = ? COLLATE NOCASE",
+            (work_id, " ".join(tag.split())),
+        )
+    return work_detail(work_id)
+
+
 class BulkRelease(BaseModel):
     publisher: str | None = None
     owned_physical: bool | None = None
@@ -906,6 +967,8 @@ class BulkIn(BaseModel):
     release_ids: list[str] = []      # the shelf releases that were selected (for owned flags etc.)
     work: WorkIn | None = None
     release: BulkRelease | None = None
+    add_tag: str | None = Field(default=None, max_length=40)
+    remove_tag: str | None = Field(default=None, max_length=40)
 
 
 @app.post("/api/bulk", tags=["Books & Releases"], summary="Apply a bulk edit to multiple books or releases in one transaction")
@@ -913,6 +976,8 @@ def bulk_update(body: BulkIn):
     """Apply the same change to many books at once, all-or-nothing."""
     wf = body.work.model_dump(exclude_unset=True) if body.work else {}
     rf = body.release.model_dump(exclude_unset=True) if body.release else {}
+    add_tag = _clean_tag(body.add_tag) if body.add_tag is not None and body.add_tag.strip() else None
+    remove_tag = _clean_tag(body.remove_tag) if body.remove_tag is not None and body.remove_tag.strip() else None
     wf.pop("title", None)  # titles are never bulk-edited
     _check_enum(wf.get("edition"), db.EDITIONS, "edition")
     _check_enum(wf.get("book_type"), db.BOOK_TYPES, "book type")
@@ -925,7 +990,7 @@ def bulk_update(body: BulkIn):
     for k in ("owned_physical", "owned_pdf"):
         if k in rf:
             rf[k] = int(bool(rf[k]))
-    if not wf and not rf:
+    if not wf and not rf and not add_tag and not remove_tag:
         raise HTTPException(422, "Nothing to change")
     with db.connect() as conn:
         if wf:
@@ -943,7 +1008,21 @@ def bulk_update(body: BulkIn):
             sets = ", ".join(f"{k} = ?" for k in rf) + extra
             for rid in body.release_ids:
                 conn.execute(f"UPDATE release SET {sets} WHERE id = ?", (*rf.values(), rid))
-    return {"works": len(body.work_ids) if wf else 0, "releases": len(body.release_ids) if rf else 0}
+        if add_tag:
+            for wid in body.work_ids:
+                if not conn.execute(
+                    "SELECT 1 FROM work_tag WHERE work_id = ? AND tag = ? COLLATE NOCASE", (wid, add_tag)
+                ).fetchone():
+                    conn.execute("INSERT OR IGNORE INTO work_tag (work_id, tag) VALUES (?, ?)", (wid, add_tag))
+        if remove_tag:
+            for wid in body.work_ids:
+                conn.execute(
+                    "DELETE FROM work_tag WHERE work_id = ? AND tag = ? COLLATE NOCASE", (wid, remove_tag)
+                )
+    return {
+        "works": len(body.work_ids) if (wf or add_tag or remove_tag) else 0,
+        "releases": len(body.release_ids) if rf else 0,
+    }
 
 
 @app.delete("/api/works/{work_id}", status_code=204, tags=["Books & Releases"], summary="Delete a book and record catalog deletion")
@@ -973,11 +1052,13 @@ def create_release(work_id: str, body: ReleaseIn):
         rid = f"{work_id}--u{n}"
         conn.execute(
             "INSERT INTO release (id, work_id, release_kind, label, year, publisher, product_code, isbn, "
-            "is_primary, owned_physical, owned_pdf, notes, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'user')",
+            "is_primary, owned_physical, owned_pdf, copy_condition, price_paid, acquired_from, acquired_date, notes, source) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'user')",
             (
                 rid, work_id, body.release_kind or "Reprint", body.label, body.year, body.publisher,
                 body.product_code, body.isbn, int(bool(body.is_primary)),
-                int(bool(body.owned_physical)), int(bool(body.owned_pdf)), body.notes,
+                int(bool(body.owned_physical)), int(bool(body.owned_pdf)),
+                body.copy_condition, body.price_paid, body.acquired_from, body.acquired_date, body.notes,
             ),
         )
         if body.is_primary:

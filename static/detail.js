@@ -74,6 +74,14 @@ function releaseHTML(r, work, focus) {
     <label class="check"><input type="checkbox" data-flag="owned_physical" ${r.owned_physical ? 'checked' : ''}> Own print copy</label>
     <label class="check"><input type="checkbox" data-flag="owned_pdf" ${r.owned_pdf ? 'checked' : ''}> Own PDF</label>`;
   const meta = [r.year, r.publisher, r.product_code && `Code ${r.product_code}`, r.isbn && `ISBN ${r.isbn}`].filter(Boolean).map(esc).join(' · ');
+  const collectorParts = r.owned_physical
+    ? [
+        r.copy_condition && `Condition: ${r.copy_condition}`,
+        r.price_paid && `Paid: ${r.price_paid}`,
+        r.acquired_from && `From: ${r.acquired_from}`,
+        r.acquired_date && `Acquired: ${r.acquired_date}`,
+      ].filter(Boolean)
+    : [];
   return `<div class="release ${r.is_primary ? 'primary-rel' : ''}" data-release="${esc(r.id)}" ${focus ? 'id="focus-release"' : ''}>
     <div class="mini">${coverHTML(b)}</div>
     <div>
@@ -85,6 +93,14 @@ function releaseHTML(r, work, focus) {
       <div class="rmeta">${meta || '&nbsp;'}</div>
       ${r.notes ? `<div class="rmeta">${esc(r.notes)}</div>` : ''}
       <div class="flags">${flags}</div>
+      ${collectorParts.length ? `<div class="collector-meta rmeta">${collectorParts.map(esc).join(' · ')}</div>` : ''}
+      ${r.owned_physical ? `<div class="collector-form" hidden data-collector-form>
+        <input type="text" name="copy_condition" list="condition-presets" maxlength="60" placeholder="Condition (e.g. Fine)" aria-label="Copy condition" value="${esc(r.copy_condition || '')}">
+        <input type="text" name="price_paid" maxlength="40" placeholder="Price paid (e.g. $25)" aria-label="Price paid" value="${esc(r.price_paid || '')}">
+        <input type="text" name="acquired_from" maxlength="120" placeholder="Acquired from (e.g. LGS, eBay)" aria-label="Acquired from" value="${esc(r.acquired_from || '')}">
+        <input type="text" name="acquired_date" maxlength="40" placeholder="Date (e.g. 2026-05)" aria-label="Acquired date" value="${esc(r.acquired_date || '')}">
+        <button type="button" class="secondary" data-act="save-collector">Save</button>
+      </div>` : ''}
       ${r.pdf_path ? `<div class="pdf-path" title="Linked PDF">📄 ${esc(libraryPath ? r.pdf_path.slice('library:'.length) : r.pdf_path)}</div>` : ''}
       ${r.has_pdf && r.ocr_pages != null ? `<div class="rmeta">OCR: ${r.ocr_pages} of ${r.pdf_page_count} PDF pages</div>` : ''}
       ${r.has_pdf && r.bookmarks?.length ? `<div class="bookmarks" aria-label="PDF page bookmarks">${r.bookmarks.map(bm => `
@@ -102,6 +118,7 @@ function releaseHTML(r, work, focus) {
         <button class="secondary" data-act="save-pdf">Link</button>
       </div>
       <div class="actions">
+        ${r.owned_physical ? `<button class="secondary" data-act="toggle-collector">${collectorParts.length ? 'Edit collector notes' : '+ Collector notes'}</button>` : ''}
         ${r.has_pdf ? `
           <button class="primary" data-act="open-pdf">Open PDF</button>
           <button class="secondary" data-act="open-ext" title="Open in your default PDF app">Open in app</button>
@@ -182,6 +199,22 @@ function renderDrawer(work, focusReleaseId) {
         </dl>
         ${work.description ? `<p class="description">${esc(work.description)}</p>` : ''}
         ${work.notes ? `<p>${esc(work.notes)}</p>` : ''}
+        ${(work.tags?.length || ctx.meta.can_edit) ? `<div class="tags-row" aria-label="Tags">
+          ${(work.tags || []).map(tag => `
+            <span class="tag-chip">
+              <button type="button" class="tag-filter" data-act="filter" data-filter-key="tag" data-filter-val="${esc(tag)}" title="Show all books tagged ${esc(tag)}">#${esc(tag)}</button>
+              <button type="button" class="tag-del" data-act="delete-tag" data-tag="${esc(tag)}" aria-label="Remove tag ${esc(tag)}" title="Remove tag">×</button>
+            </span>`).join('')}
+          <span class="tag-add-form" data-tag-form>
+            <input type="text" name="tag" list="tag-presets" maxlength="40" placeholder="+ Add tag…" aria-label="Add custom tag">
+            <button type="button" class="secondary" data-act="add-tag">Add</button>
+          </span>
+        </div>` : ''}
+        <datalist id="tag-presets">${(ctx.meta.tags || []).map(t => `<option value="${esc(t)}"></option>`).join('')}</datalist>
+        <datalist id="condition-presets">
+          <option value="Mint"></option><option value="Near Mint"></option><option value="Fine"></option>
+          <option value="Very Good"></option><option value="Good"></option><option value="Fair"></option><option value="Poor"></option>
+        </datalist>
         <div class="actions">
           ${storeLink}
           <button class="secondary" data-act="edit-work">Edit book</button>
@@ -212,6 +245,10 @@ function renderDrawer(work, focusReleaseId) {
       e.target.closest('[data-pdf-form]').querySelector('[data-act="save-pdf"]').click();
     } else if (e.key === 'Enter' && e.target.matches('[data-bookmark-form] input')) {
       e.target.closest('[data-bookmark-form]').querySelector('[data-act="save-bookmark"]').click();
+    } else if (e.key === 'Enter' && e.target.matches('[data-collector-form] input')) {
+      e.target.closest('[data-collector-form]').querySelector('[data-act="save-collector"]').click();
+    } else if (e.key === 'Enter' && e.target.matches('[data-tag-form] input')) {
+      e.target.closest('[data-tag-form]').querySelector('[data-act="add-tag"]').click();
     }
   };
 }
@@ -302,6 +339,30 @@ async function handleClick(e, work) {
       }
       case 'delete-bookmark':
         return refresh(work, await api.deleteBookmark(btn.dataset.bookmarkId), 'Bookmark removed');
+      case 'toggle-collector': {
+        const form = relEl.querySelector('[data-collector-form]');
+        form.hidden = !form.hidden;
+        if (!form.hidden) form.querySelector('input[name="copy_condition"]').focus();
+        return;
+      }
+      case 'save-collector': {
+        const form = relEl.querySelector('[data-collector-form]');
+        const body = {
+          copy_condition: form.querySelector('input[name="copy_condition"]').value.trim() || null,
+          price_paid: form.querySelector('input[name="price_paid"]').value.trim() || null,
+          acquired_from: form.querySelector('input[name="acquired_from"]').value.trim() || null,
+          acquired_date: form.querySelector('input[name="acquired_date"]').value.trim() || null,
+        };
+        return refresh(work, await api.updateRelease(rid, body), 'Collector notes saved');
+      }
+      case 'add-tag': {
+        const input = drawer().querySelector('[data-tag-form] input[name="tag"]');
+        const tag = input.value.trim();
+        if (!tag) return ctx.toast('Enter a tag name', true);
+        return refresh(work, await api.addTag(work.id, tag), `Tagged “${tag}”`);
+      }
+      case 'delete-tag':
+        return refresh(work, await api.removeTag(work.id, btn.dataset.tag), 'Tag removed');
       case 'browse-pdf': return pickLibraryPdf(work, rel, btn);
       case 'change-pdf': {
         const form = relEl.querySelector('[data-pdf-form]');
@@ -345,7 +406,10 @@ async function handleChange(e, work) {
   const rid = e.target.closest('[data-release]')?.dataset.release;
   try {
     if (e.target.dataset.flag) {
-      await api.updateRelease(rid, { [e.target.dataset.flag]: e.target.checked });
+      const updated = await api.updateRelease(rid, { [e.target.dataset.flag]: e.target.checked });
+      if (e.target.dataset.flag === 'owned_physical') {
+        renderDrawer(updated);
+      }
       ctx.onChange();
     } else if (e.target.dataset.act === 'upload' && e.target.files[0]) {
       await refresh(work, await api.uploadCover(rid, e.target.files[0]), 'Cover uploaded');

@@ -133,6 +133,13 @@
         <datalist id="series-options"></datalist>
       </details>
 
+      <details class="filter-group" data-filter-group="tag">
+        <summary>Tags <span class="filter-count" data-count-for="tag" hidden></span></summary>
+        <input type="search" class="checklist-filter" data-checklist-filter="tag" placeholder="Filter tags…" aria-label="Filter tags">
+        <button class="link group-clear" data-clear="tag">Clear selection</button>
+        <div id="tag-list" class="checklist"></div>
+      </details>
+
       <details class="filter-group" data-filter-group="publisher">
         <summary>Publisher <span class="filter-count" data-count-for="publisher" hidden></span></summary>
         <input type="search" class="checklist-filter" data-checklist-filter="publisher" placeholder="Filter publishers…" aria-label="Filter publishers">

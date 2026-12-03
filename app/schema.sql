@@ -35,6 +35,10 @@ CREATE TABLE IF NOT EXISTS release (
     cover_source    TEXT,               -- 'pdf' | 'upload' | NULL
     owned_physical  INTEGER NOT NULL DEFAULT 0,
     owned_pdf       INTEGER NOT NULL DEFAULT 0,
+    copy_condition  TEXT,
+    price_paid      TEXT,
+    acquired_from   TEXT,
+    acquired_date   TEXT,
     notes           TEXT,
     source          TEXT NOT NULL DEFAULT 'catalog'
 );
@@ -190,3 +194,11 @@ CREATE TABLE IF NOT EXISTS pdf_bookmark (
 );
 
 CREATE INDEX IF NOT EXISTS idx_pdf_bookmark_release ON pdf_bookmark(release_id, page_number);
+
+CREATE TABLE IF NOT EXISTS work_tag (
+    work_id TEXT NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    tag     TEXT NOT NULL,
+    PRIMARY KEY (work_id, tag)
+);
+
+CREATE INDEX IF NOT EXISTS idx_work_tag_tag ON work_tag(tag COLLATE NOCASE);

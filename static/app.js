@@ -36,7 +36,7 @@ if (savedTheme === 'light' || savedTheme === 'dark') {
 
 const DEFAULTS = {
   page: 'collection', view: 'shelf', sort: 'year', desc: true, grouped: true, all: false, contents: false,
-  hide: [], edition: [], type: [], setting: [], series: [], publisher: [], ymin: '', ymax: '', lmin: '', lmax: '', pmin: '', pmax: '', owned: false, not_physically_owned: false, pdf: false, no_pdf: false, pdf_for_sale: false, q: '', book: '',
+  hide: [], edition: [], type: [], setting: [], series: [], tag: [], publisher: [], ymin: '', ymax: '', lmin: '', lmax: '', pmin: '', pmax: '', owned: false, not_physically_owned: false, pdf: false, no_pdf: false, pdf_for_sale: false, q: '', book: '',
 };
 let state = { ...DEFAULTS };
 let meta = null;
@@ -79,6 +79,7 @@ function readHash() {
   s.type = list('type');
   s.setting = p.getAll('setting');
   s.series = p.getAll('series');
+  s.tag = p.getAll('tag');
   s.publisher = p.getAll('publisher');
   s.ymin = p.get('ymin') || '';
   s.ymax = p.get('ymax') || '';
@@ -97,7 +98,7 @@ function writeHash() {
     const d = DEFAULTS[k];
     if (Array.isArray(v)) {
       // Free-text names may contain pipes; repeated parameters also preserve blanks.
-      if (k === 'publisher' || k === 'setting' || k === 'series') v.forEach(value => p.append(k, value));
+      if (k === 'publisher' || k === 'setting' || k === 'series' || k === 'tag') v.forEach(value => p.append(k, value));
       else if (v.length) p.set(k, v.join('|'));
     }
     else if (typeof v === 'boolean') { if (v !== d) p.set(k, v ? '1' : '0'); }
@@ -151,6 +152,7 @@ function buildCatalogChecklist(key, names, blankLabel) {
 function buildCatalogChecklists() {
   buildCatalogChecklist('setting', meta.settings, 'No setting set');
   buildCatalogChecklist('publisher', meta.publishers, 'None');
+  if ($('#tag-list')) buildCatalogChecklist('tag', meta.tags, null);
   const seriesChoices = [...new Set([...(meta.series || []), ...state.series])]
     .filter(Boolean).sort((a, b) => a.localeCompare(b));
   $('#series-options').innerHTML = seriesChoices.map(name => `<option value="${esc(name)}"></option>`).join('');
@@ -197,6 +199,7 @@ function renderActiveFilters() {
   state.type.forEach(v => chips.push(chip(v, 'type', v)));
   state.setting.forEach(v => chips.push(chip(`Setting: ${v || 'No setting set'}`, 'setting', v)));
   state.series.forEach(v => chips.push(chip(`Series: ${v}`, 'series', v)));
+  state.tag.forEach(v => chips.push(chip(`Tag: ${v}`, 'tag', v)));
   state.publisher.forEach(v => chips.push(chip(`Publisher: ${v || 'None'}`, 'publisher', v)));
   $$('[data-hide]:checked').forEach(c => {
     const text = c.closest('label')?.textContent.trim();
@@ -897,6 +900,7 @@ function queryParams() {
   const params = new URLSearchParams(p);
   state.setting.forEach(setting => params.append('setting', setting));
   state.series.forEach(series => params.append('series', series));
+  state.tag.forEach(tag => params.append('tag', tag));
   state.publisher.forEach(publisher => params.append('publisher', publisher));
   return params;
 }
@@ -911,7 +915,7 @@ function exportUrl() {
 
 async function reloadCollection() {
   try {
-    meta = await api.meta();
+    Object.assign(meta, await api.meta());
     buildCatalogChecklists();
     syncControls();
   } catch (e) {
