@@ -2,6 +2,12 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.6.0] - 2026-12-03
+
+### Changed
+- **Faster in-browser PDF display:** Excluded PDF responses from GZip compression so browsers receive `Content-Length` and `Accept-Ranges: bytes` for immediate byte-range streaming instead of waiting for full-file compression and download.
+- **PDF caching and streaming:** Added `304 Not Modified` (`ETag` / `Last-Modified`) revalidation, `HEAD` support, 512 KiB streaming chunks, pure ASGI security middleware (removing per-chunk streaming overhead), `Cache-Control: private, no-cache, no-transform`, `X-Accel-Buffering: no`, and `noopener` PDF tabs.
+
 ## [2.5.1] - 2026-12-03
 
 ### Changed
