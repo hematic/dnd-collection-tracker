@@ -2,6 +2,13 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.6.3] - 2026-12-04
+
+### Changed
+- Served versioned static assets (?v=<stamp>) with immutable Cache-Control headers and cached the static asset stamp with a short TTL to avoid per-request directory scans.
+- Tuned SQLite connections with PRAGMA temp_store=MEMORY, cache_size=-16000, synchronous=NORMAL (with WAL), and PRAGMA optimize after catalog seeding.
+- Hardened HTTP responses and inputs: added Permissions-Policy header, defaulted /api/* to Cache-Control: private, no-cache (/api/pdf-library to private, no-store), hid Uvicorn's Server header, and bounded editor work/release/bulk payload sizes.
+
 ## [2.6.2] - 2026-12-04
 
 ### Changed
