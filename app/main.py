@@ -1325,15 +1325,23 @@ def _safe_pdf_stat(p: Path, *, follow_symlinks: bool) -> os.stat_result | None:
     resolved = os.path.realpath(abs_path) if follow_symlinks else os.path.normpath(abs_path)
     if settings.PDF_ROOT:
         allowed_roots = [os.path.expanduser(settings.PDF_ROOT), *(dst for _, dst in settings.PDF_MAP)]
-        bases = [
-            os.path.realpath(os.path.abspath(root)) if follow_symlinks else os.path.normpath(os.path.abspath(root))
-            for root in allowed_roots
-        ]
-        if not any(resolved == base or resolved.startswith(base.rstrip(os.sep) + os.sep) for base in bases):
-            raise HTTPException(422, "Select a valid PDF inside the configured library")
+        for root in allowed_roots:
+            abs_root = os.path.abspath(root)
+            base = os.path.realpath(abs_root) if follow_symlinks else os.path.normpath(abs_root)
+            prefix = base if base.endswith(os.sep) else base + os.sep
+            if resolved.startswith(prefix):
+                try:
+                    file_stat = os.stat(resolved)
+                except OSError:
+                    return None
+                return file_stat if stat.S_ISREG(file_stat.st_mode) else None
+        raise HTTPException(422, "Select a valid PDF inside the configured library")
+    if os.name != "nt":
+        if not resolved.startswith(os.sep):
+            raise HTTPException(422, "Select a valid PDF file")
     else:
-        anchor = os.path.abspath(os.sep)
-        if not resolved.startswith(anchor) and not Path(resolved).is_absolute():
+        anchor = Path(resolved).anchor
+        if not anchor or not resolved.startswith(anchor):
             raise HTTPException(422, "Select a valid PDF file")
     try:
         file_stat = os.stat(resolved)
