@@ -55,6 +55,12 @@ class ReseedingTests(unittest.TestCase):
         with db.connect() as conn:
             return [dict(row) for row in conn.execute(sql, params)]
 
+    def dump(self, conn):
+        return [
+            stmt for stmt in conn.iterdump()
+            if stmt != 'ANALYZE "sqlite_master";' and not stmt.startswith('INSERT INTO "sqlite_stat1"')
+        ]
+
     def assert_primary(self, release_id):
         rows = self.rows("SELECT id FROM release WHERE work_id = 'book' AND is_primary = 1")
         self.assertEqual(rows, [{"id": release_id}])
@@ -239,10 +245,10 @@ class ReseedingTests(unittest.TestCase):
             self.assertEqual({row["id"] for row in self.rows("SELECT id FROM release WHERE work_id='reviewed'")},
                              {"reviewed--orig", "reviewed--later"})
             with db.connect() as conn:
-                before = list(conn.iterdump())
+                before = self.dump(conn)
             main._startup()
             with db.connect() as conn:
-                self.assertEqual(list(conn.iterdump()), before)
+                self.assertEqual(self.dump(conn), before)
             self.catalog["works"][-1]["releases"].append({"key": "new", "kind": "Reprint", "year": 1985})
             self.catalog["works"].append({
                 "id": "future", "title": "Future book", "edition": "Basic",
@@ -289,19 +295,13 @@ class ReseedingTests(unittest.TestCase):
             conn.execute("INSERT INTO catalog_copy_repair VALUES ('copy','fixture.db','{\"retired_work\":{}}','before')")
             conn.execute("INSERT INTO catalog_work_redirect VALUES ('retired-book','book')")
             conn.execute("INSERT INTO catalog_deletion VALUES ('work','retired-book')")
-        def dump(conn):
-            return [
-                stmt for stmt in conn.iterdump()
-                if stmt != 'ANALYZE "sqlite_master";' and not stmt.startswith('INSERT INTO "sqlite_stat1"')
-            ]
-
         with db.connect(read_only=True) as conn:
-            before = dump(conn)
+            before = self.dump(conn)
         with patch.object(seed, "CATALOG", self.catalog_path):
             main._startup()
             main._startup()
         with db.connect(read_only=True) as conn:
-            self.assertEqual(dump(conn), before)
+            self.assertEqual(self.dump(conn), before)
         self.assertEqual(main.work_detail("retired-book")["id"], "book")
         self.assertEqual((pdf.read_bytes(), cover.read_bytes(), backup.read_bytes()),
                          (b"PRIVATE-PDF", b"PRIVATE-COVER", b"PRIVATE-EXISTING-BACKUP"))
@@ -422,13 +422,13 @@ class ReseedingTests(unittest.TestCase):
             self.assertEqual(len(db.list_books(show_contents=True)), 1344)
             self.assertEqual(self.rows("SELECT COUNT(*) AS n FROM release"), [{"n": 1478}])
             with db.connect(read_only=True) as conn:
-                before = list(conn.iterdump())
+                before = self.dump(conn)
                 for table in ("catalog_work_mapping", "catalog_release_mapping", "catalog_metadata_repair",
                               "catalog_copy_repair", "catalog_work_redirect"):
                     self.assertIsNone(conn.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone())
             main._startup()
             with db.connect(read_only=True) as conn:
-                self.assertEqual(list(conn.iterdump()), before)
+                self.assertEqual(self.dump(conn), before)
 
     def test_failed_fresh_seed_rolls_back_completely_and_can_retry_the_full_catalog(self):
         reviewed = {"id": "reviewed", "title": "Reviewed", "edition": "Basic",
