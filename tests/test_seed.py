@@ -289,13 +289,19 @@ class ReseedingTests(unittest.TestCase):
             conn.execute("INSERT INTO catalog_copy_repair VALUES ('copy','fixture.db','{\"retired_work\":{}}','before')")
             conn.execute("INSERT INTO catalog_work_redirect VALUES ('retired-book','book')")
             conn.execute("INSERT INTO catalog_deletion VALUES ('work','retired-book')")
+        def dump(conn):
+            return [
+                stmt for stmt in conn.iterdump()
+                if stmt != 'ANALYZE "sqlite_master";' and not stmt.startswith('INSERT INTO "sqlite_stat1"')
+            ]
+
         with db.connect(read_only=True) as conn:
-            before = list(conn.iterdump())
+            before = dump(conn)
         with patch.object(seed, "CATALOG", self.catalog_path):
             main._startup()
             main._startup()
         with db.connect(read_only=True) as conn:
-            self.assertEqual(list(conn.iterdump()), before)
+            self.assertEqual(dump(conn), before)
         self.assertEqual(main.work_detail("retired-book")["id"], "book")
         self.assertEqual((pdf.read_bytes(), cover.read_bytes(), backup.read_bytes()),
                          (b"PRIVATE-PDF", b"PRIVATE-COVER", b"PRIVATE-EXISTING-BACKUP"))

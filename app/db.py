@@ -73,6 +73,10 @@ def connect(*, read_only: bool = False) -> Iterator[sqlite3.Connection]:
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA busy_timeout = 15000")
         conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute("PRAGMA temp_store = MEMORY")
+        conn.execute("PRAGMA cache_size = -16000")
+        if not read_only:
+            conn.execute("PRAGMA synchronous = NORMAL")
         with conn:
             yield conn
     finally:

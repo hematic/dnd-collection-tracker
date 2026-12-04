@@ -610,6 +610,34 @@ class DatabaseOptimizationTests(unittest.TestCase):
         self.assertEqual(imports["./detail.js"], f"./detail.js?v={version}")
         self.assertLess(html.index("importmap"), html.index('type="module"'))
 
+    def test_static_assets_cache_immutably_only_when_version_matches(self):
+        static = main.NoCacheStatic(directory=main.STATIC_DIR, html=True)
+        version = main._asset_version()
+        css = main.STATIC_DIR / "styles.css"
+        st = css.stat()
+
+        def cache_control(query: bytes) -> str:
+            resp = static.file_response(
+                str(css),
+                st,
+                {"type": "http", "method": "GET", "path": "/styles.css", "query_string": query, "headers": []},
+            )
+            return resp.headers["Cache-Control"]
+
+        self.assertEqual(cache_control(f"v={version}".encode()), "public, max-age=31536000, immutable")
+        self.assertEqual(cache_control(b""), "no-cache")
+        self.assertEqual(cache_control(b"v=stale"), "no-cache")
+
+    def test_input_models_enforce_upper_bounds(self):
+        from pydantic import ValidationError
+
+        with self.assertRaises(ValidationError):
+            main.WorkIn(notes="x" * 20001)
+        with self.assertRaises(ValidationError):
+            main.ReleaseIn(year=1800)
+        with self.assertRaises(ValidationError):
+            main.BulkIn(work_ids=[f"w{i}" for i in range(5001)])
+
     def test_guard_blocks_cross_site_mutations_and_sets_security_headers(self):
         def make_request(method: str, headers: dict[str, str]):
             raw_headers = [(k.lower().encode(), v.encode()) for k, v in headers.items()]
@@ -642,7 +670,21 @@ class DatabaseOptimizationTests(unittest.TestCase):
         self.assertEqual(same_origin.headers["X-Content-Type-Options"], "nosniff")
         self.assertEqual(same_origin.headers["Referrer-Policy"], "same-origin")
         self.assertEqual(same_origin.headers["X-Frame-Options"], "SAMEORIGIN")
+        self.assertEqual(
+            same_origin.headers["Permissions-Policy"],
+            "camera=(), microphone=(), geolocation=()",
+        )
+        self.assertEqual(same_origin.headers["Cache-Control"], "private, no-cache")
         self.assertIn("default-src 'self'", same_origin.headers["Content-Security-Policy"])
+
+        library_resp = asyncio.run(main._read_only_guard(
+            Request({
+                "type": "http", "method": "GET", "path": "/api/pdf-library",
+                "headers": [], "client": ("127.0.0.1", 12345),
+            }),
+            ok,
+        ))
+        self.assertEqual(library_resp.headers["Cache-Control"], "private, no-store")
 
         index_resp = main.index()
         self.assertIn("script-src 'self' 'sha256-", index_resp.headers["Content-Security-Policy"])

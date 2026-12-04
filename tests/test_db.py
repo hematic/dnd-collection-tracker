@@ -73,6 +73,15 @@ class ConnectionTests(unittest.TestCase):
                     self.fail("A connection with failed configuration must not be used")
         self.assert_closed(conn)
 
+    def test_connection_sets_performance_pragmas(self):
+        with db.connect() as conn:
+            self.assertEqual(conn.execute("PRAGMA temp_store").fetchone()[0], 2)
+            self.assertEqual(conn.execute("PRAGMA cache_size").fetchone()[0], -16000)
+            self.assertEqual(conn.execute("PRAGMA synchronous").fetchone()[0], 1)
+        with db.connect(read_only=True) as conn:
+            self.assertEqual(conn.execute("PRAGMA temp_store").fetchone()[0], 2)
+            self.assertEqual(conn.execute("PRAGMA cache_size").fetchone()[0], -16000)
+
 
 class PublisherTests(unittest.TestCase):
     def setUp(self):

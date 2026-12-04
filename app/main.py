@@ -10,6 +10,7 @@ import os
 import re
 import sqlite3
 import stat
+import time
 from collections.abc import Callable
 from datetime import date
 from email.utils import parsedate
@@ -17,7 +18,7 @@ from io import StringIO
 from itertools import groupby
 from pathlib import Path
 from typing import Annotated, Literal
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
@@ -113,6 +114,7 @@ def _apply_security_headers(path: str, headers: MutableHeaders) -> None:
     headers.setdefault("X-Content-Type-Options", "nosniff")
     headers.setdefault("Referrer-Policy", "same-origin")
     headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     if path in ("/docs", "/redoc"):
         headers.setdefault(
             "Content-Security-Policy",
@@ -133,6 +135,10 @@ def _apply_security_headers(path: str, headers: MutableHeaders) -> None:
         headers["Cache-Control"] = (
             "private, no-store, no-transform" if path == "/api/pdf-import/file" else "private, no-store"
         )
+    elif path == "/api/pdf-library":
+        headers["Cache-Control"] = "private, no-store"
+    elif path.startswith("/api/") and path != "/api/docs":
+        headers.setdefault("Cache-Control", "private, no-cache")
 
 
 class _SecurityGuardMiddleware:
@@ -826,20 +832,20 @@ def _check_parent(conn, work_id: str | None, parent_id: str | None) -> None:
 # ---------------------------------------------------------------- write API
 
 class WorkIn(BaseModel):
-    title: str | None = None
-    edition: str | None = None
-    book_type: str | None = None
-    first_year: int | None = None
-    setting: str | None = None
-    module: str | None = None
+    title: str | None = Field(default=None, max_length=300)
+    edition: str | None = Field(default=None, max_length=60)
+    book_type: str | None = Field(default=None, max_length=60)
+    first_year: int | None = Field(default=None, ge=1900, le=2100)
+    setting: str | None = Field(default=None, max_length=120)
+    module: str | None = Field(default=None, max_length=60)
     level_min: int | None = Field(default=None, ge=0, le=50)
     level_max: int | None = Field(default=None, ge=0, le=50)
-    series: str | None = None
+    series: str | None = Field(default=None, max_length=200)
     series_order: int | None = Field(default=None, ge=1, le=999)
     page_count: int | None = Field(default=None, ge=1, le=99999)
     store_url: str | None = Field(default=None, max_length=500)
-    notes: str | None = None
-    parent_id: str | None = None
+    notes: str | None = Field(default=None, max_length=20000)
+    parent_id: str | None = Field(default=None, max_length=256)
 
     @model_validator(mode="after")
     def check_levels(self):
@@ -861,12 +867,12 @@ class WorkIn(BaseModel):
 
 
 class ReleaseIn(BaseModel):
-    release_kind: str | None = None
-    label: str | None = None
-    year: int | None = None
-    publisher: str | None = None
-    product_code: str | None = None
-    isbn: str | None = None
+    release_kind: str | None = Field(default=None, max_length=60)
+    label: str | None = Field(default=None, max_length=200)
+    year: int | None = Field(default=None, ge=1900, le=2100)
+    publisher: str | None = Field(default=None, max_length=120)
+    product_code: str | None = Field(default=None, max_length=80)
+    isbn: str | None = Field(default=None, max_length=40)
     is_primary: bool | None = None
     owned_physical: bool | None = None
     owned_pdf: bool | None = None
@@ -874,7 +880,7 @@ class ReleaseIn(BaseModel):
     price_paid: str | None = Field(default=None, max_length=40)
     acquired_from: str | None = Field(default=None, max_length=120)
     acquired_date: str | None = Field(default=None, max_length=40)
-    notes: str | None = None
+    notes: str | None = Field(default=None, max_length=20000)
 
     @model_validator(mode="after")
     def clean_collector_fields(self):
@@ -891,9 +897,9 @@ class WorkUpdate(WorkIn):
 
 
 class NewWork(WorkIn):
-    title: str
-    edition: str
-    book_type: str
+    title: str = Field(max_length=300)
+    edition: str = Field(max_length=60)
+    book_type: str = Field(max_length=60)
     release: ReleaseIn | None = None
 
 
@@ -1033,15 +1039,18 @@ def remove_work_tag(work_id: str, tag: str = Query(..., min_length=1, max_length
     return work_detail(work_id)
 
 
+EntityId = Annotated[str, Field(min_length=1, max_length=256)]
+
+
 class BulkRelease(BaseModel):
-    publisher: str | None = None
+    publisher: str | None = Field(default=None, max_length=120)
     owned_physical: bool | None = None
     owned_pdf: bool | None = None
 
 
 class BulkIn(BaseModel):
-    work_ids: list[str] = []
-    release_ids: list[str] = []      # the shelf releases that were selected (for owned flags etc.)
+    work_ids: list[EntityId] = Field(default_factory=list, max_length=5000)
+    release_ids: list[EntityId] = Field(default_factory=list, max_length=5000)  # the shelf releases that were selected (for owned flags etc.)
     work: WorkIn | None = None
     release: BulkRelease | None = None
     add_tag: str | None = Field(default=None, max_length=40)
@@ -1702,20 +1711,31 @@ def serve_cover(name: str):
 
 
 class NoCacheStatic(StaticFiles):
-    """Make the browser revalidate the app's HTML/JS/CSS every load, so updates show up
-    without a hard refresh (ES module imports otherwise get served stale from cache)."""
+    """Revalidate unversioned HTML/JS/CSS on every load, but cache versioned asset URLs
+    immutably when ``?v=`` matches the current asset stamp."""
 
     def file_response(self, *args, **kwargs):
         resp = super().file_response(*args, **kwargs)
-        resp.headers["Cache-Control"] = "no-cache"
+        scope = kwargs.get("scope") or (args[2] if len(args) > 2 else None)
+        query = parse_qs(scope.get("query_string", b"").decode("latin-1")) if scope else {}
+        if query.get("v") == [_asset_version()]:
+            resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            resp.headers["Cache-Control"] = "no-cache"
         return resp
 
 
 _INDEX_CACHE_KEY: str | None = None
 _INDEX_CACHE_VALUE: tuple[str, str] | None = None
+_STATIC_STAMP_TTL = 2.0
+_STATIC_STAMP_CACHE: tuple[float, tuple[str, list[str]]] | None = None
 
 
 def _static_stamp() -> tuple[str, list[str]]:
+    global _STATIC_STAMP_CACHE
+    now = time.monotonic()
+    if _STATIC_STAMP_CACHE is not None and now - _STATIC_STAMP_CACHE[0] < _STATIC_STAMP_TTL:
+        return _STATIC_STAMP_CACHE[1]
     assets: list[tuple[str, int, int]] = []
     js_files: list[str] = []
     with os.scandir(STATIC_DIR) as it:
@@ -1729,7 +1749,9 @@ def _static_stamp() -> tuple[str, list[str]]:
     assets.sort()
     js_files.sort()
     stamp = "|".join(f"{name}:{mtime}:{size}" for name, mtime, size in assets)
-    return hashlib.sha256(f"{APP_VERSION}|{stamp}".encode()).hexdigest()[:12], js_files
+    result = (hashlib.sha256(f"{APP_VERSION}|{stamp}".encode()).hexdigest()[:12], js_files)
+    _STATIC_STAMP_CACHE = (now, result)
+    return result
 
 
 def _asset_version() -> str:

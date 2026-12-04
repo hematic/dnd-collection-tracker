@@ -269,6 +269,7 @@ def seed_catalog(conn: sqlite3.Connection, catalog_works: list[dict], *,
                     r,
                 )
             n_rel += 1
+    conn.execute("PRAGMA optimize")
     return n_work, n_rel
 
 
