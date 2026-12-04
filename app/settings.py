@@ -74,11 +74,13 @@ def _inside(path: str | Path, roots: list[str], *, follow_symlinks: bool = True)
     """``path`` with ".." (and, by default, symlinks) resolved, if that lies inside one of
     ``roots``. Without following symlinks, a library may link to files elsewhere on the
     server through symlinks its owner created, while a typed "../" still can't escape."""
-    normalize = os.path.realpath if follow_symlinks else os.path.normpath
-    real = normalize(os.path.abspath(path))
+    abs_path = os.path.abspath(path)
+    real = os.path.realpath(abs_path) if follow_symlinks else os.path.normpath(abs_path)
     for root in roots:
-        base = normalize(os.path.abspath(root))
-        if real == base or real.startswith(base.rstrip(os.sep) + os.sep):
+        abs_root = os.path.abspath(root)
+        base = os.path.realpath(abs_root) if follow_symlinks else os.path.normpath(abs_root)
+        prefix = base if base.endswith(os.sep) else base + os.sep
+        if real == base or real.startswith(prefix):
             return Path(real)
     return None
 

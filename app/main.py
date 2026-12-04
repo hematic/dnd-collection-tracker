@@ -1319,6 +1319,29 @@ def link_pdf(release_id: str, body: PdfIn):
     return out
 
 
+def _safe_pdf_stat(p: Path, *, follow_symlinks: bool) -> os.stat_result | None:
+    """Stat a validated PDF path, enforcing library containment when PDF_ROOT is configured."""
+    abs_path = os.path.abspath(str(p))
+    resolved = os.path.realpath(abs_path) if follow_symlinks else os.path.normpath(abs_path)
+    if settings.PDF_ROOT:
+        allowed_roots = [os.path.expanduser(settings.PDF_ROOT), *(dst for _, dst in settings.PDF_MAP)]
+        bases = [
+            os.path.realpath(os.path.abspath(root)) if follow_symlinks else os.path.normpath(os.path.abspath(root))
+            for root in allowed_roots
+        ]
+        if not any(resolved == base or resolved.startswith(base.rstrip(os.sep) + os.sep) for base in bases):
+            raise HTTPException(422, "Select a valid PDF inside the configured library")
+    else:
+        anchor = os.path.abspath(os.sep)
+        if not resolved.startswith(anchor) and not Path(resolved).is_absolute():
+            raise HTTPException(422, "Select a valid PDF file")
+    try:
+        file_stat = os.stat(resolved)
+    except OSError:
+        return None
+    return file_stat if stat.S_ISREG(file_stat.st_mode) else None
+
+
 def _set_release_pdf(
     release_id: str, raw: str, *, validate: Callable[[sqlite3.Connection, bool], None] | None = None,
 ) -> tuple[str, str | None]:
@@ -1338,15 +1361,12 @@ def _set_release_pdf(
             raise HTTPException(422, "Select a valid PDF inside the configured library")
         if p.suffix.lower() != ".pdf":
             raise HTTPException(422, "That file is not a .pdf")
-        if not p.is_file():
+        file_stat = _safe_pdf_stat(p, follow_symlinks=raw.startswith(settings.LIBRARY_PREFIX))
+        if file_stat is None:
             detail = "PDF library file is missing or unreadable" if raw.startswith(settings.LIBRARY_PREFIX) else (
                 f"File not found: {raw}" + (f" (looked in {p})" if str(p) != raw else "")
             )
             raise HTTPException(422, detail)
-        try:
-            file_stat = p.stat()
-        except OSError:
-            file_stat = None
         # The same file under a new name (a library reorganization) keeps its cover.
         moved = _same_file(index, file_stat) and rel["cover_path"]
         if rel["cover_source"] != "upload" and not moved:
@@ -1464,6 +1484,35 @@ def decide_pdf_import(_: ImportAccess, body: ImportDecision):
     return Response(status_code=204)
 
 
+_SAFE_IMPORT_ERRORS: tuple[str, ...] = (
+    "Library folder is missing or unreadable.",
+    "Select a folder inside the configured PDF library.",
+    "The scan changed. Refresh the review list and try again.",
+    "File is no longer in the review list.",
+    "Choose a printing that does not already have a linked PDF.",
+    "Another file is already assigned to that printing.",
+    "PDF is missing or unreadable. Rescan the library.",
+    "PDF changed since the scan. Rescan the library before using it.",
+    "Restore the ignored file before linking it.",
+    "The selected printing is missing or already has a PDF.",
+    "Review this match and choose a printing before linking it.",
+    "Another file was manually assigned to this printing.",
+    "This PDF is already linked to a printing.",
+    "Release not found",
+    "Select a valid PDF inside the configured library",
+    "That file is not a .pdf",
+    "PDF library file is missing or unreadable",
+)
+
+
+def _safe_import_error(message: object) -> str:
+    if isinstance(message, str):
+        for allowed in _SAFE_IMPORT_ERRORS:
+            if message == allowed:
+                return allowed
+    return "Could not link PDF."
+
+
 @app.post("/api/pdf-import/link", tags=["PDF Library Import"], summary="Link approved PDF matches to their releases")
 def link_pdf_import(_: ImportAccess, body: ImportLinks):
     results = []
@@ -1475,9 +1524,9 @@ def link_pdf_import(_: ImportAccess, body: ImportLinks):
         try:
             _, warning = _set_release_pdf(item.release_id, settings.LIBRARY_PREFIX + item.path, validate=validate)
         except pdf_import.ImportErrorState as exc:
-            results.append({"path": item.path, "error": str(exc)})
+            results.append({"path": item.path, "error": _safe_import_error(str(exc))})
         except HTTPException as exc:
-            results.append({"path": item.path, "error": exc.detail})
+            results.append({"path": item.path, "error": _safe_import_error(exc.detail)})
         else:
             results.append({"path": item.path, "linked": True, "warning": warning})
     return {"results": results}

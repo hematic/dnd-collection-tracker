@@ -94,11 +94,14 @@ _COVER_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".preview.jpg", ".preview.p
 def _clear_existing(release_id: str) -> None:
     """Delete this release's cover and its cached previews in O(1)."""
     safe = _safe_name(release_id)
+    root = os.path.realpath(db.COVERS_DIR)
     removed = False
     for suffix in _COVER_SUFFIXES:
-        target = db.COVERS_DIR / f"{safe}{suffix}"
+        candidate = os.path.realpath(os.path.join(root, f"{safe}{suffix}"))
+        if not candidate.startswith(root + os.sep):
+            continue
         try:
-            target.unlink()
+            os.unlink(candidate)
             removed = True
         except FileNotFoundError:
             pass
