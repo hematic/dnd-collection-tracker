@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.6.1] - 2026-12-04
+
+### Changed
+- Hardened cover deletion, PDF path validation, and PDF import error responses to resolve CodeQL path-injection and exception-exposure alerts.
+
 ## [2.6.0] - 2026-12-03
 
 ### Changed
