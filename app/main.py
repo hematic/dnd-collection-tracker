@@ -12,6 +12,7 @@ import sqlite3
 import stat
 from collections.abc import Callable
 from datetime import date
+from email.utils import parsedate
 from io import StringIO
 from itertools import groupby
 from pathlib import Path
@@ -24,6 +25,10 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
+from starlette.datastructures import Headers, MutableHeaders
+from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES
+from starlette.staticfiles import NotModifiedResponse
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import backup, covers, db, pdf_import, pdf_indexer, seed, settings
 from .version import APP_VERSION
@@ -68,7 +73,13 @@ app = FastAPI(
     description=API_DESCRIPTION,
     openapi_tags=OPENAPI_TAGS,
 )
-app.add_middleware(GZipMiddleware, minimum_size=1000)
+# Exclude PDFs from gzip: compressing large binary PDFs burns CPU on the event loop,
+# strips Content-Length, and disables browser HTTP byte-range streaming.
+app.add_middleware(
+    GZipMiddleware,
+    minimum_size=1000,
+    exclude_content_types=(*DEFAULT_EXCLUDED_CONTENT_TYPES, "application/pdf"),
+)
 
 
 def _is_cross_site(request: Request) -> bool:
@@ -87,9 +98,7 @@ def _is_cross_site(request: Request) -> bool:
     return False
 
 
-@app.middleware("http")
-async def _read_only_guard(request: Request, call_next):
-    """Only DND_TRACKER_ADMINS may change anything; everyone else can browse and read PDFs."""
+def _guard_rejection(request: Request) -> JSONResponse | None:
     if not settings.allowed_client(request):
         return JSONResponse({"detail": "Open this app through its public address (behind the login)."}, status_code=403)
     if request.method not in ("GET", "HEAD", "OPTIONS"):
@@ -97,12 +106,15 @@ async def _read_only_guard(request: Request, call_next):
             return JSONResponse({"detail": "You have read-only access to this collection."}, status_code=403)
         if _is_cross_site(request):
             return JSONResponse({"detail": "Cross-site state-changing requests are not allowed."}, status_code=403)
-    response = await call_next(request)
-    response.headers.setdefault("X-Content-Type-Options", "nosniff")
-    response.headers.setdefault("Referrer-Policy", "same-origin")
-    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
-    if request.url.path in ("/docs", "/redoc"):
-        response.headers.setdefault(
+    return None
+
+
+def _apply_security_headers(path: str, headers: MutableHeaders) -> None:
+    headers.setdefault("X-Content-Type-Options", "nosniff")
+    headers.setdefault("Referrer-Policy", "same-origin")
+    headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    if path in ("/docs", "/redoc"):
+        headers.setdefault(
             "Content-Security-Policy",
             "default-src 'self'; "
             "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
@@ -112,13 +124,57 @@ async def _read_only_guard(request: Request, call_next):
             "connect-src 'self'; "
             "object-src 'none'; base-uri 'none'; frame-ancestors 'self'",
         )
-    elif request.url.path != "/api/docs":
-        response.headers.setdefault(
+    elif path != "/api/docs":
+        headers.setdefault(
             "Content-Security-Policy",
             "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'",
         )
-    if request.url.path.startswith("/api/pdf-import"):
-        response.headers["Cache-Control"] = "private, no-store"
+    if path.startswith("/api/pdf-import"):
+        headers["Cache-Control"] = (
+            "private, no-store, no-transform" if path == "/api/pdf-import/file" else "private, no-store"
+        )
+
+
+class _SecurityGuardMiddleware:
+    """Only DND_TRACKER_ADMINS may change anything; everyone else can browse and read PDFs.
+
+    Implemented as pure ASGI middleware rather than BaseHTTPMiddleware to avoid
+    per-chunk stream-pumping overhead when serving large PDFs.
+    """
+
+    def __init__(self, asgi_app: ASGIApp) -> None:
+        self.app = asgi_app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        request = Request(scope)
+        rejection = _guard_rejection(request)
+        if rejection is not None:
+            await rejection(scope, receive, send)
+            return
+        path = scope.get("path", "")
+
+        async def send_with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                message.setdefault("headers", [])
+                _apply_security_headers(path, MutableHeaders(raw=message["headers"]))
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
+app.add_middleware(_SecurityGuardMiddleware)
+
+
+async def _read_only_guard(request: Request, call_next):
+    """Callable guard helper shared with unit tests."""
+    rejection = _guard_rejection(request)
+    if rejection is not None:
+        return rejection
+    response = await call_next(request)
+    _apply_security_headers(request.url.path, response.headers)
     return response
 
 
@@ -1444,19 +1500,69 @@ def preview_pdf_import(_: ImportAccess, path: str):
         raise HTTPException(422, "First page could not be previewed") from exc
 
 
+def _is_not_modified(response_headers: Headers, request_headers: Headers) -> bool:
+    if if_none_match := request_headers.get("if-none-match"):
+        if if_none_match.strip() == "*":
+            return True
+        etag = response_headers.get("etag")
+        if etag is not None:
+            return etag in [tag.strip().removeprefix("W/") for tag in if_none_match.split(",")]
+        return False
+    try:
+        if_modified_since = parsedate(request_headers["if-modified-since"])
+        last_modified = parsedate(response_headers["last-modified"])
+        return if_modified_since is not None and last_modified is not None and if_modified_since >= last_modified
+    except KeyError:
+        return False
+
+
+class _PdfFileResponse(FileResponse):
+    """FileResponse tuned for large PDFs: larger read chunks and 304 ETag/Last-Modified support."""
+
+    chunk_size = 512 * 1024  # 512 KiB vs Starlette's 64 KiB default
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["method"] in ("GET", "HEAD"):
+            request_headers = Headers(scope=scope)
+            if "range" not in request_headers and _is_not_modified(self.headers, request_headers):
+                await NotModifiedResponse(self.headers)(scope, receive, send)
+                return
+        await super().__call__(scope, receive, send)
+
+
+def _pdf_response(
+    path: Path,
+    *,
+    filename: str,
+    stat_result: os.stat_result,
+    cache_control: str = "private, no-cache, no-transform",
+) -> FileResponse:
+    return _PdfFileResponse(
+        path,
+        media_type="application/pdf",
+        filename=filename,
+        content_disposition_type="inline",
+        stat_result=stat_result,
+        headers={
+            "Cache-Control": cache_control,
+            "X-Accel-Buffering": "no",
+            "Content-Security-Policy": "default-src 'none'; object-src 'self'; frame-ancestors 'self'",
+        },
+    )
+
+
 @app.get("/api/pdf-import/file", tags=["PDF Library Import"], summary="Serve a scanned library PDF inline for review")
+@app.head("/api/pdf-import/file", include_in_schema=False)
 def open_pdf_import(_: ImportAccess, path: str):
     try:
         source, info = pdf_import.reviewed_file(path)
     except pdf_import.ImportErrorState as exc:
         raise HTTPException(exc.status, str(exc)) from exc
-    return FileResponse(
+    return _pdf_response(
         source,
-        media_type="application/pdf",
         filename=source.name,
-        content_disposition_type="inline",
         stat_result=info,
-        headers={"Content-Security-Policy": "default-src 'none'; object-src 'self'; frame-ancestors 'self'"},
+        cache_control="private, no-store, no-transform",
     )
 
 
@@ -1496,6 +1602,7 @@ def reset_cover(release_id: str):
 
 
 @app.get("/pdf/{release_id}", tags=["Covers & PDFs"], summary="Serve a release's linked PDF inline")
+@app.head("/pdf/{release_id}", include_in_schema=False)
 def serve_pdf(release_id: str):
     with db.connect(read_only=True) as conn:
         rel = _get_release(conn, release_id)
@@ -1508,14 +1615,7 @@ def serve_pdf(release_id: str):
         raise HTTPException(404, "No PDF linked, or the linked file has moved") from None
     if not stat.S_ISREG(file_stat.st_mode):
         raise HTTPException(404, "No PDF linked, or the linked file has moved")
-    return FileResponse(
-        path,
-        media_type="application/pdf",
-        filename=Path(path).name,
-        content_disposition_type="inline",
-        stat_result=file_stat,
-        headers={"Content-Security-Policy": "default-src 'none'; object-src 'self'; frame-ancestors 'self'"},
-    )
+    return _pdf_response(path, filename=Path(path).name, stat_result=file_stat)
 
 
 @app.post("/api/releases/{release_id}/open-external", status_code=204, tags=["Covers & PDFs"], summary="Open a linked PDF in the host's default viewer (Windows local only)")

@@ -336,7 +336,7 @@ async function handleClick(e, work) {
         await navigator.clipboard.writeText(btn.dataset.copy);
         return ctx.toast(`${btn.dataset.label} copied`);
       case 'open-work': e.preventDefault(); return openDrawer(btn.dataset.id);
-      case 'open-child-pdf': return window.open(api.pdfUrl(btn.dataset.id), '_blank');
+      case 'open-child-pdf': return window.open(api.pdfUrl(btn.dataset.id), '_blank', 'noopener');
       case 'add-content': return workForm(null, { parent_id: work.id, edition: work.edition, first_year: work.first_year, setting: work.setting });
       case 'add-existing': return pickBooksForSet(work);
       case 'remove-child':
@@ -344,7 +344,7 @@ async function handleClick(e, work) {
         return refresh(work, null, 'Removed from box set');
       case 'remove-from-set':
         return refresh(work, await api.updateWork(work.id, { parent_id: null }), 'Removed from box set');
-      case 'open-pdf': return window.open(api.pdfUrl(rid), '_blank');
+      case 'open-pdf': return window.open(api.pdfUrl(rid), '_blank', 'noopener');
       case 'open-ext': await api.openExternal(rid); return ctx.toast('Opened in your PDF app');
       case 'toggle-bookmark': {
         const form = relEl.querySelector('[data-bookmark-form]');

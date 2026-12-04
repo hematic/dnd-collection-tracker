@@ -903,6 +903,76 @@ class DatabaseOptimizationTests(unittest.TestCase):
             self.assertIn("object-src 'none'", csp)
             self.assertIn("frame-ancestors 'self'", csp)
 
+    def test_pdf_serving_skips_gzip_supports_head_range_and_etag_revalidation(self):
+        with db.connect() as conn:
+            conn.execute("UPDATE release SET pdf_path = ? WHERE id = 'release'", (str(self.pdf_path),))
+        expected_size = self.pdf_path.stat().st_size
+
+        async def asgi_request(path: str, method: str = "GET", headers: list[tuple[bytes, bytes]] | None = None):
+            messages = []
+            scope = {
+                "type": "http", "asgi": {"version": "3.0", "spec_version": "2.4"},
+                "http_version": "1.1", "method": method, "scheme": "http",
+                "path": path, "raw_path": path.encode(), "query_string": b"",
+                "root_path": "", "client": ("127.0.0.1", 1234), "server": ("test", 80),
+                "headers": headers or [],
+            }
+            requested = False
+
+            async def receive():
+                nonlocal requested
+                if not requested:
+                    requested = True
+                    return {"type": "http.request", "body": b"", "more_body": False}
+                await asyncio.Event().wait()
+
+            async def send(message):
+                messages.append(message)
+
+            await asyncio.wait_for(main.app(scope, receive, send), timeout=5)
+            start = next(m for m in messages if m["type"] == "http.response.start")
+            resp_headers = {k.decode().lower(): v.decode() for k, v in start["headers"]}
+            body = b"".join(m.get("body", b"") for m in messages if m["type"] == "http.response.body")
+            return start["status"], resp_headers, body
+
+        # GET with Accept-Encoding: gzip must NOT gzip PDFs or strip Content-Length.
+        status, headers, body = asyncio.run(
+            asgi_request("/pdf/release", "GET", [(b"accept-encoding", b"gzip, deflate, br")])
+        )
+        self.assertEqual(status, 200)
+        self.assertNotIn("content-encoding", headers)
+        self.assertEqual(headers["content-length"], str(expected_size))
+        self.assertEqual(headers["accept-ranges"], "bytes")
+        self.assertEqual(headers["cache-control"], "private, no-cache, no-transform")
+        self.assertEqual(headers["x-accel-buffering"], "no")
+        self.assertEqual(headers["x-content-type-options"], "nosniff")
+        self.assertEqual(len(body), expected_size)
+
+        # HEAD must return metadata with an empty body.
+        head_status, head_headers, head_body = asyncio.run(
+            asgi_request("/pdf/release", "HEAD", [(b"accept-encoding", b"gzip")])
+        )
+        self.assertEqual(head_status, 200)
+        self.assertEqual(head_headers["content-length"], str(expected_size))
+        self.assertEqual(head_headers["accept-ranges"], "bytes")
+        self.assertEqual(head_body, b"")
+
+        # Byte-range request returns 206 Partial Content.
+        range_status, range_headers, range_body = asyncio.run(
+            asgi_request("/pdf/release", "GET", [(b"accept-encoding", b"gzip"), (b"range", b"bytes=0-63")])
+        )
+        self.assertEqual(range_status, 206)
+        self.assertEqual(range_headers["content-range"], f"bytes 0-63/{expected_size}")
+        self.assertEqual(len(range_body), 64)
+        self.assertTrue(range_body.startswith(b"%PDF-"))
+
+        # Conditional GET with ETag returns 304 Not Modified.
+        not_mod_status, _, not_mod_body = asyncio.run(
+            asgi_request("/pdf/release", "GET", [(b"if-none-match", headers["etag"].encode())])
+        )
+        self.assertEqual(not_mod_status, 304)
+        self.assertEqual(not_mod_body, b"")
+
 
 if __name__ == "__main__":
     unittest.main()

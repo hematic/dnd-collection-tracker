@@ -1144,7 +1144,7 @@ function bindContent() {
     if (isSelecting()) return clickItem(e, item);
     const wantsInfo = e.target.closest('[data-info]') || item.tagName === 'TR';
     if (!wantsInfo && item.dataset.pdfRelease) {
-      window.open(api.pdfUrl(item.dataset.pdfRelease), '_blank');
+      window.open(api.pdfUrl(item.dataset.pdfRelease), '_blank', 'noopener');
     } else {
       openDrawer(item.dataset.work, item.dataset.release, { fromShelf: true });
     }
