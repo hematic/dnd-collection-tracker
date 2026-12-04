@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.6.2] - 2026-12-04
+
+### Changed
+- Tightened PDF path containment checks in `_safe_pdf_stat` to resolve the remaining CodeQL path-injection alert.
+
 ## [2.6.1] - 2026-12-04
 
 ### Changed
