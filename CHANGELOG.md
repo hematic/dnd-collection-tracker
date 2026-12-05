@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.6.4] - 2026-12-04
+
+### Changed
+- Added 32 official 5e (2014 and 2024) digital, Extra Life, DMs Guild, and D&D Beyond catalog entries (including Astarion's Book of Hungers, Netheril's Fall, Lorwyn: First Light, 50th Anniversary adventures, The Tortle Package, Wayfinder's Guide to Eberron, Domains of Delight, Minsc and Boo's Journal of Villainy, Essentials Kit sequels, Monstrous Compendium Vol. 1-4, and Plane Shift PDFs), bringing the catalog to 1,376 works across 1,510 releases.
+
 ## [2.6.3] - 2026-12-04
 
 ### Changed
