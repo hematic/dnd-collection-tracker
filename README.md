@@ -9,7 +9,7 @@
 
 ![A populated 5e (2014) shelf showing book covers, boxed sets, and physical and PDF ownership badges](./docs/media/populated-shelves.png)
 
-*Try the read-only [live demo](https://dnd-demo.hematic.net/) to explore the full catalog of **1,376 books and sets across 1,510 releases** (OD&D through the 2024 rules, plus edition-independent companions).*
+*Try the read-only [live demo](https://dnd-demo.hematic.net/) to explore the full catalog of **1,387 books and sets across 1,521 releases** (OD&D through the 2024 rules, plus edition-independent companions).*
 
 ## Highlights
 

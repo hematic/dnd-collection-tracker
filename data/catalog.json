@@ -3334,7 +3334,7 @@
       "edition": "3.0",
       "type": "Sourcebook",
       "setting": "Setting Agnostic",
-      "year": 2000,
+      "year": 2001,
       "description": "A 3rd Edition class guidebook expanding options for clerics and paladins with feats, prestige classes, spells, and organizations.",
       "code": "11840",
       "series": "3.0 Class Guidebooks",
@@ -3712,7 +3712,7 @@
       "edition": "3.0",
       "type": "Adventure",
       "setting": "Acheron",
-      "year": 2001,
+      "year": 2002,
       "description": "A 15th-level 3rd Edition planar adventure taking the party to the plane of Acheron to confront a powerful tyrant in his fortress.",
       "code": "88163",
       "level_min": 15,
@@ -4706,7 +4706,7 @@
       "title": "Cormyr: The Tearing of the Weave",
       "edition": "3.5",
       "type": "Adventure",
-      "year": 2004,
+      "year": 2007,
       "setting": "Forgotten Realms",
       "description": "A 3.5 Forgotten Realms adventure set in Cormyr, the first of a trilogy confronting the shadow-wielding Netherese.",
       "code": "95685",
@@ -4722,7 +4722,7 @@
       "title": "Shadowdale: The Scouring of the Land",
       "edition": "3.5",
       "type": "Adventure",
-      "year": 2005,
+      "year": 2007,
       "setting": "Forgotten Realms",
       "description": "A 3.5 Forgotten Realms adventure set in Shadowdale, continuing the trilogy against the Netherese of Shade.",
       "code": "95569",
@@ -5348,7 +5348,17 @@
       "year": 2010,
       "description": "A 4th Edition Essentials boxed set of iconic monsters, with a monster book, die-cut tokens, and a short adventure.",
       "code": "24465",
-      "pages": 381
+      "pages": 381,
+      "contents": [
+        {
+          "title": "Cairn of the Winter King",
+          "type": "Adventure",
+          "description": "The adventure booklet from the 4th Edition Essentials Monster Vault, sending heroes into the icy tomb of a frozen eladrin prince.",
+          "level_min": 4,
+          "level_max": 4,
+          "pages": 32
+        }
+      ]
     },
     {
       "id": "4e-dungeons-dragons-starter-set-red-box",
@@ -19099,7 +19109,23 @@
       "review_notes": "Explicit complete-product scope confirmation is required. PDF/audio/tile/token/component completeness and local printing are unverified. No files, ownership, or relationships are changed. The original 2010 Wizards of the Coast physical box, not just its Dungeon Master's Book, Reavers of Harkenwold, or reduced PDF package. Correct the legacy DM Screen/Kit type explicitly. Stock 24464 is not the 24466 Starter Set. The boxed and PDF contents differ; approve only the whole original box identity, without inferring ownership.",
       "description": "A 4th Edition Essentials DM boxed set with a rulebook for running games, adventures, tokens, maps, and a DM screen.",
       "store_url": "https://www.dmsguild.com/product/121978/dungeon-master-s-kit-4e",
-      "pages": 330
+      "pages": 330,
+      "contents": [
+        {
+          "title": "Dungeon Master's Book",
+          "type": "Core Rulebook",
+          "description": "The Dungeon Master's rulebook from the 4th Edition Essentials Dungeon Master's Kit, covering rules, encounter building, magic items, and running adventures.",
+          "pages": 256
+        },
+        {
+          "title": "Reavers of Harkenwold",
+          "type": "Adventure",
+          "description": "The two-part adventure from the 4th Edition Dungeon Master's Kit in which heroes liberate the barony of Harkenwold from the Iron Circle.",
+          "level_min": 2,
+          "level_max": 4,
+          "pages": 64
+        }
+      ]
     },
     {
       "id": "other-tsr-gnomes-100-dragons-0",
@@ -26570,6 +26596,103 @@
         }
       ],
       "description": "A free introductory adventure designed for new players and young Dungeon Masters featuring silver dragon eggs near Pinebrook."
+    },
+    {
+      "id": "35-the-grand-history-of-the-realms",
+      "title": "The Grand History of the Realms",
+      "edition": "3.5",
+      "type": "Sourcebook",
+      "year": 2007,
+      "publisher": "Wizards of the Coast",
+      "isbn": "978-0-7869-4731-7",
+      "setting": "Forgotten Realms",
+      "pages": 160,
+      "store_url": "https://www.drivethrurpg.com/product/51644/Grand-History-of-the-Realms-35",
+      "description": "A comprehensive chronological history of the Forgotten Realms from the dawn of Toril through the late third-edition era, with sidebars and maps."
+    },
+    {
+      "id": "2e-gr1-strongholds",
+      "title": "GR1 Strongholds",
+      "edition": "AD&D 2e",
+      "type": "Supplement",
+      "year": 1992,
+      "publisher": "TSR",
+      "code": "9353",
+      "module": "GR1",
+      "setting": "Setting Agnostic",
+      "description": "A generic accessory featuring floor plans, fold-up cardstock models, and encounter ideas for strongholds usable in any AD&D campaign."
+    },
+    {
+      "id": "2e-gr2-dungeons-of-mystery",
+      "title": "GR2 Dungeons of Mystery",
+      "edition": "AD&D 2e",
+      "type": "Supplement",
+      "year": 1992,
+      "publisher": "TSR",
+      "code": "9365",
+      "module": "GR2",
+      "setting": "Setting Agnostic",
+      "description": "A generic accessory presenting modular dungeon layouts, fold-up cardstock pieces, and adventure hooks for any AD&D campaign."
+    },
+    {
+      "id": "2e-ref6-rogues-gallery",
+      "title": "REF6 Rogues' Gallery",
+      "edition": "AD&D 2e",
+      "type": "Supplement",
+      "year": 1992,
+      "publisher": "TSR",
+      "code": "9380",
+      "module": "REF6",
+      "setting": "Setting Agnostic",
+      "description": "An AD&D 2nd Edition reference book of ready-to-use non-player characters with statistics, backgrounds, and campaign hooks."
+    },
+    {
+      "id": "2e-cr4-deck-of-encounters-set-one",
+      "title": "CR4 Deck of Encounters: Set One",
+      "edition": "AD&D 2e",
+      "type": "Supplement",
+      "year": 1994,
+      "publisher": "TSR",
+      "code": "9407",
+      "module": "CR4",
+      "setting": "Setting Agnostic",
+      "description": "A boxed deck of encounter cards providing ready-to-run mini-adventures and encounters for Dungeon Masters."
+    },
+    {
+      "id": "2e-cr5-deck-of-encounters-set-two",
+      "title": "CR5 Deck of Encounters: Set Two",
+      "edition": "AD&D 2e",
+      "type": "Supplement",
+      "year": 1994,
+      "publisher": "TSR",
+      "code": "9443",
+      "module": "CR5",
+      "setting": "Setting Agnostic",
+      "description": "A second boxed deck of encounter cards offering additional short adventures and table-ready encounters for AD&D 2e."
+    },
+    {
+      "id": "2e-cr6-deck-of-psionic-powers",
+      "title": "CR6 Deck of Psionic Powers",
+      "edition": "AD&D 2e",
+      "type": "Supplement",
+      "year": 1994,
+      "publisher": "TSR",
+      "code": "9458",
+      "module": "CR6",
+      "setting": "Setting Agnostic",
+      "description": "A boxed deck of reference cards summarizing AD&D 2e psionic sciences, devotions, and disciplines for quick table lookup."
+    },
+    {
+      "id": "1e-lankhmar-city-of-adventure",
+      "title": "Lankhmar: City of Adventure",
+      "edition": "AD&D 1e",
+      "type": "Campaign Setting",
+      "year": 1985,
+      "publisher": "TSR",
+      "code": "9162",
+      "setting": "Lankhmar",
+      "pages": 96,
+      "description": "The original AD&D 1st Edition campaign sourcebook for Fritz Leiber's city of Lankhmar and the world of Nehwon."
     }
   ]
 }

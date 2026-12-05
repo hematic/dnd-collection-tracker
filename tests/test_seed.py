@@ -418,9 +418,9 @@ class ReseedingTests(unittest.TestCase):
         with patch.object(db, "DATA_DIR", fresh), patch.object(db, "DB_PATH", fresh / "tracker.db"), \
                 patch.object(db, "COVERS_DIR", fresh / "covers"), patch.object(seed, "CATALOG", db.CATALOG_PATH):
             main._startup()
-            self.assertEqual(len(db.list_books()), 1336)
-            self.assertEqual(len(db.list_books(show_contents=True)), 1376)
-            self.assertEqual(self.rows("SELECT COUNT(*) AS n FROM release"), [{"n": 1510}])
+            self.assertEqual(len(db.list_books()), 1344)
+            self.assertEqual(len(db.list_books(show_contents=True)), 1387)
+            self.assertEqual(self.rows("SELECT COUNT(*) AS n FROM release"), [{"n": 1521}])
             with db.connect(read_only=True) as conn:
                 before = self.dump(conn)
                 for table in ("catalog_work_mapping", "catalog_release_mapping", "catalog_metadata_repair",
