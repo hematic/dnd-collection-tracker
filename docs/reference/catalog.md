@@ -40,7 +40,7 @@ Valid editions, types and release kinds are listed in [`app/db.py`](../../app/db
 
 | Path | What |
 |---|---|
-| `data/catalog.json` | Shared catalog and fresh seed: 1,304 top-level books/sets, 40 child books, 1,344 total works / 1,478 releases, across OD&D to 5e 2024 and edition-independent companions. Factual metadata only; no PDFs, covers or personal ownership data are included. |
+| `data/catalog.json` | Shared catalog and fresh seed: 1,336 top-level books/sets, 40 child books, 1,376 total works / 1,510 releases, across OD&D to 5e 2024 and edition-independent companions. Factual metadata only; no PDFs, covers or personal ownership data are included. |
 | `data/tracker.db` | Your data: PDF links, owned flags, covers, notes, books you added, and saved catalog compatibility/history records. Back this up. |
 | `data/covers/` | Rendered/uploaded cover images. |
 
