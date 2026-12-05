@@ -2,6 +2,13 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.6.5] - 2026-12-04
+
+### Changed
+- Added contained 4e boxed-set booklets (Dungeon Master's Book and Reavers of Harkenwold in Dungeon Master's Kit; Cairn of the Winter King in Monster Vault).
+- Added missing 3.5e, AD&D 2e, and AD&D 1e catalog entries (The Grand History of the Realms, GR1 Strongholds, GR2 Dungeons of Mystery, REF6 Rogues' Gallery, CR4-CR6 card decks, and 1985 1e Lankhmar: City of Adventure), bringing the catalog to 1,387 works across 1,521 releases.
+- Fixed publication years for Cormyr: The Tearing of the Weave (2007), Shadowdale: The Scouring of the Land (2007), Defenders of the Faith (2001), and Lord of the Iron Fortress (2002).
+
 ## [2.6.4] - 2026-12-04
 
 ### Changed
