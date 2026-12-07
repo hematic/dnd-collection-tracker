@@ -16,21 +16,28 @@ FROM python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefee
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH" \
-    DND_TRACKER_DATA=/data
+    DND_TRACKER_DATA=/data \
+    TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata
+
+LABEL org.opencontainers.image.title="D&D Collection Tracker" \
+      org.opencontainers.image.description="A self-hosted bookshelf for your Dungeons & Dragons collection." \
+      org.opencontainers.image.source="https://github.com/hematic/dnd-collection-tracker" \
+      org.opencontainers.image.licenses="MIT"
 
 WORKDIR /app
 
-# Install OCR runtime packages and remove pip/ensurepip (which vendor urllib3 and
-# setuptools that image scanners flag, e.g. CVE-2026-97689, CVE-2025-47273).
-# apt-get upgrade pulls in Debian security fixes published since the base image was rebuilt.
-# Kept before COPY steps so Python dependency or app edits reuse this OS layer.
+# Install OCR runtime library + English traineddata (PyMuPDF loads libtesseract directly,
+# so the tesseract CLI and tesseract-ocr-osd are not needed) and remove pip/ensurepip
+# (which vendor urllib3 and setuptools that image scanners flag, e.g. CVE-2026-97689,
+# CVE-2025-47273). apt-get upgrade pulls in Debian security fixes published since the base
+# image was rebuilt. Kept before COPY steps so Python dependency or app edits reuse this OS layer.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean \
     && echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache \
     && apt-get update \
     && apt-get upgrade -y --no-install-recommends \
-    && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng \
+    && apt-get install -y --no-install-recommends libtesseract5 tesseract-ocr-eng \
     && rm -rf "$(python -c 'import ensurepip, pathlib; print(pathlib.Path(ensurepip.__file__).parent / "_bundled")')" \
     && python -m pip uninstall -y pip \
     && ! python -m pip --version 2>/dev/null \
@@ -44,7 +51,8 @@ COPY data/catalog.json ./data/catalog.json
 COPY static ./static
 COPY app ./app
 COPY VERSION CHANGELOG.md ./
-RUN python -m app.version --check
+RUN python -m compileall -q /app/app \
+    && python -m app.version --check
 
 # Run as an unprivileged user. docker-compose.yml overrides it with PUID:PGID to match the
 # owner of the data folder on the host.

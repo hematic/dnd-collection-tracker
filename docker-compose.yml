@@ -15,6 +15,7 @@ x-image: &tracker-image
   cap_drop:
     - ALL
   pids_limit: 128
+  init: true
   # Rotate logs. Remove this block if your Docker daemon ships logs elsewhere (Loki, journald).
   logging:
     driver: json-file
@@ -28,6 +29,7 @@ services:
     container_name: dnd-tracker
     restart: unless-stopped
     environment:
+      DND_TRACKER_ROLE: web
       DND_TRACKER_DATA: /data
       DND_TRACKER_PDF_ROOT: /pdfs
       DND_TRACKER_PDF_MAP: ${DND_TRACKER_PDF_MAP:-}
@@ -56,6 +58,7 @@ services:
     restart: unless-stopped
     command: ["python", "-m", "app.pdf_worker"]
     environment:
+      DND_TRACKER_ROLE: worker
       DND_TRACKER_DATA: /data
       DND_TRACKER_PDF_ROOT: /pdfs
       DND_TRACKER_PDF_MAP: ${DND_TRACKER_PDF_MAP:-}

@@ -88,7 +88,7 @@ jobs:
             trap 'compose logs; compose down' EXIT
             # --wait fails unless both containers pass the image's health check.
             compose up -d --pull never --wait --wait-timeout 120
-            compose exec -T dnd-tracker-ocr tesseract --list-langs | grep -Fx eng
+            compose exec -T dnd-tracker-ocr python -c "import os, pathlib, pymupdf; p = pathlib.Path(pymupdf.get_tessdata() or os.environ['TESSDATA_PREFIX']) / 'eng.traineddata'; assert p.is_file(), p"
             # Hardening is in effect, and linking, cover uploads and OCR still work under it.
             compose exec -T dnd-tracker-ocr python - worker < tests/docker_smoke.py
             compose exec -T dnd-tracker python - web "$expected_edit" < tests/docker_smoke.py
@@ -137,6 +137,7 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
         with:
           platforms: arm64
@@ -195,9 +196,12 @@ jobs:
           cache-from: type=gha,scope=publish
           cache-to: type=gha,mode=max,scope=publish
           labels: |
+            org.opencontainers.image.title=D&D Collection Tracker
+            org.opencontainers.image.description=A self-hosted bookshelf for your Dungeons & Dragons collection.
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.version=${{ steps.release.outputs.version }}
             org.opencontainers.image.revision=${{ steps.release.outputs.revision }}
+            org.opencontainers.image.created=${{ steps.release.outputs.created }}
             org.opencontainers.image.licenses=MIT
           annotations: |
             index:org.opencontainers.image.version=${{ steps.release.outputs.version }}

@@ -9,6 +9,7 @@ Kept free of heavy imports: it runs every interval in its own Python process.
 """
 from __future__ import annotations
 
+import os
 import sys
 import tempfile
 import time
@@ -20,6 +21,7 @@ WORKER_HEARTBEAT_FILE = Path(tempfile.gettempdir()) / "dnd-tracker-worker.heartb
 # Matches the lease the UI uses to show the worker as online.
 WORKER_MAX_AGE_SECONDS = 60
 WORKER_MODULE = "app.pdf_worker"
+ROLE_ENV = "DND_TRACKER_ROLE"
 
 
 def touch_worker_heartbeat() -> None:
@@ -31,6 +33,11 @@ def clear_worker_heartbeat() -> None:
 
 
 def is_worker_container(cmdline_path: Path = Path("/proc/1/cmdline")) -> bool:
+    role = os.environ.get(ROLE_ENV, "").strip().lower()
+    if role == "worker":
+        return True
+    if role == "web":
+        return False
     try:
         args = cmdline_path.read_bytes().split(b"\0")
     except OSError:

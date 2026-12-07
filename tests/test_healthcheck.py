@@ -28,12 +28,22 @@ class HealthcheckTests(unittest.TestCase):
 
     def test_role_comes_from_the_container_command(self):
         worker = self.write_cmdline("python", "-m", "app.pdf_worker")
-        self.assertTrue(healthcheck.is_worker_container(worker))
-        with_init = self.write_cmdline("/sbin/docker-init", "--", "python", "-m", "app.pdf_worker")
-        self.assertTrue(healthcheck.is_worker_container(with_init))
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop(healthcheck.ROLE_ENV, None)
+            self.assertTrue(healthcheck.is_worker_container(worker))
+            with_init = self.write_cmdline("/sbin/docker-init", "--", "python", "-m", "app.pdf_worker")
+            self.assertTrue(healthcheck.is_worker_container(with_init))
+            web = self.write_cmdline("uvicorn", "app.main:app", "--host", "0.0.0.0")
+            self.assertFalse(healthcheck.is_worker_container(web))
+            self.assertFalse(healthcheck.is_worker_container(self.root / "missing"))
+
+    def test_role_env_overrides_cmdline(self):
         web = self.write_cmdline("uvicorn", "app.main:app", "--host", "0.0.0.0")
-        self.assertFalse(healthcheck.is_worker_container(web))
-        self.assertFalse(healthcheck.is_worker_container(self.root / "missing"))
+        worker = self.write_cmdline("python", "-m", "app.pdf_worker")
+        with patch.dict(os.environ, {healthcheck.ROLE_ENV: "worker"}):
+            self.assertTrue(healthcheck.is_worker_container(web))
+        with patch.dict(os.environ, {healthcheck.ROLE_ENV: "web"}):
+            self.assertFalse(healthcheck.is_worker_container(worker))
 
     def test_worker_check_requires_a_fresh_heartbeat(self):
         self.assertIn("has not claimed", healthcheck.check_worker())

@@ -3,9 +3,6 @@ name: dnd-tracker-local
 x-tracker: &tracker
   image: ${DND_TRACKER_IMAGE:-hematic/dnd-collection-tracker:latest}
   restart: unless-stopped
-  environment:
-    DND_TRACKER_DATA: /data
-    DND_TRACKER_PDF_ROOT: /pdfs
   volumes:
     - tracker-data:/data
     - ${DND_LOCAL_PDF_DIR:-./pdfs}:/pdfs:ro
@@ -18,6 +15,7 @@ x-tracker: &tracker
   cap_drop:
     - ALL
   pids_limit: 128
+  init: true
   logging:
     driver: json-file
     options:
@@ -27,12 +25,20 @@ x-tracker: &tracker
 services:
   dnd-tracker:
     <<: *tracker
+    environment:
+      DND_TRACKER_ROLE: web
+      DND_TRACKER_DATA: /data
+      DND_TRACKER_PDF_ROOT: /pdfs
     mem_limit: 512m
     ports:
       - "127.0.0.1:${DND_LOCAL_PORT:-8765}:8000"
 
   dnd-tracker-ocr:
     <<: *tracker
+    environment:
+      DND_TRACKER_ROLE: worker
+      DND_TRACKER_DATA: /data
+      DND_TRACKER_PDF_ROOT: /pdfs
     mem_limit: 2g
     command: ["python", "-m", "app.pdf_worker"]
     depends_on:
