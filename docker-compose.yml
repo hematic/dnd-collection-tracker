@@ -49,7 +49,7 @@ services:
       # The PDF library, already mounted on the host, read-only.
       - ${DND_PDF_DIR:-/mnt/dnd/Books}:/pdfs:ro
     ports:
-      - "${DND_BIND_HOST:-127.0.0.1}:${DND_PORT:-8765}:8000"
+      - "${DND_PORT:-8765}:8000"
     # Health checks for both services come from the image (Dockerfile HEALTHCHECK).
 
   dnd-tracker-ocr:

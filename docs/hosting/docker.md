@@ -62,7 +62,6 @@ Both Compose files run the containers with:
 - no Linux capabilities and `no-new-privileges`
 - a non-root user: `PUID:PGID` in `docker-compose.yml`, UID 1000 in `compose.local.yml`
 - PID limits (`128`) and memory limits (`512m` web, `2g` OCR worker)
-- loopback-only host port binding by default (`127.0.0.1`, configurable via `DND_BIND_HOST` in `docker-compose.yml`)
 - log rotation at 10 MB, keeping three files
 
 If your Docker daemon sends logs to another driver, such as Loki or journald, remove the `logging` block from the Compose file.

@@ -16,7 +16,6 @@ These are read by [`docker-compose.yml`](../../docker-compose.yml). [`.env.examp
 | `DND_PDF_DIR` | `/mnt/dnd/Books` | Host folder with your PDF library, mounted read-only at `/pdfs` in both containers. |
 | `DND_TRACKER_PDF_MAP` | *(blank)* | Translates PDF paths stored by an older install to paths inside the container. See [`DND_TRACKER_PDF_MAP`](#dnd_tracker_pdf_map). |
 | `DND_TRACKER_IMAGE` | `hematic/dnd-collection-tracker:latest` | Image for both services. Pin an exact version, such as `hematic/dnd-collection-tracker:1.1.9`, to control when you upgrade. |
-| `DND_BIND_HOST` | `127.0.0.1` | Host interface the published port binds to. Leave at `127.0.0.1` when the proxy runs on the same host; set to `0.0.0.0` or the host's LAN IP if your proxy connects from another machine. |
 | `DND_PORT` | `8765` | Host port your proxy connects to. |
 | `PUID`, `PGID` | `1000` | User and group the containers run as. Set them to the owner of `DND_DATA_DIR` (run `id` on the host). |
 | `DND_TRACKER_CPU_SHARES` | `1024` | Relative CPU priority of the web app. This is a weight, not a cap. |
