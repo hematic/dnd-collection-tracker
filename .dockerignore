@@ -1,10 +1,10 @@
-.venv/
-__pycache__/
-**/__pycache__/
-.git/
-backups/
-data/*
+# Allowlist only the files copied into the image to keep the build context small.
+*
+!app/
+!static/
 !data/catalog.json
-*.db
-*.bat
-.env
+!requirements.txt
+!VERSION
+!CHANGELOG.md
+**/__pycache__/
+**/*.py[cod]
