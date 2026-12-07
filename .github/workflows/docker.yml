@@ -50,6 +50,14 @@ jobs:
           tags: dnd-collection-tracker:smoke
           cache-from: type=gha,scope=smoke-${{ matrix.runner }}
           cache-to: ${{ github.event_name == 'push' && format('type=gha,mode=max,scope=smoke-{0}', matrix.runner) || '' }}
+      - name: Scan image for vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: dnd-collection-tracker:smoke
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
       - name: Run web and OCR worker from the same image
         shell: bash
         env:
@@ -182,6 +190,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ env.IMAGE }}:${{ steps.release.outputs.version }}
+          sbom: true
+          provenance: mode=max
           cache-from: type=gha,scope=publish
           cache-to: type=gha,mode=max,scope=publish
           labels: |

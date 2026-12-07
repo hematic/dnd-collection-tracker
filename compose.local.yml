@@ -17,6 +17,7 @@ x-tracker: &tracker
     - no-new-privileges:true
   cap_drop:
     - ALL
+  pids_limit: 128
   logging:
     driver: json-file
     options:
@@ -26,11 +27,13 @@ x-tracker: &tracker
 services:
   dnd-tracker:
     <<: *tracker
+    mem_limit: 512m
     ports:
       - "127.0.0.1:${DND_LOCAL_PORT:-8765}:8000"
 
   dnd-tracker-ocr:
     <<: *tracker
+    mem_limit: 2g
     command: ["python", "-m", "app.pdf_worker"]
     depends_on:
       dnd-tracker:

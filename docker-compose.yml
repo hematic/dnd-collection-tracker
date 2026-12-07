@@ -14,6 +14,7 @@ x-image: &tracker-image
     - no-new-privileges:true
   cap_drop:
     - ALL
+  pids_limit: 128
   # Rotate logs. Remove this block if your Docker daemon ships logs elsewhere (Loki, journald).
   logging:
     driver: json-file
@@ -38,6 +39,7 @@ services:
       DND_TRACKER_TRUSTED_PROXIES: ${DND_TRACKER_TRUSTED_PROXIES:-${TRAEFIK_IP:-}}
       DND_TRACKER_REQUIRE_TRUSTED_PROXIES: "true"
     cpu_shares: ${DND_TRACKER_CPU_SHARES:-1024}
+    mem_limit: ${DND_TRACKER_MEM_LIMIT:-512m}
     volumes:
       # Database + covers: an absolute folder on the server's local disk, outside the
       # repo checkout so redeploys/re-clones can never touch it. (SQLite and network shares don't mix.)
@@ -45,7 +47,7 @@ services:
       # The PDF library, already mounted on the host, read-only.
       - ${DND_PDF_DIR:-/mnt/dnd/Books}:/pdfs:ro
     ports:
-      - "${DND_PORT:-8765}:8000"
+      - "${DND_BIND_HOST:-127.0.0.1}:${DND_PORT:-8765}:8000"
     # Health checks for both services come from the image (Dockerfile HEALTHCHECK).
 
   dnd-tracker-ocr:
@@ -58,6 +60,7 @@ services:
       DND_TRACKER_PDF_ROOT: /pdfs
       DND_TRACKER_PDF_MAP: ${DND_TRACKER_PDF_MAP:-}
     cpu_shares: ${DND_OCR_CPU_SHARES:-1024}
+    mem_limit: ${DND_OCR_MEM_LIMIT:-2g}
     volumes:
       - ${DND_DATA_DIR:?set DND_DATA_DIR to an absolute path, e.g. /opt/appdata/dnd-tracker}:/data
       - ${DND_PDF_DIR:-/mnt/dnd/Books}:/pdfs:ro
