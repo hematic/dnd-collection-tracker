@@ -9,7 +9,7 @@ WORKDIR /app
 RUN python -m venv --without-pip /opt/venv
 COPY requirements.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --python /opt/venv/bin/python -r requirements.txt
+    pip --python /opt/venv/bin/python install -r requirements.txt
 
 FROM python:3.13-slim
 
