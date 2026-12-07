@@ -42,3 +42,4 @@ Use the separate [authenticated Compose setup](https://github.com/hematic/dnd-co
 
 - `latest` follows the newest stable release. To update the local stack, run `docker compose -f compose.local.yml pull` and then `docker compose -f compose.local.yml up -d`.
 - Pin an exact version by setting `DND_TRACKER_IMAGE=hematic/dnd-collection-tracker:X.Y.Z` in a `.env` file next to Compose. [Back up your collection](https://github.com/hematic/dnd-collection-tracker/blob/main/docs/hosting/backup.md) before updating, and check the [release notes](https://github.com/hematic/dnd-collection-tracker/blob/main/CHANGELOG.md) for changes to the Compose files.
+- Published multi-arch images include SPDX SBOM and SLSA build provenance attestations.

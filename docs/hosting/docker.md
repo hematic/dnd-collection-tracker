@@ -61,8 +61,10 @@ Both Compose files run the containers with:
 - a read-only filesystem, plus a 64 MB in-memory `/tmp` for cover uploads in progress and the worker's health check file
 - no Linux capabilities and `no-new-privileges`
 - a non-root user: `PUID:PGID` in `docker-compose.yml`, UID 1000 in `compose.local.yml`
-- PID limits (`128`) and memory limits (`512m` web, `2g` OCR worker)
+- PID limits (`128`), memory limits (`512m` web, `2g` OCR worker), and `init: true` for clean signal handling and zombie reaping
 - log rotation at 10 MB, keeping three files
+
+Published images are built from a digest-pinned `python:3.13-slim-trixie` base with SHA-256-verified Python dependencies (`requirements.lock`), scanned with Trivy in CI, and published with SPDX SBOM and SLSA provenance attestations.
 
 If your Docker daemon sends logs to another driver, such as Loki or journald, remove the `logging` block from the Compose file.
 
@@ -73,10 +75,13 @@ docker build -t dnd-collection-tracker:local .
 DND_TRACKER_IMAGE=dnd-collection-tracker:local docker compose up -d --pull never
 ```
 
+The `Dockerfile` uses BuildKit and installs Python packages from [`requirements.lock`](../../requirements.lock) with `--require-hashes`. If you change [`requirements.txt`](../../requirements.txt), update `requirements.lock` before building.
+
 ## Troubleshooting
 
 - **The UI reports "OCR worker offline".** Check `docker compose ps` and `docker compose logs -f dnd-tracker-ocr`. The worker shows as `unhealthy` when it hasn't renewed its hold on the indexing queue in the last minute.
 - **Indexing slows the host.** Lower `DND_OCR_CPU_SHARES`, for example to `256`. It sets relative priority, not a hard cap, so the worker still uses idle CPU.
+- **OCR worker is killed while indexing a large scanned PDF.** Raise `DND_OCR_MEM_LIMIT` in `.env` (default `2g`).
 - **The web container keeps restarting, and its log says "Set DND_TRACKER_TRUSTED_PROXIES".** The authenticated setup needs your proxy's IP. Set `DND_TRACKER_TRUSTED_PROXIES` (or the older `TRAEFIK_IP`) in `.env`.
 - **"Open this app through its public address".** See [Reverse proxy troubleshooting](reverse-proxy.md#troubleshooting).
 - **The app can't write to `/data`.** `DND_DATA_DIR` must be writable by `PUID:PGID`. Run `ls -ln` on the folder and compare its owner with your `.env`.
