@@ -75,6 +75,19 @@ class ReseedingTests(unittest.TestCase):
         self.assert_primary(release_id)
         self.assertTrue(self.rows("SELECT id FROM release WHERE id = 'book--new'"))
 
+    def test_skip_if_unchanged_avoids_reseeding_until_catalog_changes(self):
+        self.assertEqual(seed.seed(self.catalog_path, skip_if_unchanged=True), (0, 0))
+        self.catalog["works"][0]["title"] = "Updated catalog book"
+        self.catalog_path.write_text(json.dumps(self.catalog), encoding="utf-8")
+        n_works, n_rels = seed.seed(self.catalog_path, skip_if_unchanged=True)
+        self.assertGreater(n_works, 0)
+        self.assertGreater(n_rels, 0)
+        self.assertEqual(
+            self.rows("SELECT title FROM work WHERE id = 'book'")[0]["title"],
+            "Updated catalog book",
+        )
+        self.assertEqual(seed.seed(self.catalog_path, skip_if_unchanged=True), (0, 0))
+
     def test_deleted_edited_catalog_book_stays_deleted(self):
         main.update_work("book", main.WorkUpdate(title="My title"))
         main.delete_work("book")

@@ -38,6 +38,7 @@ work/release rows while still allowing permitted inserts on fresh collections.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sqlite3
@@ -46,6 +47,7 @@ from pathlib import Path
 from . import db
 
 CATALOG = db.CATALOG_PATH
+CATALOG_HASH_KEY = "catalog_sha256"
 
 
 def _default_publisher(year: int | None) -> str:
@@ -127,11 +129,21 @@ def _remove_retired(conn: sqlite3.Connection, retired: list[str]) -> None:
         )
 
 
-def seed(path: Path | None = None) -> tuple[int, int]:
+def seed(path: Path | None = None, *, skip_if_unchanged: bool = False) -> tuple[int, int]:
     path = CATALOG if path is None else path
     if not path.exists():
         return 0, 0
-    data = json.loads(path.read_text(encoding="utf-8"))
+    raw = path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if skip_if_unchanged:
+        with db.connect(read_only=True) as conn:
+            row = conn.execute(
+                "SELECT value FROM app_setting WHERE key = ?",
+                (CATALOG_HASH_KEY,),
+            ).fetchone()
+            if row and row["value"] == digest and conn.execute("SELECT 1 FROM work LIMIT 1").fetchone():
+                return 0, 0
+    data = json.loads(raw.decode("utf-8"))
     with db.connect() as conn:
         conn.execute("BEGIN IMMEDIATE")
         fresh = not any(conn.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone() for table in (
@@ -139,7 +151,13 @@ def seed(path: Path | None = None) -> tuple[int, int]:
             "catalog_release_mapping", "catalog_metadata_repair", "catalog_copy_repair", "catalog_work_redirect",
         ))
         _remove_retired(conn, data.get("retired", []))
-        return seed_catalog(conn, data["works"], fresh_installation=fresh)
+        counts = seed_catalog(conn, data["works"], fresh_installation=fresh)
+        conn.execute(
+            "INSERT INTO app_setting (key, value) VALUES (?, ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (CATALOG_HASH_KEY, digest),
+        )
+        return counts
 
 
 def seed_catalog(conn: sqlite3.Connection, catalog_works: list[dict], *,
@@ -269,7 +287,6 @@ def seed_catalog(conn: sqlite3.Connection, catalog_works: list[dict], *,
                     r,
                 )
             n_rel += 1
-    conn.execute("PRAGMA optimize")
     return n_work, n_rel
 
 

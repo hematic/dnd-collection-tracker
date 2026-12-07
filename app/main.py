@@ -186,10 +186,19 @@ async def _read_only_guard(request: Request, call_next):
 
 @app.on_event("startup")
 def _startup() -> None:
+    started = time.monotonic()
     settings.check_startup()
+    t0 = time.monotonic()
     db.init_db()
-    seed.seed()
+    t1 = time.monotonic()
+    n_works, n_rels = seed.seed(skip_if_unchanged=True)
+    t2 = time.monotonic()
     pdf_import.recover_scan()
+    t3 = time.monotonic()
+    logger.info(
+        "Startup complete in %.2fs (init_db=%.2fs, seed=%.2fs [%d works, %d releases], recover_scan=%.2fs)",
+        t3 - started, t1 - t0, t2 - t1, n_works, n_rels, t3 - t2,
+    )
 
 
 @app.get("/healthz", include_in_schema=False)
