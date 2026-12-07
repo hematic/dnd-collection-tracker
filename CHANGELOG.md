@@ -2,6 +2,13 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [2.6.6] - 2026-12-07
+
+### Changed
+- Hardened the Docker image and build supply chain: pinned python:3.13-slim-trixie by immutable multi-arch digest, added a SHA-256 hashed requirements.lock installed with --require-hashes --only-binary=:all:, added Trivy vulnerability scanning in CI, and attached SBOM and SLSA provenance attestations to published images.
+- Reduced Docker image size and improved build/startup efficiency: converted to a multi-stage BuildKit build with pip and apt cache mounts, replaced tesseract-ocr with libtesseract5 and tesseract-ocr-eng, pre-compiled app bytecode at build time, tightened .dockerignore to an allowlist, and added OCI image labels.
+- Updated docker-compose.yml and compose.local.yml with init: true, explicit DND_TRACKER_ROLE healthcheck detection, PID limits (128), memory limits (512m web, 2g OCR worker), and loopback-only default host port binding (DND_BIND_HOST=127.0.0.1 in docker-compose.yml). Download the updated Compose files and .env.example from this release to pick up these defaults.
+
 ## [2.6.5] - 2026-12-04
 
 ### Changed
