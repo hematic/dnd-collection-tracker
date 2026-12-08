@@ -648,6 +648,9 @@ dialog h2 { margin: 0 0 14px; font: 600 20px Georgia, serif; }
   background: var(--bg); color: var(--ink); font-size: 14px;
 }
 .form-grid .check { color: var(--ink); font-size: 14px; flex-direction: row; }
+.collector-fields-group { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.collector-fields-group[hidden] { display: none; }
+.form-subhead { grid-column: 1 / -1; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--ink); }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .form-error { color: var(--accent); margin-top: 10px; }
 
@@ -725,7 +728,7 @@ dialog h2 { margin: 0 0 14px; font: 600 20px Georgia, serif; }
   .pdf-search-form { align-items: stretch; flex-direction: column; }
   .pdf-search-form label, .pdf-search-form select { width: 100%; }
   .drawer-head { flex-direction: column; }
-  .form-grid { grid-template-columns: 1fr; }
+  .form-grid, .collector-fields-group { grid-template-columns: 1fr; }
 }
 
 /* box set contents in the details drawer */

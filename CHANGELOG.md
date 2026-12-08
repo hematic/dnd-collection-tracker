@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [3.0.1] - 2026-12-08
+
+### Changed
+- Expose purchase and condition details (condition, price paid, acquired from, acquired date) in Add book, Edit book, Add release, and Edit release dialogs whenever Own print copy is checked.
+
 ## [3.0.0] - 2026-12-07
 
 ### Changed

@@ -330,3 +330,85 @@ test('native window.confirm() is replaced by confirmDialog in app.js and detail.
   assert.doesNotMatch(source, /\bconfirm\s*\(/);
   assert.doesNotMatch(detailSource, /\bconfirm\s*\(/);
 });
+
+test('collectorFields in book and release forms follow Own print copy state', async () => {
+  const detailSource = readFileSync(join(__dirname, '../static/detail.js'), 'utf8');
+  const start = detailSource.indexOf('const CONDITION_PRESETS =');
+  const end = detailSource.indexOf('// Multi-select picker:');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const options = (list, sel) => list.map(v => `<option ${v === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
+  const ctx = { meta: { release_kinds: ['Original', 'Reprint'] } };
+
+  const collectorInputs = ['copy_condition', 'price_paid', 'acquired_from', 'acquired_date'].map(name => ({
+    name: `first_release_${name}`,
+    value: name === 'price_paid' ? '$30' : '',
+    disabled: false,
+  }));
+  const group = {
+    hidden: false,
+    dataset: { collectorGroup: 'first_release_owned_physical' },
+    querySelectorAll: () => collectorInputs,
+  };
+  let onToggle = null;
+  const checkbox = {
+    name: 'first_release_owned_physical',
+    checked: false,
+    addEventListener: (ev, cb) => { if (ev === 'change') onToggle = cb; },
+  };
+  const form = {
+    onsubmit: null,
+    querySelector: sel => (sel.includes('first_release_owned_physical') ? checkbox : { focus() {}, hidden: true }),
+    querySelectorAll: sel => (sel === '[data-collector-group]' ? [group] : sel === 'input[type=checkbox]' ? [checkbox] : []),
+  };
+  const dlg = {
+    innerHTML: '',
+    querySelector: sel => (sel === 'form' ? form : { onclick: null }),
+    showModal() {},
+    close() {},
+  };
+  function FakeFormData() {
+    const entries = [];
+    for (const input of collectorInputs) {
+      if (!input.disabled) entries.push([input.name, input.value]);
+    }
+    return entries[Symbol.iterator]();
+  }
+
+  const { collectorFields, showForm } = new Script(
+    detailSource.slice(start, end) + '\n({ collectorFields, showForm });',
+  ).runInNewContext({
+    esc,
+    options,
+    ctx,
+    FormData: FakeFormData,
+    document: { getElementById: () => dlg },
+  });
+
+  // Unowned release renders hidden & disabled collector fields; owned release renders visible & enabled.
+  const unownedHtml = collectorFields({ owned_physical: 0, price_paid: '$30' }, 'first_release_');
+  assert.match(unownedHtml, /data-collector-group="first_release_owned_physical" hidden/);
+  assert.match(unownedHtml, /name="first_release_price_paid" value="\$30"[^>]*disabled/);
+
+  const ownedHtml = collectorFields({ owned_physical: 1, copy_condition: 'Fine', price_paid: '$30' }, 'first_release_');
+  assert.doesNotMatch(ownedHtml, /data-collector-group="first_release_owned_physical" hidden/);
+  assert.doesNotMatch(ownedHtml, /name="first_release_price_paid"[^>]*disabled/);
+
+  // Toggling the checkbox in showForm toggles visibility/disabled and controls submitted payload.
+  const submitted = [];
+  showForm('Edit book', unownedHtml, async (data) => { submitted.push(data); });
+  assert.equal(group.hidden, true);
+  assert.ok(collectorInputs.every(i => i.disabled));
+  await form.onsubmit({ preventDefault() {} });
+  assert.equal(submitted[0].first_release_owned_physical, false);
+  assert.equal('first_release_price_paid' in submitted[0], false);
+
+  checkbox.checked = true;
+  onToggle();
+  assert.equal(group.hidden, false);
+  assert.ok(collectorInputs.every(i => !i.disabled));
+  await form.onsubmit({ preventDefault() {} });
+  assert.equal(submitted[1].first_release_owned_physical, true);
+  assert.equal(submitted[1].first_release_price_paid, '$30');
+  assert.equal(submitted[1].first_release_copy_condition, null);
+});
+

@@ -229,10 +229,7 @@ function renderDrawer(work, focusReleaseId) {
           </span>
         </div>` : ''}
         <datalist id="tag-presets">${(ctx.meta.tags || []).map(t => `<option value="${esc(t)}"></option>`).join('')}</datalist>
-        <datalist id="condition-presets">
-          <option value="Mint"></option><option value="Near Mint"></option><option value="Fine"></option>
-          <option value="Very Good"></option><option value="Good"></option><option value="Fair"></option><option value="Poor"></option>
-        </datalist>
+        <datalist id="condition-presets">${CONDITION_PRESETS.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist>
         <div class="actions">
           ${storeLink}
           <button class="secondary" data-act="edit-work">Edit book</button>
@@ -609,6 +606,8 @@ function pickLibraryPdf(work, release, trigger) {
   load(parentOf(relative));
 }
 
+const CONDITION_PRESETS = ['Mint', 'Near Mint', 'Fine', 'Very Good', 'Good', 'Fair', 'Poor'];
+
 function showForm(title, fieldsHTML, onSubmit) {
   const dlg = document.getElementById('form-dialog');
   dlg.innerHTML = `<form method="dialog">
@@ -622,6 +621,16 @@ function showForm(title, fieldsHTML, onSubmit) {
     </form>`;
   const form = dlg.querySelector('form');
   dlg.querySelector('[data-cancel]').onclick = () => dlg.close();
+  form.querySelectorAll('[data-collector-group]').forEach(group => {
+    const toggle = form.querySelector(`input[type=checkbox][name="${group.dataset.collectorGroup}"]`);
+    if (!toggle) return;
+    const sync = () => {
+      group.hidden = !toggle.checked;
+      group.querySelectorAll('input, select, textarea').forEach(el => { el.disabled = !toggle.checked; });
+    };
+    toggle.addEventListener('change', sync);
+    sync();
+  });
   form.onsubmit = async (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
@@ -658,6 +667,21 @@ function releaseFields(r, defaults = {}, prefix = '') {
     ${field('Product code', `${prefix}product_code`, v.product_code)}
     ${field('ISBN', `${prefix}isbn`, v.isbn, '', true)}
     <label class="full">Notes<textarea name="${prefix}notes" rows="2">${esc(v.notes || '')}</textarea></label>`;
+}
+
+function collectorFields(r, prefix = '') {
+  const v = r || {};
+  const owned = Boolean(v.owned_physical);
+  const disabled = owned ? '' : 'disabled';
+  return `
+    <div class="collector-fields-group" data-collector-group="${prefix}owned_physical" ${owned ? '' : 'hidden'}>
+      <div class="form-subhead">Purchase &amp; condition details</div>
+      ${field('Condition', `${prefix}copy_condition`, v.copy_condition, `list="form-condition-presets" maxlength="60" placeholder="e.g. Fine" ${disabled}`)}
+      ${field('Price paid', `${prefix}price_paid`, v.price_paid, `maxlength="40" placeholder="e.g. $25" ${disabled}`)}
+      ${field('Acquired from', `${prefix}acquired_from`, v.acquired_from, `maxlength="120" placeholder="e.g. LGS, eBay" ${disabled}`)}
+      ${field('Acquired date', `${prefix}acquired_date`, v.acquired_date, `maxlength="40" placeholder="e.g. 2026-05" ${disabled}`)}
+      <datalist id="form-condition-presets">${CONDITION_PRESETS.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist>
+    </div>`;
 }
 
 // Multi-select picker: tick existing books to place them inside `set` (untick to take them out).
@@ -734,10 +758,12 @@ export async function workForm(work, defaults = {}) {
       <label class="full" style="margin-top:6px;font-weight:600;color:var(--ink)">Shelf default release details</label>
       ${releaseFields(shelfRelease, {}, 'first_release_')}
       <label class="check"><input type="checkbox" name="first_release_owned_physical" ${shelfRelease.owned_physical ? 'checked' : ''}> Own print copy</label>
-      <label class="check"><input type="checkbox" name="first_release_owned_pdf" ${shelfRelease.owned_pdf ? 'checked' : ''}> Own PDF</label>` : `
+      <label class="check"><input type="checkbox" name="first_release_owned_pdf" ${shelfRelease.owned_pdf ? 'checked' : ''}> Own PDF</label>
+      ${collectorFields(shelfRelease, 'first_release_')}` : `
       <label class="full" style="margin-top:6px;font-weight:600;color:var(--ink)">First release</label>
       ${releaseFields(null, { release_kind: 'Original' })}
-      <label class="check"><input type="checkbox" name="owned_physical"> Own print copy</label>`;
+      <label class="check"><input type="checkbox" name="owned_physical"> Own print copy</label>
+      ${collectorFields(null)}`;
   const newSet = !editing && defaults.book_type === 'Boxed Set';
   const title = editing ? 'Edit book' : defaults.parent_id ? 'Add a book inside this box set'
     : newSet ? 'New box set (or collection)' : 'Add a book';
@@ -775,6 +801,12 @@ export async function workForm(work, defaults = {}) {
           owned_physical: d.first_release_owned_physical,
           owned_pdf: d.first_release_owned_pdf,
         };
+        if (d.first_release_owned_physical) {
+          body.release.copy_condition = d.first_release_copy_condition;
+          body.release.price_paid = d.first_release_price_paid;
+          body.release.acquired_from = d.first_release_acquired_from;
+          body.release.acquired_date = d.first_release_acquired_date;
+        }
         await refresh(work, await api.updateWork(work.id, body), 'Saved');
       } else {
         const { title, edition, book_type, first_year, setting, module, level_min, level_max, series, series_order, page_count, store_url, parent_id: _p, ...rel } = d;
@@ -789,7 +821,12 @@ export async function workForm(work, defaults = {}) {
 }
 
 function releaseForm(work, rel) {
-  showForm(rel ? 'Edit release' : `Add a release of “${work.title}”`, releaseFields(rel), async (d) => {
+  const fields = `
+    ${releaseFields(rel)}
+    <label class="check"><input type="checkbox" name="owned_physical" ${rel?.owned_physical ? 'checked' : ''}> Own print copy</label>
+    <label class="check"><input type="checkbox" name="owned_pdf" ${rel?.owned_pdf ? 'checked' : ''}> Own PDF</label>
+    ${collectorFields(rel)}`;
+  showForm(rel ? 'Edit release' : `Add a release of “${work.title}”`, fields, async (d) => {
     const updated = rel ? await api.updateRelease(rel.id, d) : await api.createRelease(work.id, d);
     await refresh(work, updated, rel ? 'Saved' : 'Release added');
   });
