@@ -40,6 +40,9 @@ services:
       # one of two variables, so the app refuses to start when neither is set.
       DND_TRACKER_TRUSTED_PROXIES: ${DND_TRACKER_TRUSTED_PROXIES:-${TRAEFIK_IP:-}}
       DND_TRACKER_REQUIRE_TRUSTED_PROXIES: "true"
+      DND_TRACKER_PUBLIC_PDFS: ${DND_TRACKER_PUBLIC_PDFS:-true}
+      DND_TRACKER_ENABLE_API_DOCS: ${DND_TRACKER_ENABLE_API_DOCS:-true}
+      DND_TRACKER_RATE_LIMIT: ${DND_TRACKER_RATE_LIMIT:-60}
     cpu_shares: ${DND_TRACKER_CPU_SHARES:-1024}
     mem_limit: ${DND_TRACKER_MEM_LIMIT:-512m}
     volumes:

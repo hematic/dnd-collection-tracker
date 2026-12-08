@@ -2,6 +2,14 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [3.0.0] - 2026-12-07
+
+### Changed
+- Collector analytics, spend rollups, and insurance export: replaced client-side full-catalog stats with a SQL-backed GET /api/stats endpoint showing spend by currency, copy condition distribution, acquisitions by year, and clickable Campaign Setting and Series completion bars; added collector fields to inventory CSVs plus a dedicated Insurance / Collector inventory export scope.
+- Security and abuse controls: added DND_TRACKER_PUBLIC_PDFS (gate /pdf/{release_id} behind reverse-proxy authentication), DND_TRACKER_ENABLE_API_DOCS (disable /docs, /redoc, /api/docs, and /openapi.json in production), bounded FTS5 PDF search terms with streamed/capped CSV export, and per-IP sliding-window rate limiting (DND_TRACKER_RATE_LIMIT).
+- Backend and UI performance: added work_fts FTS5 catalog search, scoped CTEs, and weak ETag / 304 Not Modified caching on /api/books and /api/stats; added CSS content-visibility: auto and progressive requestAnimationFrame chunked rendering for large shelves, grids, and tables.
+- UI improvements: added Saved Filter Views, persistent filter sidebar group state, multi-select searchable Series filtering, and a shared theme-aware <dialog> confirmation helper replacing all native window.confirm() prompts.
+
 ## [2.6.7] - 2026-12-07
 
 ### Changed

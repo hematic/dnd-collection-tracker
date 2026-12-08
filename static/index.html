@@ -63,6 +63,15 @@
         </div>
       </section>
 
+      <details class="filter-group" data-filter-group="saved-views">
+        <summary>Saved Views <span class="filter-count" data-count-for="saved-views" hidden></span></summary>
+        <div class="saved-views-add">
+          <input id="saved-view-name" type="text" maxlength="50" placeholder="Name current view…" aria-label="Saved view name">
+          <button id="save-view-btn" class="secondary" type="button">Save</button>
+        </div>
+        <div id="saved-views-list" class="saved-views-list"></div>
+      </details>
+
       <details class="filter-group" data-filter-group="releases">
         <summary>Releases <span class="filter-count" data-count-for="releases" hidden></span></summary>
         <label class="check"><input type="checkbox" id="all-releases"> Show every release separately</label>
@@ -143,8 +152,9 @@
 
       <details class="filter-group" data-filter-group="series">
         <summary>Series <span class="filter-count" data-count-for="series" hidden></span></summary>
-        <input id="series-select" class="checklist-filter" type="search" list="series-options" placeholder="All series — type to search…" aria-label="Filter by series" autocomplete="off">
-        <datalist id="series-options"></datalist>
+        <input type="search" class="checklist-filter" data-checklist-filter="series" placeholder="Filter series…" aria-label="Filter series">
+        <button class="link group-clear" data-clear="series">Clear selection</button>
+        <div id="series-list" class="checklist"></div>
       </details>
 
       <details class="filter-group" data-filter-group="tag">
@@ -305,6 +315,7 @@
   <aside id="drawer" class="drawer" hidden aria-modal="true" role="dialog"></aside>
 
   <dialog id="form-dialog"></dialog>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title"></dialog>
   <dialog id="stats-dialog" aria-labelledby="stats-title"></dialog>
   <dialog id="export-dialog" aria-labelledby="export-title">
     <div class="help-dialog-head">
@@ -320,6 +331,7 @@
             <option value="filtered">Current filtered view</option>
             <option value="missing">Not physically owned</option>
             <option value="owned">Physically owned</option>
+            <option value="insurance">Insurance / Collector inventory (owned)</option>
           </select>
         </label>
         <label>Edition
@@ -387,8 +399,8 @@
       <p>Access depends on the deployment configuration. In the Docker deployment, admins can add and update books, releases, covers, and ownership; other users can browse and search. Use the book details drawer to edit a book or one of its releases.</p>
     </details>
     <p class="app-version">Version <strong id="app-version">Loading…</strong>
-      <a href="/changelog" target="_blank" rel="noopener">Release notes</a> ·
-      <a href="/api/docs" target="_blank" rel="noopener">API docs</a>
+      <a href="/changelog" target="_blank" rel="noopener">Release notes</a><span id="help-api-docs-wrap"> ·
+      <a href="/api/docs" target="_blank" rel="noopener">API docs</a></span>
     </p>
     <div class="form-actions">
       <button class="primary" type="button" data-close-help>Done</button>

@@ -1,5 +1,6 @@
 // Detail drawer (work + all its releases) and the add/edit forms.
 import { api } from './api.js';
+import { confirmDialog } from './dialog.js';
 import { coverHTML, esc, formatLevels } from './shelf.js';
 
 let ctx = null; // { meta, onChange, toast }
@@ -409,12 +410,22 @@ async function handleClick(e, work) {
       case 'add-release':
         return releaseForm(work, null);
       case 'delete-release':
-        if (!confirm(`Delete the release "${rel.label || rel.release_kind}"?`)) return;
+        if (!await confirmDialog({
+          title: 'Delete release',
+          message: `Delete the release "${rel.label || rel.release_kind}"?`,
+          confirmLabel: 'Delete',
+          danger: true,
+        })) return;
         return refresh(work, await api.deleteRelease(rid), 'Release deleted');
       case 'edit-work':
         return workForm(work);
       case 'delete-work':
-        if (!confirm(`Delete "${work.title}" and all its releases? Linked PDFs on disk are not touched.`)) return;
+        if (!await confirmDialog({
+          title: 'Delete book',
+          message: `Delete "${work.title}" and all its releases? Linked PDFs on disk are not touched.`,
+          confirmLabel: 'Delete book',
+          danger: true,
+        })) return;
         await api.deleteWork(work.id);
         closeDrawer();
         ctx.toast('Book deleted');

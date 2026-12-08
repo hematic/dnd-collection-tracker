@@ -45,6 +45,9 @@ The app itself reads these. The Compose files set the first three for you. Set t
 | `DND_TRACKER_ADMINS` | *(unset)* | As above. Unset means everyone can edit, which suits a local install. |
 | `DND_TRACKER_TRUSTED_PROXIES` | *(unset)* | As above. Unset means any client is accepted. |
 | `DND_TRACKER_REQUIRE_TRUSTED_PROXIES` | *(unset)* | `true` makes the app refuse to start until `DND_TRACKER_TRUSTED_PROXIES` is set. `docker-compose.yml` sets it. |
+| `DND_TRACKER_PUBLIC_PDFS` | `true` | Set to `false` to require an authenticated user (`Remote-User` / `Remote-Email`) before serving `/pdf/{release_id}` when `DND_TRACKER_ADMINS` is configured. |
+| `DND_TRACKER_ENABLE_API_DOCS` | `true` | Set to `false` to disable `/docs`, `/redoc`, `/api/docs`, and `/openapi.json` in production deployments. |
+| `DND_TRACKER_RATE_LIMIT` | `60` | Maximum requests per minute per client IP on `/api/search/pdf*` and `/api/export*` endpoints. Set to `0` to disable rate limiting. |
 | `DND_TRACKER_PDF_MAP` | *(unset)* | As above. |
 | `DND_TRACKER_DB` | `tracker.db` in the data folder | Database file path. Mainly for testing. |
 

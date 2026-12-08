@@ -11,19 +11,21 @@ import re
 import sqlite3
 import stat
 import time
+from collections import defaultdict, deque
 from collections.abc import Callable
 from datetime import date
 from email.utils import parsedate
 from io import StringIO
 from itertools import groupby
 from pathlib import Path
+from threading import Lock
 from typing import Annotated, Literal
 from urllib.parse import parse_qs, urlsplit
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 from starlette.datastructures import Headers, MutableHeaders
@@ -99,9 +101,71 @@ def _is_cross_site(request: Request) -> bool:
     return False
 
 
+_API_DOC_PATHS = frozenset({"/docs", "/docs/oauth2-redirect", "/redoc", "/api/docs", "/openapi.json"})
+_RATE_LIMITED_PATHS = frozenset({"/api/search/pdf", "/api/search/pdf.csv", "/api/export.csv", "/api/export-view.csv"})
+MAX_PDF_SEARCH_TERMS = 10
+MAX_PDF_SEARCH_EXPORT_PAGES = 20_000
+
+
+class _RateLimiter:
+    """Thread-safe sliding-window (60s) rate limiter keyed by client IP."""
+
+    def __init__(self, window_seconds: float = 60.0) -> None:
+        self._window = window_seconds
+        self._lock = Lock()
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+
+    def clear(self) -> None:
+        with self._lock:
+            self._hits.clear()
+
+    def check(self, key: str, limit: int) -> int | None:
+        """Record a hit; return Retry-After seconds if over ``limit``, else None."""
+        if limit <= 0:
+            return None
+        now = time.monotonic()
+        cutoff = now - self._window
+        with self._lock:
+            q = self._hits[key]
+            while q and q[0] <= cutoff:
+                q.popleft()
+            if len(q) >= limit:
+                retry = max(1, int(self._window - (now - q[0])) + 1)
+                return retry
+            q.append(now)
+            # Evict stale keys periodically to bound memory.
+            if len(self._hits) > 2048:
+                stale = [k for k, dq in self._hits.items() if not dq or dq[-1] <= cutoff]
+                for k in stale:
+                    del self._hits[k]
+        return None
+
+
+_rate_limiter = _RateLimiter()
+
+
+def _client_key(request: Request) -> str:
+    if settings.TRUSTED_PROXIES:
+        xff = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        if xff:
+            return xff
+    return request.client.host if request.client else "unknown"
+
+
 def _guard_rejection(request: Request) -> JSONResponse | None:
     if not settings.allowed_client(request):
         return JSONResponse({"detail": "Open this app through its public address (behind the login)."}, status_code=403)
+    path = request.url.path
+    if not settings.ENABLE_API_DOCS and path in _API_DOC_PATHS:
+        return JSONResponse({"detail": "Not found"}, status_code=404)
+    if path in _RATE_LIMITED_PATHS and settings.RATE_LIMIT_PER_MINUTE > 0:
+        retry_after = _rate_limiter.check(_client_key(request), settings.RATE_LIMIT_PER_MINUTE)
+        if retry_after is not None:
+            return JSONResponse(
+                {"detail": "Too many requests. Please wait a moment and try again."},
+                status_code=429,
+                headers={"Retry-After": str(retry_after)},
+            )
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         if not settings.can_edit(request):
             return JSONResponse({"detail": "You have read-only access to this collection."}, status_code=403)
@@ -300,6 +364,8 @@ def meta(request: Request):
     return {
         "user": settings.user(request),
         "can_edit": settings.can_edit(request),
+        "can_read_pdfs": settings.can_read_pdfs(request),
+        "api_docs_enabled": settings.ENABLE_API_DOCS,
         "can_open_external": hasattr(os, "startfile"),
         "pdf_library_enabled": bool(settings.PDF_ROOT),
         "version": APP_VERSION,
@@ -360,8 +426,36 @@ def remove_brand_logo():
     return _public_branding()
 
 
+def _weak_etag(*parts: str) -> str:
+    digest = hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:16]
+    return f'W/"{digest}"'
+
+
+def _etag_matches(request: Request | None, etag: str) -> bool:
+    if request is None:
+        return False
+    inm = request.headers.get("if-none-match", "").strip()
+    if not inm:
+        return False
+    if inm == "*":
+        return True
+    bare = etag.removeprefix("W/")
+    return any(tag.strip().removeprefix("W/") == bare for tag in inm.split(","))
+
+
+@app.get("/api/stats", tags=["Collection"], summary="Get collection completion and collector analytics")
+def stats(request: Request, response: Response):
+    etag = _weak_etag("stats", db.db_version_token())
+    if _etag_matches(request, etag):
+        return Response(status_code=304, headers={"ETag": etag, "Cache-Control": "private, no-cache"})
+    response.headers["ETag"] = etag
+    return db.collection_stats()
+
+
 @app.get("/api/books", tags=["Collection"], summary="List, filter, search, and sort books or releases")
 def books(
+    request: Request = None,  # type: ignore[assignment]
+    response: Response = None,  # type: ignore[assignment]
     edition: str | None = None,
     type: str | None = None,
     publisher: list[str] | None = Query(None),
@@ -387,6 +481,11 @@ def books(
     series: Annotated[list[str] | None, Query()] = None,
     tag: Annotated[list[str] | None, Query()] = None,
 ):
+    etag = None
+    if request is not None and response is not None and request.url.path == "/api/books":
+        etag = _weak_etag("books", db.db_version_token(), str(request.url.query))
+        if _etag_matches(request, etag):
+            return Response(status_code=304, headers={"ETag": etag, "Cache-Control": "private, no-cache"})
     rows = db.list_books(
         editions=_split(edition),
         types=_split(type),
@@ -415,6 +514,8 @@ def books(
     )
     for r in rows:
         r["cover_url"] = _cover_url(r.get("cover_path"))
+    if etag is not None and response is not None:
+        response.headers["ETag"] = etag
     return rows
 
 
@@ -504,7 +605,9 @@ def _pdf_search_criteria(
     for item in selected_types:
         _check_enum(item, db.BOOK_TYPES, "book type")
     selected_settings = list(dict.fromkeys(s.strip() for s in (setting or []) if s is not None))
-    terms = re.findall(r"[\w]+", q, flags=re.UNICODE)
+    terms = re.findall(r"[\w]+", q, flags=re.UNICODE)[:MAX_PDF_SEARCH_TERMS]
+    if match == "any" and terms and all(len(t) < 2 for t in terms):
+        raise HTTPException(422, "Enter at least one word with 2 or more characters for 'any word' search")
     if match == "phrase" and terms:
         match_query = f'"{" ".join(terms)}"*'
     else:
@@ -572,21 +675,29 @@ def search_pdf_text(
     return {**result, "total": total, "results": [dict(row) for row in rows]}
 
 
-@app.get("/api/search/pdf.csv", tags=["PDF Search & Indexing"], summary="Export all PDF full-text search matches as CSV")
+@app.get("/api/search/pdf.csv", tags=["PDF Search & Indexing"], summary="Export PDF full-text search matches as CSV (streamed, bounded)")
 def export_pdf_search(criteria: PdfSearchCriteria):
     _, _, edition, editions, book_types, settings_list, match_query = criteria
-    output = StringIO(newline="")
-    writer = csv.writer(output, lineterminator="\r\n")
-    writer.writerow([
-        "Title", "Edition", "Book type", "Publisher", "Release",
-        "Physical copy owned", "Matching PDF pages",
-    ])
-    if match_query:
+
+    def _stream():
+        buf = StringIO(newline="")
+        writer = csv.writer(buf, lineterminator="\r\n")
+        buf.write("\ufeff")
+        writer.writerow([
+            "Title", "Edition", "Book type", "Publisher", "Release",
+            "Physical copy owned", "Matching PDF pages",
+        ])
+        yield buf.getvalue()
+        buf.seek(0)
+        buf.truncate(0)
+        if not match_query:
+            return
         with db.connect(read_only=True) as conn:
             rows = conn.execute(
                 "SELECT " + PDF_MATCH_COLUMNS + ", w.book_type, r.publisher, r.owned_physical"
-                + _pdf_match_sql(edition, editions, book_types, settings_list) + PDF_MATCH_ORDER,
-                (match_query, *([edition] if edition else []), *editions, *book_types, *settings_list),
+                + _pdf_match_sql(edition, editions, book_types, settings_list)
+                + PDF_MATCH_ORDER + " LIMIT ?",
+                (match_query, *([edition] if edition else []), *editions, *book_types, *settings_list, MAX_PDF_SEARCH_EXPORT_PAGES),
             )
             for _, matching_pages in groupby(rows, key=lambda row: row["release_id"]):
                 first = next(matching_pages)
@@ -600,7 +711,15 @@ def export_pdf_search(criteria: PdfSearchCriteria):
                     "Yes" if first["owned_physical"] else "No",
                     _format_pdf_pages(pages),
                 ])
-    return _csv_response(output, "dnd-pdf-search.csv")
+                yield buf.getvalue()
+                buf.seek(0)
+                buf.truncate(0)
+
+    return StreamingResponse(
+        _stream(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="dnd-pdf-search.csv"'},
+    )
 
 
 def _format_pdf_pages(pages: list[int]) -> str:
@@ -614,16 +733,19 @@ def _format_pdf_pages(pages: list[int]) -> str:
     return ", ".join(parts)
 
 
-@app.get("/api/export.csv", tags=["Export & Backup"], summary="Export book inventory CSV by ownership scope and edition")
+@app.get("/api/export.csv", tags=["Export & Backup"], summary="Export book inventory or collector insurance CSV by scope and edition")
 def export_csv(scope: str, edition: str | None = None):
-    """Download a book-level inventory CSV, optionally scoped to one edition."""
-    if scope not in {"all", "missing", "owned"}:
+    """Download a book-level inventory CSV (or per-copy insurance CSV), optionally scoped to one edition."""
+    if scope not in {"all", "missing", "owned", "insurance"}:
         raise HTTPException(422, "Unknown export scope")
     if edition is not None and edition not in db.EDITIONS:
         raise HTTPException(422, f"Unknown edition: {edition}")
 
-    physical_owned = {"all": None, "missing": False, "owned": True}[scope]
-    rows = db.export_books(edition=edition, physical_owned=physical_owned)
+    if scope == "insurance":
+        rows = db.export_insurance_releases(edition=edition)
+    else:
+        physical_owned = {"all": None, "missing": False, "owned": True}[scope]
+        rows = db.export_books(edition=edition, physical_owned=physical_owned)
     filename = f"dnd-collection-{scope}{'-' + _slug(edition) if edition else ''}.csv"
     return _inventory_csv(rows, filename)
 
@@ -632,7 +754,7 @@ def export_csv(scope: str, edition: str | None = None):
 def export_view_csv(rows: list[dict] = Depends(books)):
     """Download the same filtered, sorted releases returned by the collection API."""
     inventory = [
-        {**row, "release_year": row["year"], "physically_owned": row["own_hc"]}
+        {**row, "release_year": row["year"], "physically_owned": row["own_hc"], "release_notes": row.get("notes")}
         for row in rows
     ]
     return _inventory_csv(inventory, "dnd-collection-filtered.csv")
@@ -653,6 +775,7 @@ def _inventory_csv(rows: list[dict], filename: str) -> Response:
         "Title", "Edition", "Book type", "First published", "Release year",
         "Release kind", "Publisher", "Product code", "Module", "Levels", "Series", "Series #",
         "Pages", "ISBN", "Setting", "Part of box set", "Physical copy owned",
+        "Copy condition", "Price paid", "Acquired from", "Acquired date", "Release notes",
     ])
     for row in rows:
         values = [
@@ -662,6 +785,8 @@ def _inventory_csv(rows: list[dict], filename: str) -> Response:
             row.get("series"), row.get("series_order"), row.get("page_count"),
             row["isbn"], row["setting"], row["parent_title"],
             "Yes" if row["physically_owned"] else "No",
+            row.get("copy_condition"), row.get("price_paid"),
+            row.get("acquired_from"), row.get("acquired_date"), row.get("release_notes"),
         ]
         writer.writerow([_csv_cell(value) for value in values])
 
@@ -1678,7 +1803,9 @@ def reset_cover(release_id: str):
 
 @app.get("/pdf/{release_id}", tags=["Covers & PDFs"], summary="Serve a release's linked PDF inline")
 @app.head("/pdf/{release_id}", include_in_schema=False)
-def serve_pdf(release_id: str):
+def serve_pdf(release_id: str, request: Request = None):  # type: ignore[assignment]
+    if request is not None and not settings.can_read_pdfs(request):
+        raise HTTPException(403, "Sign in to open linked PDFs.")
     with db.connect(read_only=True) as conn:
         rel = _get_release(conn, release_id)
     path = rel["pdf_path"] and settings.local_path(rel["pdf_path"])

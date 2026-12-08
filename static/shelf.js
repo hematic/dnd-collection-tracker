@@ -105,6 +105,19 @@ function shelfTag(b) {
     </div>`;
 }
 
+let renderSeq = 0;
+
+function canChunk(el) {
+  return typeof requestAnimationFrame === 'function' && typeof el.insertAdjacentHTML === 'function';
+}
+
+function scheduleChunks(token, step) {
+  requestAnimationFrame(() => {
+    if (token !== renderSeq) return;
+    if (step()) scheduleChunks(token, step);
+  });
+}
+
 function shelfRows(list, perRow, showAll) {
   let html = '';
   for (let i = 0; i < list.length; i += perRow) {
@@ -123,10 +136,28 @@ export function renderShelfRows(el, list, { showAll }) {
   el.innerHTML = shelfRows(list, booksPerRow(host), showAll);
 }
 
-export function renderShelves(el, books, { editions, showAll, grouped, collapsed }) {
+export function renderShelves(el, books, { editions, showAll, grouped, collapsed, onChunk }) {
+  const token = ++renderSeq;
   const perRow = booksPerRow(el);
   if (!grouped) {
-    el.innerHTML = `<section class="shelf">${shelfRows(books, perRow, showAll)}</section>`;
+    const INITIAL_UNITS = 4;
+    const CHUNK_UNITS = 6;
+    const initialCount = INITIAL_UNITS * perRow;
+    if (!canChunk(el) || books.length <= initialCount) {
+      el.innerHTML = `<section class="shelf">${shelfRows(books, perRow, showAll)}</section>`;
+      return;
+    }
+    el.innerHTML = `<section class="shelf">${shelfRows(books.slice(0, initialCount), perRow, showAll)}</section>`;
+    const host = el.firstElementChild;
+    let offset = initialCount;
+    scheduleChunks(token, () => {
+      const next = books.slice(offset, offset + CHUNK_UNITS * perRow);
+      if (!next.length) return false;
+      host.insertAdjacentHTML('beforeend', shelfRows(next, perRow, showAll));
+      offset += next.length;
+      onChunk?.();
+      return offset < books.length;
+    });
     return;
   }
   // Newest RPG edition first; non-edition shelves stay at the bottom.
@@ -142,7 +173,8 @@ export function renderShelves(el, books, { editions, showAll, grouped, collapsed
       ${sections.map(([ed]) => `<button type="button" class="jump-pill" data-jump="${esc(ed)}"><span class="swatch" style="background:${EDITION_COLORS[ed] || '#555'}"></span>${esc(ed)}</button>`).join('')}
       <button type="button" class="link jump-toggle" data-collapse-all="${allCollapsed ? 'expand' : 'collapse'}">${allCollapsed ? 'Expand all' : 'Collapse all'}</button>
     </nav>` : '';
-  el.innerHTML = jumpBar + sections.map(([ed, list]) => {
+
+  const sectionMarkup = (ed, list, renderRowsNow) => {
     const color = EDITION_COLORS[ed] || '#555';
     const hc = list.filter(b => b.own_hc).length;
     const pdf = list.filter(b => b.own_pdf).length;
@@ -155,13 +187,61 @@ export function renderShelves(el, books, { editions, showAll, grouped, collapsed
           ${hc || pdf ? ` · ${hc} HC · ${pdf} PDF` : ''}</span>
         <button data-collapse="${esc(ed)}" aria-expanded="${!isCollapsed}">${isCollapsed ? 'Show ▸' : 'Hide ▾'}</button>
       </div>
-      <div class="shelf-rows">${isCollapsed ? '' : shelfRows(list, perRow, showAll)}</div>
+      <div class="shelf-rows">${isCollapsed || !renderRowsNow ? '' : shelfRows(list, perRow, showAll)}</div>
     </section>`;
+  };
+
+  if (!canChunk(el) || books.length <= 160) {
+    el.innerHTML = jumpBar + sections.map(([ed, list]) => sectionMarkup(ed, list, true)).join('');
+    return;
+  }
+
+  // Render the first 2 expanded sections immediately and fill remaining shelves over animation frames.
+  let immediateExpanded = 0;
+  const deferred = [];
+  el.innerHTML = jumpBar + sections.map(([ed, list], idx) => {
+    const isCollapsed = collapsed.has(ed);
+    const renderNow = !isCollapsed && immediateExpanded < 2;
+    if (renderNow) immediateExpanded++;
+    else if (!isCollapsed) deferred.push([idx, list]);
+    return sectionMarkup(ed, list, renderNow);
   }).join('');
+
+  if (deferred.length) {
+    const shelfEls = el.querySelectorAll('section.shelf');
+    let dIdx = 0;
+    scheduleChunks(token, () => {
+      if (dIdx >= deferred.length) return false;
+      const [secIdx, list] = deferred[dIdx++];
+      const rowsEl = shelfEls[secIdx]?.querySelector('.shelf-rows');
+      if (rowsEl && !shelfEls[secIdx].classList.contains('collapsed') && !rowsEl.children.length) {
+        rowsEl.innerHTML = shelfRows(list, perRow, showAll);
+        onChunk?.();
+      }
+      return dIdx < deferred.length;
+    });
+  }
 }
 
-export function renderGrid(el, books, { showAll }) {
-  el.innerHTML = `<div class="grid">${books.map(b => bookCard(b, showAll)).join('')}</div>`;
+export function renderGrid(el, books, { showAll, onChunk } = {}) {
+  const token = ++renderSeq;
+  const INITIAL = 100;
+  const CHUNK = 120;
+  if (!canChunk(el) || books.length <= INITIAL) {
+    el.innerHTML = `<div class="grid">${books.map(b => bookCard(b, showAll)).join('')}</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="grid">${books.slice(0, INITIAL).map(b => bookCard(b, showAll)).join('')}</div>`;
+  const grid = el.firstElementChild;
+  let offset = INITIAL;
+  scheduleChunks(token, () => {
+    const next = books.slice(offset, offset + CHUNK);
+    if (!next.length) return false;
+    grid.insertAdjacentHTML('beforeend', next.map(b => bookCard(b, showAll)).join(''));
+    offset += next.length;
+    onChunk?.();
+    return offset < books.length;
+  });
 }
 
 const COLS = [
@@ -178,10 +258,29 @@ const COLS = [
   [null, 'Owned', b => [b.own_hc && 'HC', b.own_pdf && (b.pdf_release_id ? 'PDF' : 'PDF (unlinked)')].filter(Boolean).join(' + ')],
 ];
 
-export function renderTable(el, books, { sort, desc }) {
-  el.innerHTML = `<div class="table-wrap"><table class="books">
-    <thead><tr>${COLS.map(([key, label]) => `<th ${key ? `data-sort="${key}"` : ''}>${label}${key === sort ? (desc ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead>
-    <tbody>${books.map(b => `<tr data-work="${esc(b.work_id)}" data-release="${esc(b.id)}" tabindex="0">${COLS.map(([key, , fn, raw]) =>
-      `<td class="${key === 'title' ? 'title' : ''}">${raw ? fn(b) : esc(fn(b))}</td>`).join('')}</tr>`).join('')}</tbody>
-  </table></div>`;
+function tableRow(b) {
+  return `<tr data-work="${esc(b.work_id)}" data-release="${esc(b.id)}" tabindex="0">${COLS.map(([key, , fn, raw]) =>
+    `<td class="${key === 'title' ? 'title' : ''}">${raw ? fn(b) : esc(fn(b))}</td>`).join('')}</tr>`;
+}
+
+export function renderTable(el, books, { sort, desc, onChunk }) {
+  const token = ++renderSeq;
+  const INITIAL = 120;
+  const CHUNK = 160;
+  const head = `<thead><tr>${COLS.map(([key, label]) => `<th ${key ? `data-sort="${key}"` : ''}>${label}${key === sort ? (desc ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead>`;
+  if (!canChunk(el) || books.length <= INITIAL) {
+    el.innerHTML = `<div class="table-wrap"><table class="books">${head}<tbody>${books.map(tableRow).join('')}</tbody></table></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="table-wrap"><table class="books">${head}<tbody>${books.slice(0, INITIAL).map(tableRow).join('')}</tbody></table></div>`;
+  const tbody = el.querySelector('tbody');
+  let offset = INITIAL;
+  scheduleChunks(token, () => {
+    const next = books.slice(offset, offset + CHUNK);
+    if (!next.length) return false;
+    tbody.insertAdjacentHTML('beforeend', next.map(tableRow).join(''));
+    offset += next.length;
+    onChunk?.();
+    return offset < books.length;
+  });
 }

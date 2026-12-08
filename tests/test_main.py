@@ -161,7 +161,15 @@ class DatabaseOptimizationTests(unittest.TestCase):
         )
         self.assertIn("\x1fRed dragons\x1e", first["results"][0]["snippet"])
         export = main.export_pdf_search(criteria)
-        self.assertEqual(list(csv.reader(StringIO(export.body.decode("utf-8-sig")))), [
+
+        async def _collect():
+            chunks = []
+            async for chunk in export.body_iterator:
+                chunks.append(chunk.encode("utf-8") if isinstance(chunk, str) else chunk)
+            return b"".join(chunks)
+
+        body = asyncio.run(_collect())
+        self.assertEqual(list(csv.reader(StringIO(body.decode("utf-8-sig")))), [
             ["Title", "Edition", "Book type", "Publisher", "Release", "Physical copy owned", "Matching PDF pages"],
             ["alpha, Bestiary", "AD&D 2e", "Sourcebook", "Example Press", "Original", "Yes", "3, 4, 22-25"],
             ["alpha, Bestiary", "AD&D 2e", "Sourcebook", "", "Original (Alt cover)", "No", "6-8"],
@@ -1014,6 +1022,174 @@ class DatabaseOptimizationTests(unittest.TestCase):
         )
         self.assertEqual(not_mod_status, 304)
         self.assertEqual(not_mod_body, b"")
+
+    def test_stats_endpoint_collector_analytics_and_etag(self):
+        with db.connect() as conn:
+            conn.execute(
+                "UPDATE work SET setting = 'Forgotten Realms', series = 'Avatar', series_order = 1, page_count = 96 WHERE id = 'book'"
+            )
+            conn.execute(
+                "INSERT INTO work (id, title, edition, book_type, setting, series, series_order, page_count) "
+                "VALUES ('book2', 'Tantras', 'AD&D 2e', 'Adventure', 'Forgotten Realms', 'Avatar', 2, 128)"
+            )
+            conn.execute(
+                "UPDATE release SET owned_physical = 1, copy_condition = 'Fine', price_paid = '$25.50', "
+                "acquired_from = 'FLGS', acquired_date = '2025-06' WHERE id = 'release'"
+            )
+            conn.execute(
+                "INSERT INTO release (id, work_id, owned_physical, owned_pdf, copy_condition, price_paid, acquired_date) "
+                "VALUES ('rel2', 'book2', 1, 1, 'fine', '€15', '2026-01-10')"
+            )
+            conn.execute(
+                "INSERT INTO release (id, work_id, release_kind, owned_physical, price_paid) "
+                "VALUES ('rel3', 'book2', 'Reprint', 1, 'gift')"
+            )
+
+        async def get(path, headers=()):
+            scope = {
+                "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
+                "method": "GET", "scheme": "http", "path": path, "raw_path": path.encode(),
+                "query_string": b"", "headers": list(headers),
+                "client": ("127.0.0.1", 12345), "server": ("testserver", 80),
+            }
+            messages = []
+            requested = False
+
+            async def receive():
+                nonlocal requested
+                if not requested:
+                    requested = True
+                    return {"type": "http.request", "body": b"", "more_body": False}
+                await asyncio.Event().wait()
+
+            async def send(message):
+                messages.append(message)
+
+            await asyncio.wait_for(main.app(scope, receive, send), timeout=5)
+            start = next(m for m in messages if m["type"] == "http.response.start")
+            resp_headers = {k.decode().lower(): v.decode() for k, v in start["headers"]}
+            body = b"".join(m.get("body", b"") for m in messages if m["type"] == "http.response.body")
+            return start["status"], resp_headers, body
+
+        status, headers, body = asyncio.run(get("/api/stats"))
+        self.assertEqual(status, 200)
+        self.assertIn("etag", headers)
+        data = json.loads(body)
+        self.assertEqual(data["total"], 2)
+        self.assertEqual(data["owned_physical"], 2)
+        self.assertEqual(data["owned_pdf"], 1)
+        self.assertEqual(data["owned_pages"], 224)
+        self.assertEqual(data["collector"]["spend_by_currency"], {"$": 25.5, "€": 15.0})
+        self.assertEqual(data["collector"]["priced_copies"], 2)
+        self.assertEqual(data["collector"]["unparsed_prices"], 1)
+        self.assertEqual(data["collector"]["conditions"], [{"condition": "Fine", "count": 2}])
+        self.assertEqual(
+            data["collector"]["acquisitions_by_year"],
+            [{"year": "2026", "count": 1}, {"year": "2025", "count": 1}],
+        )
+        self.assertEqual(data["by_setting"][0]["setting"], "Forgotten Realms")
+        self.assertEqual(data["by_series"][0]["series"], "Avatar")
+
+        # Matching ETag returns 304 Not Modified.
+        status_304, _, body_304 = asyncio.run(get("/api/stats", [(b"if-none-match", headers["etag"].encode())]))
+        self.assertEqual(status_304, 304)
+        self.assertEqual(body_304, b"")
+
+        # Insurance CSV includes only physically owned releases with collector columns.
+        ins = main.export_csv(scope="insurance")
+        rows = list(csv.DictReader(StringIO(ins.body.decode("utf-8-sig"))))
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["Copy condition"], "Fine")
+        self.assertEqual(rows[0]["Price paid"], "$25.50")
+        self.assertEqual(rows[0]["Acquired from"], "FLGS")
+        self.assertEqual(rows[0]["Acquired date"], "2025-06")
+
+    def test_books_etag_and_work_fts_search(self):
+        with db.connect() as conn:
+            conn.execute("UPDATE work SET title = 'Keep on the Borderlands', notes = 'Caves of Chaos' WHERE id = 'book'")
+
+        # FTS5 catalog search matches title and notes.
+        self.assertEqual([b["work_id"] for b in db.list_books(q="Borderlands")], ["book"])
+        self.assertEqual([b["work_id"] for b in db.list_books(q="Chaos")], ["book"])
+        self.assertEqual(db.list_books(q="Nonexistent"), [])
+
+        async def get_books(headers=()):
+            scope = {
+                "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
+                "method": "GET", "scheme": "http", "path": "/api/books", "raw_path": b"/api/books",
+                "query_string": b"q=Borderlands", "headers": list(headers),
+                "client": ("127.0.0.1", 12345), "server": ("testserver", 80),
+            }
+            messages = []
+            requested = False
+
+            async def receive():
+                nonlocal requested
+                if not requested:
+                    requested = True
+                    return {"type": "http.request", "body": b"", "more_body": False}
+                await asyncio.Event().wait()
+
+            async def send(message):
+                messages.append(message)
+
+            await asyncio.wait_for(main.app(scope, receive, send), timeout=5)
+            start = next(m for m in messages if m["type"] == "http.response.start")
+            resp_headers = {k.decode().lower(): v.decode() for k, v in start["headers"]}
+            body = b"".join(m.get("body", b"") for m in messages if m["type"] == "http.response.body")
+            return start["status"], resp_headers, body
+
+        status, headers, _ = asyncio.run(get_books())
+        self.assertEqual(status, 200)
+        self.assertIn("etag", headers)
+        status_304, _, _ = asyncio.run(get_books([(b"if-none-match", headers["etag"].encode())]))
+        self.assertEqual(status_304, 304)
+
+        # Updating the DB invalidates the ETag.
+        with db.connect() as conn:
+            conn.execute("UPDATE work SET notes = 'Updated note' WHERE id = 'book'")
+        status_after, headers_after, _ = asyncio.run(get_books([(b"if-none-match", headers["etag"].encode())]))
+        self.assertEqual(status_after, 200)
+        self.assertNotEqual(headers_after["etag"], headers["etag"])
+
+    def test_public_pdfs_api_docs_toggles_and_rate_limiting(self):
+        with db.connect() as conn:
+            conn.execute("UPDATE release SET pdf_path = ? WHERE id = 'release'", (str(self.pdf_path),))
+
+        def req(path, headers=(), client="10.0.0.5"):
+            return Request({
+                "type": "http", "method": "GET", "path": path, "query_string": b"",
+                "headers": list(headers), "client": (client, 12345),
+            })
+
+        with patch.object(settings, "ADMINS", {"alice"}), \
+             patch.object(settings, "PUBLIC_PDFS", False):
+            with self.assertRaises(HTTPException) as ctx:
+                main.serve_pdf("release", req("/pdf/release"))
+            self.assertEqual(ctx.exception.status_code, 403)
+            resp = main.serve_pdf("release", req("/pdf/release", [(b"remote-user", b"bob")]))
+            self.assertEqual(resp.status_code, 200)
+
+        with patch.object(settings, "ENABLE_API_DOCS", False):
+            for doc_path in ("/docs", "/redoc", "/api/docs", "/openapi.json"):
+                rejected = main._guard_rejection(req(doc_path))
+                self.assertIsNotNone(rejected)
+                self.assertEqual(rejected.status_code, 404)
+
+        # Single-character 'any' search is rejected; rate limit returns 429 with Retry-After.
+        with self.assertRaises(HTTPException) as ctx:
+            main._pdf_search_criteria(q="a b", match="any")
+        self.assertEqual(ctx.exception.status_code, 422)
+
+        main._rate_limiter.clear()
+        with patch.object(settings, "RATE_LIMIT_PER_MINUTE", 2):
+            self.assertIsNone(main._guard_rejection(req("/api/search/pdf", client="10.0.0.99")))
+            self.assertIsNone(main._guard_rejection(req("/api/search/pdf", client="10.0.0.99")))
+            limited = main._guard_rejection(req("/api/search/pdf", client="10.0.0.99"))
+            self.assertIsNotNone(limited)
+            self.assertEqual(limited.status_code, 429)
+            self.assertIn("retry-after", {k.lower() for k in limited.headers})
+        main._rate_limiter.clear()
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 // App state, filter UI, URL-hash persistence and view switching.
 import { api } from './api.js';
+import { confirmDialog } from './dialog.js';
 import { EDITION_COLORS, booksPerRow, esc, renderGrid, renderShelfRows, renderShelves, renderTable } from './shelf.js';
 import { closeDrawer, initDetail, openDrawer, workForm } from './detail.js';
 import { clickItem, initSelect, isSelecting, paint } from './select.js';
@@ -151,11 +152,9 @@ function buildCatalogChecklist(key, names, blankLabel) {
 
 function buildCatalogChecklists() {
   buildCatalogChecklist('setting', meta.settings, 'No setting set');
+  buildCatalogChecklist('series', meta.series, null);
   buildCatalogChecklist('publisher', meta.publishers, 'None');
   if ($('#tag-list')) buildCatalogChecklist('tag', meta.tags, null);
-  const seriesChoices = [...new Set([...(meta.series || []), ...state.series])]
-    .filter(Boolean).sort((a, b) => a.localeCompare(b));
-  $('#series-options').innerHTML = seriesChoices.map(name => `<option value="${esc(name)}"></option>`).join('');
   const pdfSetting = $('#pdf-search-setting');
   if (pdfSetting) {
     const cur = pdfSetting.value;
@@ -163,6 +162,64 @@ function buildCatalogChecklists() {
       (meta.settings || []).map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
     pdfSetting.value = cur;
   }
+}
+
+// ---------------------------------------------------------------- saved views & sidebar state
+
+const SAVED_VIEWS_KEY = 'savedFilterViews';
+const FILTER_GROUPS_KEY = 'filterGroupsOpen';
+
+function loadSavedViews() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SAVED_VIEWS_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed.filter(v => v && typeof v.name === 'string' && typeof v.hash === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function storeSavedViews(views) {
+  try { localStorage.setItem(SAVED_VIEWS_KEY, JSON.stringify(views)); } catch { /* ignore */ }
+}
+
+function renderSavedViews() {
+  const list = $('#saved-views-list');
+  if (!list) return;
+  const views = loadSavedViews();
+  const badge = document.querySelector('[data-count-for="saved-views"]');
+  if (badge) {
+    badge.textContent = views.length ? String(views.length) : '';
+    badge.hidden = !views.length;
+  }
+  if (!views.length) {
+    list.innerHTML = '<p class="rmeta">Save your current filters and sort order for one-click recall.</p>';
+    return;
+  }
+  list.innerHTML = views.map((v, idx) => `
+    <div class="saved-view-row">
+      <button type="button" class="saved-view-apply" data-apply-view="${idx}" title="Apply saved view">${esc(v.name)}</button>
+      <button type="button" class="saved-view-del" data-delete-view="${idx}" aria-label="Delete saved view ${esc(v.name)}" title="Delete saved view">×</button>
+    </div>`).join('');
+}
+
+function restoreFilterGroups() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FILTER_GROUPS_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      $$('.filter-group[data-filter-group]').forEach(group => {
+        const key = group.dataset.filterGroup;
+        if (Object.prototype.hasOwnProperty.call(saved, key)) group.open = Boolean(saved[key]);
+      });
+    }
+  } catch { /* ignore */ }
+}
+
+function saveFilterGroups() {
+  const map = {};
+  $$('.filter-group[data-filter-group]').forEach(group => {
+    map[group.dataset.filterGroup] = group.open;
+  });
+  try { localStorage.setItem(FILTER_GROUPS_KEY, JSON.stringify(map)); } catch { /* ignore */ }
 }
 
 function renderActiveFilters() {
@@ -233,13 +290,13 @@ function syncControls() {
   $('#level-max').value = state.lmax;
   if ($('#pages-min')) $('#pages-min').value = state.pmin;
   if ($('#pages-max')) $('#pages-max').value = state.pmax;
-  if ($('#series-select') !== document.activeElement) $('#series-select').value = state.series[0] || '';
   if ($('#search') !== document.activeElement) $('#search').value = state.q;
   $$('[data-hide]').forEach(c => { c.checked = c.dataset.hide.split('|').every(k => state.hide.includes(k)); });
   $$('[data-list]').forEach(c => { c.checked = state[c.dataset.list].includes(c.value); });
   let totalFilters = 0;
   $$('[data-filter-group]').forEach(group => {
     const g = group.dataset.filterGroup;
+    if (g === 'saved-views') return;
     const count = g === 'collection'
       ? (printMode !== 'any' ? 1 : 0) + (pdfMode !== 'any' ? 1 : 0)
       : g === 'year'
@@ -248,9 +305,7 @@ function syncControls() {
           ? [$('#level-min').value, $('#level-max').value].filter(Boolean).length
           : g === 'pages'
             ? [$('#pages-min')?.value, $('#pages-max')?.value].filter(Boolean).length
-            : g === 'series'
-              ? state.series.length
-              : group.querySelectorAll('input[type="checkbox"]:checked').length;
+            : group.querySelectorAll('input[type="checkbox"]:checked').length;
     totalFilters += count;
     const badge = group.querySelector('[data-count-for]');
     badge.textContent = count ? String(count) : '';
@@ -475,29 +530,48 @@ function bindControls() {
   for (const id of ['#pages-min', '#pages-max']) {
     $(id)?.addEventListener('change', () => update({ pmin: $('#pages-min').value, pmax: $('#pages-max').value }));
   }
-  const seriesInput = $('#series-select');
-  const matchSeries = (val) => {
-    const q = val.trim().toLowerCase();
-    return q ? (meta.series || []).find(name => name.toLowerCase() === q) : '';
+  $$('.filter-group[data-filter-group]').forEach(group => {
+    group.addEventListener('toggle', saveFilterGroups);
+  });
+  const saveCurrentView = () => {
+    const input = $('#saved-view-name');
+    const name = (input?.value || '').trim();
+    if (!name) { toast('Enter a name for this view', true); input?.focus(); return; }
+    writeHash();
+    const hash = location.hash;
+    const views = loadSavedViews().filter(v => v.name.toLowerCase() !== name.toLowerCase());
+    views.unshift({ name, hash });
+    storeSavedViews(views.slice(0, 30));
+    if (input) input.value = '';
+    renderSavedViews();
+    toast(`Saved view “${name}”`);
   };
-  seriesInput.addEventListener('input', () => {
-    const val = seriesInput.value.trim();
-    if (!val) {
-      if (state.series.length) update({ series: [] });
+  $('#save-view-btn')?.addEventListener('click', saveCurrentView);
+  $('#saved-view-name')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); saveCurrentView(); }
+  });
+  $('#saved-views-list')?.addEventListener('click', (e) => {
+    const applyBtn = e.target.closest('[data-apply-view]');
+    if (applyBtn) {
+      const views = loadSavedViews();
+      const view = views[Number(applyBtn.dataset.applyView)];
+      if (!view) return;
+      history.replaceState(null, '', view.hash || location.pathname);
+      state = readHash();
+      setActivePage('collection');
+      syncControls();
+      load();
+      toast(`Applied view “${view.name}”`);
       return;
     }
-    const exact = matchSeries(val);
-    if (exact && state.series[0] !== exact) update({ series: [exact], sort: 'series', desc: false });
-  });
-  seriesInput.addEventListener('change', () => {
-    const exact = matchSeries(seriesInput.value);
-    if (exact) {
-      seriesInput.value = exact;
-      if (state.series[0] !== exact) update({ series: [exact], sort: 'series', desc: false });
-    } else if (!seriesInput.value.trim()) {
-      if (state.series.length) update({ series: [] });
-    } else {
-      seriesInput.value = state.series[0] || '';
+    const delBtn = e.target.closest('[data-delete-view]');
+    if (delBtn) {
+      const idx = Number(delBtn.dataset.deleteView);
+      const views = loadSavedViews();
+      const [removed] = views.splice(idx, 1);
+      storeSavedViews(views);
+      renderSavedViews();
+      if (removed) toast(`Removed view “${removed.name}”`);
     }
   });
   let t;
@@ -567,7 +641,11 @@ function bindControls() {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!confirm(`Restore user data from "${file.name}"? Matching ownership, notes, custom books, and PDF links will be updated.`)) return;
+    if (!await confirmDialog({
+      title: 'Restore JSON backup',
+      message: `Restore user data from "${file.name}"? Matching ownership, notes, custom books, and PDF links will be updated.`,
+      confirmLabel: 'Restore backup',
+    })) return;
     try {
       const r = await api.importBackup(file);
       const parts = [
@@ -672,8 +750,12 @@ function bindPdfSearch() {
   });
   $('#pdf-search-more').addEventListener('click', searchPdfPages);
   $('#index-pdfs').addEventListener('click', () => startPdfIndex('all'));
-  $('#reindex-pdfs').addEventListener('click', () => {
-    if (confirm('Re-index every linked PDF? This may take a while.')) startPdfIndex('reindex');
+  $('#reindex-pdfs').addEventListener('click', async () => {
+    if (await confirmDialog({
+      title: 'Re-index all PDFs',
+      message: 'Re-index every linked PDF? This may take a while.',
+      confirmLabel: 'Re-index all',
+    })) startPdfIndex('reindex');
   });
   $('#retry-pdfs').addEventListener('click', () => startPdfIndex('failed'));
   $('#pause-pdfs').addEventListener('click', () => startPdfIndex('pause'));
@@ -985,36 +1067,58 @@ async function openStatsDialog() {
     <p class="rmeta">Calculating collection statistics…</p>`;
   dlg.querySelector('[data-close-stats]').onclick = () => dlg.close();
   dlg.showModal();
-  let allBooks = books;
-  const isUnfiltered = !state.all && !state.contents && JSON.stringify({ ...state, page: 0, view: 0, sort: 0, desc: 0, grouped: 0, book: 0 }) ===
-    JSON.stringify({ ...DEFAULTS, page: 0, view: 0, sort: 0, desc: 0, grouped: 0, book: 0 });
-  if (!isUnfiltered) {
-    try {
-      allBooks = await api.books({ sort: 'year', desc: true });
-    } catch (e) {
-      dlg.innerHTML = `<div class="help-dialog-head">
-          <h2 id="stats-title">Collection Stats</h2>
-          <button class="icon-btn" type="button" data-close-stats aria-label="Close">×</button>
-        </div>
-        <p class="form-error">${esc(e.message)}</p>`;
-      dlg.querySelector('[data-close-stats]').onclick = () => dlg.close();
-      return;
-    }
+  let stats;
+  try {
+    stats = await api.stats();
+  } catch (e) {
+    dlg.innerHTML = `<div class="help-dialog-head">
+        <h2 id="stats-title">Collection Stats</h2>
+        <button class="icon-btn" type="button" data-close-stats aria-label="Close">×</button>
+      </div>
+      <p class="form-error">${esc(e.message)}</p>`;
+    dlg.querySelector('[data-close-stats]').onclick = () => dlg.close();
+    return;
   }
-  const total = allBooks.length;
-  const hc = allBooks.filter(b => b.own_hc).length;
-  const pdf = allBooks.filter(b => b.own_pdf).length;
-  const both = allBooks.filter(b => b.own_hc || b.own_pdf).length;
-  const ownedPages = allBooks.reduce((sum, b) => sum + ((b.own_hc || b.own_pdf) && b.page_count ? b.page_count : 0), 0);
+  const { total, owned_physical: hc, owned_pdf: pdf, owned_any: both, owned_pages: ownedPages } = stats;
   const pct = (n, d) => d ? Math.round((n / d) * 100) : 0;
-  const byEd = new Map(meta.editions.map(e => [e, { total: 0, hc: 0, pdf: 0 }]));
-  for (const b of allBooks) {
-    const row = byEd.get(b.edition) || (byEd.set(b.edition, { total: 0, hc: 0, pdf: 0 }), byEd.get(b.edition));
-    row.total++;
-    if (b.own_hc) row.hc++;
-    if (b.own_pdf) row.pdf++;
-  }
-  const edRows = [...byEd].filter(([, s]) => s.total > 0);
+  const edRows = stats.by_edition || [];
+  const settingRows = stats.by_setting || [];
+  const seriesRows = stats.by_series || [];
+  const collector = stats.collector || {};
+  const spendEntries = Object.entries(collector.spend_by_currency || {});
+  const fmtMoney = (cur, amt) => {
+    const num = amt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return cur.length === 1 || cur.endsWith('$') ? `${cur}${num}` : `${cur} ${num}`;
+  };
+  const spendSummary = spendEntries.map(([cur, amt]) => fmtMoney(cur, amt)).join(' · ');
+  const conditions = collector.conditions || [];
+  const acqYears = collector.acquisitions_by_year || [];
+  const hasCollectorData = spendEntries.length || conditions.length || acqYears.length;
+  const maxAcq = acqYears.reduce((m, r) => Math.max(m, r.count), 1);
+
+  const collectorHTML = hasCollectorData ? `
+    <h3>Collector Analytics</h3>
+    <div class="stats-collector">
+      ${spendEntries.length ? `<div class="stat-card"><strong>${esc(spendSummary)}</strong><span>Total spend (${collector.priced_copies} priced ${collector.priced_copies === 1 ? 'copy' : 'copies'}${collector.unparsed_prices ? `, ${collector.unparsed_prices} other` : ''})</span></div>` : ''}
+      ${conditions.length ? `<div class="stats-chips-block"><span class="rmeta">Copy condition</span><div class="stats-chips">${conditions.map(c => `<span class="stats-chip">${esc(c.condition)} <strong>${c.count}</strong></span>`).join('')}</div></div>` : ''}
+      ${acqYears.length ? `<div class="stats-acq-block"><span class="rmeta">Acquisitions by year</span><div class="stats-acq-list">${acqYears.map(r => `
+        <div class="stats-acq-row">
+          <span class="stats-acq-year">${esc(r.year)}</span>
+          <span class="stats-bar"><span class="stats-fill hc" style="width:${pct(r.count, maxAcq)}%"></span></span>
+          <span class="rmeta">${r.count}</span>
+        </div>`).join('')}</div></div>` : ''}
+    </div>` : '';
+
+  const barRow = (attr, value, label, s, swatch = '') => `
+    <button type="button" class="stats-ed-row" ${attr}="${esc(value)}" title="Filter collection to ${esc(value)}">
+      <span class="stats-ed-name">${swatch}${esc(label)}</span>
+      <span class="stats-ed-bars">
+        <span class="stats-bar" title="Print: ${s.hc} / ${s.total} (${pct(s.hc, s.total)}%)"><span class="stats-fill hc" style="width:${pct(s.hc, s.total)}%"></span></span>
+        <span class="stats-bar" title="PDF: ${s.pdf} / ${s.total} (${pct(s.pdf, s.total)}%)"><span class="stats-fill pdf" style="width:${pct(s.pdf, s.total)}%"></span></span>
+      </span>
+      <span class="stats-ed-nums rmeta">${s.hc} HC · ${s.pdf} PDF / ${s.total}</span>
+    </button>`;
+
   dlg.innerHTML = `
     <div class="help-dialog-head">
       <h2 id="stats-title">Collection Stats</h2>
@@ -1027,18 +1131,14 @@ async function openStatsDialog() {
       <div class="stat-card"><strong>${both.toLocaleString()} <small>${pct(both, total)}%</small></strong><span>Any format owned</span></div>
       ${ownedPages ? `<div class="stat-card"><strong>${ownedPages.toLocaleString()}</strong><span>Owned pages</span></div>` : ''}
     </div>
+    ${collectorHTML}
     <h3>By Edition</h3>
-    <div class="stats-editions">${edRows.map(([ed, s]) => {
-      const color = EDITION_COLORS[ed] || '#555';
-      return `<button type="button" class="stats-ed-row" data-stats-edition="${esc(ed)}" title="Filter collection to ${esc(ed)}">
-        <span class="stats-ed-name"><span class="swatch" style="background:${color}"></span>${esc(ed)}</span>
-        <span class="stats-ed-bars">
-          <span class="stats-bar" title="Print: ${s.hc} / ${s.total} (${pct(s.hc, s.total)}%)"><span class="stats-fill hc" style="width:${pct(s.hc, s.total)}%"></span></span>
-          <span class="stats-bar" title="PDF: ${s.pdf} / ${s.total} (${pct(s.pdf, s.total)}%)"><span class="stats-fill pdf" style="width:${pct(s.pdf, s.total)}%"></span></span>
-        </span>
-        <span class="stats-ed-nums rmeta">${s.hc} HC · ${s.pdf} PDF / ${s.total}</span>
-      </button>`;
-    }).join('')}</div>
+    <div class="stats-editions">${edRows.map(s => barRow(
+      'data-stats-edition', s.edition, s.edition, s,
+      `<span class="swatch" style="background:${EDITION_COLORS[s.edition] || '#555'}"></span>`,
+    )).join('')}</div>
+    ${settingRows.length ? `<h3>By Campaign Setting</h3><div class="stats-editions">${settingRows.map(s => barRow('data-stats-setting', s.setting, s.setting, s)).join('')}</div>` : ''}
+    ${seriesRows.length ? `<h3>By Series</h3><div class="stats-editions">${seriesRows.map(s => barRow('data-stats-series', s.series, s.series, s)).join('')}</div>` : ''}
     <div class="form-actions">
       <button class="primary" type="button" data-close-stats>Done</button>
     </div>`;
@@ -1048,6 +1148,20 @@ async function openStatsDialog() {
       dlg.close();
       setActivePage('collection');
       update({ ...DEFAULTS, view: state.view, sort: state.sort, desc: state.desc, grouped: state.grouped, edition: [b.dataset.statsEdition] });
+    };
+  });
+  dlg.querySelectorAll('[data-stats-setting]').forEach(b => {
+    b.onclick = () => {
+      dlg.close();
+      setActivePage('collection');
+      update({ ...DEFAULTS, view: state.view, sort: state.sort, desc: state.desc, grouped: state.grouped, setting: [b.dataset.statsSetting] });
+    };
+  });
+  dlg.querySelectorAll('[data-stats-series]').forEach(b => {
+    b.onclick = () => {
+      dlg.close();
+      setActivePage('collection');
+      update({ ...DEFAULTS, view: state.view, sort: 'series', desc: false, grouped: state.grouped, series: [b.dataset.statsSeries] });
     };
   });
 }
@@ -1067,7 +1181,7 @@ function render() {
       : '<div class="empty">No books match these filters.</div>';
     return;
   }
-  const opts = { editions: meta.editions, showAll: state.all, grouped: state.grouped, collapsed, sort: state.sort, desc: state.desc };
+  const opts = { editions: meta.editions, showAll: state.all, grouped: state.grouped, collapsed, sort: state.sort, desc: state.desc, onChunk: paint };
   if (state.view === 'grid') renderGrid(el, books, opts);
   else if (state.view === 'table') renderTable(el, books, opts);
   else { lastPerRow = booksPerRow(el); renderShelves(el, books, opts); }
@@ -1143,7 +1257,7 @@ function bindContent() {
     if (!item) return;
     if (isSelecting()) return clickItem(e, item);
     const wantsInfo = e.target.closest('[data-info]') || item.tagName === 'TR';
-    if (!wantsInfo && item.dataset.pdfRelease) {
+    if (!wantsInfo && item.dataset.pdfRelease && meta?.can_read_pdfs !== false) {
       window.open(api.pdfUrl(item.dataset.pdfRelease), '_blank', 'noopener');
     } else {
       openDrawer(item.dataset.work, item.dataset.release, { fromShelf: true });
@@ -1190,6 +1304,10 @@ export function toast(msg, isError = false) {
   document.body.classList.toggle('no-external', !meta.can_open_external);
   if (meta.user) $('#whoami').textContent = meta.can_edit ? meta.user : `${meta.user} (view only)`;
   $('#app-version').textContent = meta.version;
+  const apiDocsWrap = $('#help-api-docs-wrap');
+  if (apiDocsWrap) apiDocsWrap.hidden = meta.api_docs_enabled === false;
+  restoreFilterGroups();
+  renderSavedViews();
   // Keep sticky shelves and the sidebar below the app and collection toolbars.
   const topbar = $('.topbar');
   const collectionToolbar = $('.collection-toolbar');

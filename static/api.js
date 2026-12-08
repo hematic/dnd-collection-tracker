@@ -21,6 +21,7 @@ const enc = encodeURIComponent;
 
 export const api = {
   meta: () => request('GET', '/api/meta'),
+  stats: () => request('GET', '/api/stats'),
   boxsets: () => request('GET', '/api/boxsets'),
   books: (params) => request('GET', '/api/books?' + new URLSearchParams(params)),
   searchPdfText: (params) => request('GET', '/api/search/pdf?' + new URLSearchParams(params)),

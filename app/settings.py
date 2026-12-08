@@ -19,6 +19,17 @@ DND_TRACKER_REQUIRE_TRUSTED_PROXIES
                       "true" makes the app refuse to start without
                       DND_TRACKER_TRUSTED_PROXIES. docker-compose.yml sets it, because
                       Compose can't require "this variable or its old name, TRAEFIK_IP".
+DND_TRACKER_PUBLIC_PDFS
+                      "false" restricts /pdf/{release_id} to authenticated users (requests
+                      carrying Remote-User/Remote-Email) when DND_TRACKER_ADMINS is set.
+                      Default: true (read-only visitors can open linked PDFs).
+DND_TRACKER_ENABLE_API_DOCS
+                      "false" disables /docs, /redoc, /api/docs, and /openapi.json.
+                      Default: true.
+DND_TRACKER_RATE_LIMIT
+                      Maximum requests per minute per client IP on expensive search and
+                      export endpoints (/api/search/pdf*, /api/export*). Set to 0 to disable.
+                      Default: 60.
 """
 from __future__ import annotations
 
@@ -43,6 +54,23 @@ def _parse_map(raw: str) -> list[tuple[str, str]]:
     return sorted(pairs, key=lambda p: len(p[0]), reverse=True)
 
 
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    return raw.strip().lower() not in ("false", "0", "no", "off")
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        return max(0, int(raw.strip()))
+    except ValueError:
+        return default
+
+
 PDF_MAP = _parse_map(os.environ.get("DND_TRACKER_PDF_MAP", ""))
 PDF_ROOT = os.environ.get("DND_TRACKER_PDF_ROOT")
 LIBRARY_PREFIX = "library:"
@@ -51,6 +79,9 @@ IDENTITY_HEADERS = ("remote-user", "remote-email")
 TRUSTED_PROXIES = {ip.strip() for ip in os.environ.get("DND_TRACKER_TRUSTED_PROXIES", "").split(",") if ip.strip()}
 LOOPBACK = {"127.0.0.1", "::1"}
 REQUIRE_TRUSTED_PROXIES = os.environ.get("DND_TRACKER_REQUIRE_TRUSTED_PROXIES", "").strip().lower() == "true"
+PUBLIC_PDFS = _env_bool("DND_TRACKER_PUBLIC_PDFS", True)
+ENABLE_API_DOCS = _env_bool("DND_TRACKER_ENABLE_API_DOCS", True)
+RATE_LIMIT_PER_MINUTE = _env_int("DND_TRACKER_RATE_LIMIT", 60)
 
 
 def check_startup() -> None:
@@ -144,3 +175,9 @@ def can_edit(request: Request) -> bool:
         return True
     ids = {request.headers.get(h, "").strip().lower() for h in IDENTITY_HEADERS}
     return bool(ids & ADMINS)
+
+
+def can_read_pdfs(request: Request) -> bool:
+    if PUBLIC_PDFS or not ADMINS:
+        return True
+    return user(request) is not None

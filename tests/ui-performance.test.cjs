@@ -296,3 +296,37 @@ test('index progress, current PDF, OCR totals and failures are reported separate
   assert.equal(element('current').hidden, true);
   assert.equal(element('issues').hidden, true);
 });
+
+test('progressive grid rendering chunks large catalogs and cancels stale renders', () => {
+  const shelfSource = readFileSync(join(__dirname, '../static/shelf.js'), 'utf8')
+    .replace(/^export \{ esc \};$/m, '').replace(/^export /gm, '');
+  const frames = [];
+  const { renderGrid } = new Script(shelfSource + '\n({ renderGrid });').runInNewContext({
+    getComputedStyle: () => ({ getPropertyValue: () => '128' }),
+    document: { documentElement: {} },
+    requestAnimationFrame: cb => frames.push(cb),
+  });
+  let appended = 0;
+  let chunkCalls = 0;
+  const gridEl = { insertAdjacentHTML: (_pos, html) => { appended += (html.match(/class="book"/g) || []).length; } };
+  const host = { innerHTML: '', firstElementChild: gridEl, insertAdjacentHTML() {} };
+  const many = Array.from({ length: 250 }, (_, i) => ({
+    id: `r-${i}`, work_id: `w-${i}`, title: `Book ${i}`, edition: '5e (2014)',
+    book_type: 'Sourcebook', release_kind: 'Original',
+  }));
+  renderGrid(host, many, { showAll: false, onChunk: () => { chunkCalls++; } });
+  assert.equal((host.innerHTML.match(/class="book"/g) || []).length, 100);
+  assert.equal(frames.length, 1);
+  // Start a new render before the first chunk runs; the stale frame must be ignored.
+  const staleFrame = frames.shift();
+  renderGrid(host, many.slice(0, 50), { showAll: false, onChunk: () => { chunkCalls++; } });
+  staleFrame();
+  assert.equal(appended, 0);
+  assert.equal(chunkCalls, 0);
+});
+
+test('native window.confirm() is replaced by confirmDialog in app.js and detail.js', () => {
+  const detailSource = readFileSync(join(__dirname, '../static/detail.js'), 'utf8');
+  assert.doesNotMatch(source, /\bconfirm\s*\(/);
+  assert.doesNotMatch(detailSource, /\bconfirm\s*\(/);
+});
