@@ -98,7 +98,8 @@ jobs:
             fi
           )
 
-          file=docker-compose.yml expected_edit=false check_stack
+          DND_TRACKER_TRUSTED_PROXIES="$DND_TRACKER_TRUSTED_PROXIES,127.0.0.1" \
+            file=docker-compose.yml expected_edit=false check_stack
           unset DND_TRACKER_ADMINS DND_TRACKER_TRUSTED_PROXIES
           export DND_LOCAL_PDF_DIR="$DND_PDF_DIR"
           file=compose.local.yml expected_edit=true check_stack
