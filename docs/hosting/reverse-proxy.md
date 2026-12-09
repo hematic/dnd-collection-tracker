@@ -13,6 +13,12 @@ For shared or remote access, you can authenticate users in either of two ways:
    ```text
    https://dnd.example.com/auth/oidc/callback
    ```
+   Leave **Public Client** off (use a client secret) and keep **PKCE** enabled; **Skip Consent Screen** can be enabled for a smoother first-party login.
+
+   ![Pocket ID OIDC client configuration showing the Client ID, OIDC Discovery URL, Client Launch URL, and /auth/oidc/callback redirect URL](../media/pocketid-oidc-client.png)
+
+   ![Pocket ID OIDC client security settings with PKCE and Skip Consent Screen enabled and Public Client disabled](../media/pocketid-oidc-security.png)
+
 2. Set these variables in `.env` (see [Configuration reference](configuration.md) for all options):
    ```env
    DND_TRACKER_OIDC_ISSUER=https://id.example.com
@@ -29,14 +35,40 @@ For shared or remote access, you can authenticate users in either of two ways:
 
 ### Access Groups and scoped readers
 
-Admins can click **Access** in the top bar to create **Access Groups** and manage users:
+You can limit different groups of users (for example, your 5e players vs. an AD&D 2e group) to specific editions, book types, tags, settings, series, or individual books.
 
-- Each group can be **Reader** (with an optional **Allow opening & searching PDFs** toggle) or **Admin**.
-- Within a group, different category filters (**Editions**, **Book types**, **Settings**, **Series**, **Tags**) combine with **AND**, while multiple selections in the same category combine with **OR** (for example: `5e (2014)` AND `Core Rulebook` / `Supplement`, hiding `Adventure` spoilers).
-- Explicit **Always include** and **Always exclude** book overrides take precedence over category rules.
-- Users in multiple groups see the union of all their groups.
-- Set **OIDC / Pocket ID group name** on a group to automatically grant that group to anyone whose Pocket ID `groups` claim includes that name.
-- Mark a reader group as **Apply to anonymous guests** to scope anonymous visitors in `DND_TRACKER_ANONYMOUS_ACCESS=readonly` mode.
+#### Example: scoping groups with Pocket ID
+
+1. **Create user groups in Pocket ID** (for example `admins`, `family`, `friends`, or `dnd-5e-players`) and add your users to them.
+   - Pocket ID sends the group's **Name** column (e.g. `family`, `friends`) in the `groups` claim—not the **Friendly Name** column.
+   - No extra scope config is needed: by default `DND_TRACKER_OIDC_SCOPES` requests `openid profile email groups`, and the app reads the `groups` claim from both the ID token and Pocket ID's `userinfo` endpoint.
+
+   ![Pocket ID Manage User Groups screen listing Friendly Name and Name columns for admins, family, and friends](../media/pocketid-user-groups.png)
+
+2. **Keep `DND_TRACKER_DEFAULT_USER_ACCESS=none`** (the default when OIDC is enabled).
+   - That way, signed-in users only see what their matched Access Groups allow—anyone without a matching group sees a "pending approval" screen instead of falling back to the entire library.
+3. **Create matching Access Groups in the app:** Sign in as an admin (`DND_TRACKER_ADMINS`), click **Access** in the top bar, and click **+ New group**:
+   - **Group name:** Display label in the app (e.g. `5e Players`).
+   - **Role:** **Reader (view only)** (with an optional **Allow opening & searching PDFs** toggle) or **Admin (full edit)**. You can also grant full admin access via `DND_TRACKER_OIDC_ADMIN_GROUPS`.
+   - **OIDC / Pocket ID group name:** The exact **Name** from Pocket ID (e.g. `friends` or `dnd-5e-players`). Matching is case-insensitive.
+   - **Category filters:** Check the **Editions**, **Book types**, **Tags**, **Settings**, and **Series** this group should see (or check **Allow all books** to start from the full library and only exclude specific titles).
+   - **Explicit book overrides:** Use **Always include** and **Always exclude** to add or hide individual books on top of the category rules.
+
+   ![New access group form in the Access & Users dialog showing Group name, Role, OIDC / Pocket ID group name, PDF and guest toggles, category checklists, and explicit book overrides](../media/access-group-new.png)
+
+#### How rules combine
+
+- **Within a group:** Multiple selections in the *same* category combine with **OR**, while *different* categories combine with **AND**. For example, selecting Edition `5e (2014)` plus Book types `Core Rulebook` and `Supplement` shows only 5e core rulebooks and supplements (hiding `Adventure` spoilers).
+- **Overrides win:** **Always include** and **Always exclude** book overrides take precedence over category rules.
+- **Multiple groups stack (union):** A user who belongs to both `dnd-5e-players` and a campaign-specific group in Pocket ID sees the combined set of books from all their matched groups (and can open PDFs if any matched group allows it).
+- **Anonymous guests:** Mark a reader group as **Apply to anonymous guests** to apply its scope to unauthenticated visitors when `DND_TRACKER_ANONYMOUS_ACCESS=readonly`.
+
+#### Verifying & updating group memberships
+
+- **Check what Pocket ID sent:** After a user signs in once, open **Access → Users** to see the exact `OIDC groups` values received for that user, or assign Access Groups manually without using OIDC groups at all.
+- **Group changes take effect on next sign-in:** OIDC group claims are synced when a user logs in. After adding or removing someone from a Pocket ID group, have them sign out and back in—or click **Sign out** on their entry in **Access → Users** to end their current session.
+
+![Users tab in the Access & Users dialog showing a signed-in OIDC user, received OIDC groups, role selector, assigned groups, and Sign out button](../media/access-users.png)
 
 ## Reverse-proxy forward auth (header-based)
 

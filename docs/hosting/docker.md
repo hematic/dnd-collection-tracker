@@ -30,7 +30,7 @@ The `dnd-tracker-local_tracker-data` volume holds the database and covers and su
 
 For shared or remote access, you can use **built-in OpenID Connect (OIDC)** (such as Pocket ID, Authentik, or Authelia OIDC) with optional tiered **Access Groups**, or put the app behind a reverse proxy that handles login, as described in [Reverse proxy and login](reverse-proxy.md). That guide includes Pocket ID setup plus Traefik, Caddy and nginx examples.
 
-The database and covers live in `DND_DATA_DIR`, mounted at `/data`. Keep it on the host's local disk, not a network share. The PDF library in `DND_PDF_DIR` (default `/mnt/dnd/Books`) is mounted read-only at `/pdfs` in both containers. Every setting is listed in the [configuration reference](configuration.md).
+The database and covers live in `DND_DATA_DIR`, mounted at `/data`. The PDF library in `DND_PDF_DIR` (default `/mnt/dnd/Books`) is mounted read-only at `/pdfs` in both containers. Every setting is listed in the [configuration reference](configuration.md).
 
 1. Download `docker-compose.yml` and `tracker.env.example` from the [GitHub release](https://github.com/hematic/dnd-collection-tracker/releases) you want to install. Rename `tracker.env.example` to `.env` to use that release's pinned image. From a source checkout, use [`.env.example`](../../.env.example) instead.
 2. In `.env`, set `DND_DATA_DIR`, `DND_PDF_DIR`, and the editors in `DND_TRACKER_ADMINS`. Then either set the `DND_TRACKER_OIDC_*` variables for built-in OIDC login, or set your proxy's IP in `DND_TRACKER_TRUSTED_PROXIES` for reverse-proxy forward auth.

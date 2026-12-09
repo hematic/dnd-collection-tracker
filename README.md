@@ -18,7 +18,7 @@
 - **Batch-import your PDF library:** Scan an existing folder of PDFs without moving or modifying files, review suggested matches, and link them in batches. → [Import a PDF library](docs/guide/pdf-import.md)
 - **Full-text PDF search with local OCR:** Search inside your linked PDFs by word or exact phrase, filter by edition, book type, or setting, jump straight to matching pages, and export matches to CSV. → [Search inside PDFs](docs/guide/pdf-search.md)
 - **Export, back up & audit:** Export filtered or inventory CSVs, download/restore one-click JSON backups, and check linked PDFs for missing or duplicate files. → [Back up and restore](docs/hosting/backup.md)
-- **Self-hosted or local, zero cloud lock-in:** Single SQLite database, hardened read-only Docker containers (amd64 & arm64), optional built-in OIDC login (Pocket ID, Authentik, Authelia, Keycloak) or reverse-proxy auth, tiered **Access Groups** to scope readers to specific editions/types/tags/books, and an interactive OpenAPI reference at `/api/docs`. → [Docker hosting](docs/hosting/docker.md) · [Reverse proxy and login](docs/hosting/reverse-proxy.md)
+- **Self-hosted or local:** Single SQLite database, hardened read-only Docker containers (amd64 & arm64), optional built-in OIDC login (Pocket ID, Authentik, Authelia, Keycloak) or reverse-proxy auth, tiered **Access Groups** to scope readers to specific editions/types/tags/books, and an interactive OpenAPI reference at `/api/docs`. → [Docker hosting](docs/hosting/docker.md) · [Reverse proxy and login](docs/hosting/reverse-proxy.md)
 
 ## Quick start
 
@@ -60,4 +60,4 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765) and drop your PDFs in `./pdf
 
 ---
 
-*The built-in catalog ships with bibliographic metadata only—no PDFs or cover art. Bring PDFs you've purchased, for example from DMs Guild or DriveThruRPG. Unofficial fan project, not affiliated with or endorsed by Wizards of the Coast. Dungeons & Dragons and D&D are trademarks of Wizards of the Coast LLC.*
+*The built-in catalog ships with bibliographic metadata only; no PDFs or cover art. Bring PDFs you've purchased, for example from DMs Guild or DriveThruRPG. Unofficial fan project, not affiliated with or endorsed by Wizards of the Coast. Dungeons & Dragons and D&D are trademarks of Wizards of the Coast LLC.*
