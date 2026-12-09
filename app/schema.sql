@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS release (
 
 CREATE INDEX IF NOT EXISTS idx_release_work ON release(work_id);
 CREATE INDEX IF NOT EXISTS idx_release_pdf ON release(work_id) WHERE pdf_path IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_release_cover ON release(cover_path) WHERE cover_path IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_work_edition ON work(edition);
 CREATE INDEX IF NOT EXISTS idx_work_type ON work(book_type);
 CREATE INDEX IF NOT EXISTS idx_work_setting ON work(setting);

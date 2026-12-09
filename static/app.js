@@ -1310,6 +1310,7 @@ function renderAuthGate(authState) {
     login_required: 'Please sign in to continue.',
     consent_required: 'Additional consent is required by your identity provider.',
     interaction_required: 'Please complete sign-in with your identity provider.',
+    account_disabled: 'This account has been disabled by an administrator.',
     provider_error: 'Sign-in failed. Please try again.',
   };
   const authErrorCode = new URLSearchParams(location.search).get('auth_error');

@@ -2,6 +2,12 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [4.0.2] - 2026-12-08
+
+### Changed
+- Hardened OIDC authentication: bound OIDC login state to a short-lived HttpOnly cookie to prevent login CSRF, added rate limiting to /auth/login and /auth/oidc/callback, validated HTTPS on discovered OIDC endpoints, and blocked disabled users from creating sessions or falling back to anonymous access.
+- Improved auth and scoped-browsing performance: skipped auth DB lookups on public static assets, consolidated session and access-group queries into one SQLite connection with a bounded DB-version-invalidated in-memory cache, added a partial index on release(cover_path), and scoped boxed-set content counts to match visible books.
+
 ## [4.0.1] - 2026-12-08
 
 ### Changed

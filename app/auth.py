@@ -26,15 +26,24 @@ from . import db, settings
 logger = logging.getLogger(__name__)
 
 SESSION_COOKIE_NAME = "dnd_session"
+OIDC_STATE_COOKIE_NAME = "dnd_oidc_state"
 _OIDC_STATE_TTL_SECONDS = 600
 _OIDC_DISCOVERY_TTL_SECONDS = 3600
+_AUTH_CACHE_TTL_SECONDS = 30.0
+_AUTH_CACHE_MAX_ENTRIES = 256
 
 _DISCOVERY_LOCK = threading.Lock()
 _DISCOVERY_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
+_AUTH_CACHE_LOCK = threading.Lock()
+_AUTH_CACHE: dict[tuple, tuple[float, AuthContext]] = {}
 
 
 class OIDCError(RuntimeError):
     """Raised when an OIDC discovery, callback, or token validation step fails."""
+
+
+class AccountDisabledError(OIDCError):
+    """Raised when a disabled user attempts to sign in via OIDC."""
 
 
 @dataclass(frozen=True)
@@ -84,6 +93,8 @@ class AuthContext:
 def clear_oidc_cache() -> None:
     with _DISCOVERY_LOCK:
         _DISCOVERY_CACHE.clear()
+    with _AUTH_CACHE_LOCK:
+        _AUTH_CACHE.clear()
 
 
 def _hash_token(raw_token: str) -> str:
@@ -217,114 +228,93 @@ def resolve_request_auth(request: Request | None) -> AuthContext:
     if cached is not None and cached[0] == cache_key:
         return cached[1]
 
-    ctx = _compute_request_auth(request)
+    raw_cookie = request.cookies.get(SESSION_COOKIE_NAME, "").strip()
+    token_hash = _hash_token(raw_cookie) if raw_cookie else ""
+    proxy_user, proxy_email = _resolve_proxy_identity(request)
+    mem_key = (cache_key, db.db_version_token(), token_hash, proxy_user or "", proxy_email or "")
+    now_mono = time.monotonic()
+    with _AUTH_CACHE_LOCK:
+        mem_hit = _AUTH_CACHE.get(mem_key)
+        if mem_hit is not None and mem_hit[0] > now_mono:
+            ctx = mem_hit[1]
+            request.state._auth_ctx_entry = (cache_key, ctx)
+            return ctx
+
+    ctx, ttl_seconds = _compute_request_auth(token_hash, proxy_user, proxy_email)
+    if ttl_seconds > 0:
+        exp_mono = now_mono + min(_AUTH_CACHE_TTL_SECONDS, ttl_seconds)
+        with _AUTH_CACHE_LOCK:
+            if len(_AUTH_CACHE) >= _AUTH_CACHE_MAX_ENTRIES:
+                _AUTH_CACHE.clear()
+            _AUTH_CACHE[mem_key] = (exp_mono, ctx)
     request.state._auth_ctx_entry = (cache_key, ctx)
     return ctx
 
 
-def _compute_request_auth(request: Request) -> AuthContext:
+def _compute_request_auth(
+    token_hash: str, proxy_user: str | None, proxy_email: str | None
+) -> tuple[AuthContext, float]:
     # Mode 1: Open local install (neither OIDC nor DND_TRACKER_ADMINS configured).
     if not settings.auth_enabled():
-        return AuthContext(
-            authenticated=False,
-            auth_source=None,
-            user_id=None,
-            user=None,
-            email=None,
-            username=None,
-            role="admin",
-            can_edit=True,
-            can_read_pdfs=True,
-            unrestricted=True,
-            has_access=True,
-            login_required=False,
-            scope_fingerprint="all:pdf=1",
+        return (
+            AuthContext(
+                authenticated=False,
+                auth_source=None,
+                user_id=None,
+                user=None,
+                email=None,
+                username=None,
+                role="admin",
+                can_edit=True,
+                can_read_pdfs=True,
+                unrestricted=True,
+                has_access=True,
+                login_required=False,
+                scope_fingerprint="all:pdf=1",
+            ),
+            _AUTH_CACHE_TTL_SECONDS,
         )
 
     now = time.time()
     user_row: sqlite3.Row | None = None
     auth_source: str | None = None
-    proxy_user: str | None = None
-    proxy_email: str | None = None
     oidc_groups: list[str] = []
+    session_ttl = _AUTH_CACHE_TTL_SECONDS
+    matched_groups: list[dict[str, Any]] = []
+    guest_groups: list[dict[str, Any]] = []
 
-    raw_cookie = request.cookies.get(SESSION_COOKIE_NAME, "").strip()
-    if raw_cookie:
-        token_hash = _hash_token(raw_cookie)
-        try:
-            with db.connect(read_only=True) as conn:
+    # Single read-only SQLite connection resolves session/proxy user and any applicable groups.
+    try:
+        with db.connect(read_only=True) as conn:
+            if token_hash:
                 row = conn.execute(
-                    "SELECT u.* FROM user_session s "
+                    "SELECT u.*, s.expires_at AS _session_expires_at FROM user_session s "
                     "JOIN app_user u ON u.id = s.user_id "
                     "WHERE s.token_hash = ? AND s.expires_at > ?",
                     (token_hash, now),
                 ).fetchone()
-            if row is not None and row["role"] != "disabled":
-                user_row = row
-                auth_source = row["auth_source"]
-                oidc_groups = _parse_json_list(row["oidc_groups_json"])
-        except sqlite3.OperationalError:
-            user_row = None
+                if row is not None:
+                    user_row = row
+                    auth_source = row["auth_source"]
+                    oidc_groups = _parse_json_list(row["oidc_groups_json"])
+                    session_ttl = max(0.0, float(row["_session_expires_at"]) - now)
 
-    if user_row is None:
-        proxy_user, proxy_email = _resolve_proxy_identity(request)
-        if proxy_user or proxy_email:
-            auth_source = "proxy"
-            identities = [v.lower() for v in (proxy_user, proxy_email) if v]
-            try:
-                with db.connect(read_only=True) as conn:
-                    for ident in identities:
-                        row = conn.execute(
-                            "SELECT * FROM app_user WHERE id = ?",
-                            (f"proxy:{ident}",),
-                        ).fetchone()
-                        if row is not None:
-                            user_row = row
-                            break
-            except sqlite3.OperationalError:
-                user_row = None
+            if user_row is None and (proxy_user or proxy_email):
+                auth_source = "proxy"
+                for ident in (v.lower() for v in (proxy_user, proxy_email) if v):
+                    row = conn.execute(
+                        "SELECT * FROM app_user WHERE id = ?",
+                        (f"proxy:{ident}",),
+                    ).fetchone()
+                    if row is not None:
+                        user_row = row
+                        break
 
-    # Authenticated user path (OIDC session or trusted reverse-proxy identity)
-    if user_row is not None or auth_source == "proxy":
-        if user_row is not None and user_row["role"] == "disabled":
-            return AuthContext(
-                authenticated=True,
-                auth_source=auth_source,
-                user_id=user_row["id"],
-                user=user_row["display_name"] or user_row["username"] or user_row["email"],
-                email=user_row["email"],
-                username=user_row["username"],
-                role="none",
-                can_edit=False,
-                can_read_pdfs=False,
-                unrestricted=False,
-                has_access=False,
-                login_required=False,
-                oidc_groups=tuple(oidc_groups),
-                scope_fingerprint="none",
-            )
-
-        user_id = user_row["id"] if user_row is not None else None
-        username = (user_row["username"] if user_row is not None else None) or proxy_user
-        email = (user_row["email"] if user_row is not None else None) or proxy_email
-        display = (
-            (user_row["display_name"] if user_row is not None else None)
-            or username
-            or email
-        )
-        external_sub = user_row["external_sub"] if user_row is not None else None
-
-        ident_candidates = {
-            v.strip().lower()
-            for v in (username, email, external_sub)
-            if v and v.strip()
-        }
-        oidc_groups_lower = {g.strip().lower() for g in oidc_groups if g.strip()}
-
-        # Load matched access groups (direct assignment + OIDC group mapping)
-        matched_groups: list[dict[str, Any]] = []
-        try:
-            with db.connect(read_only=True) as conn:
+            if (user_row is not None and user_row["role"] != "disabled") or (
+                user_row is None and auth_source == "proxy"
+            ):
+                user_id = user_row["id"] if user_row is not None else None
+                oidc_groups_lower = {g.strip().lower() for g in oidc_groups if g.strip()}
                 group_rows_by_id: dict[str, sqlite3.Row] = {}
                 if user_id:
                     for r in conn.execute(
@@ -345,8 +335,56 @@ def _compute_request_auth(request: Request) -> AuthContext:
                     ):
                         group_rows_by_id[r["id"]] = r
                 matched_groups = _load_groups_by_rows(conn, list(group_rows_by_id.values()))
-        except sqlite3.OperationalError:
-            matched_groups = []
+            elif user_row is None and auth_source is None and settings.ANONYMOUS_ACCESS == "readonly":
+                rows = conn.execute(
+                    "SELECT * FROM access_group WHERE is_guest_default = 1 AND role = 'reader' "
+                    "ORDER BY name COLLATE NOCASE"
+                ).fetchall()
+                guest_groups = _load_groups_by_rows(conn, rows)
+    except sqlite3.OperationalError:
+        user_row = None
+        matched_groups = []
+        guest_groups = []
+
+    # Authenticated user path (OIDC session or trusted reverse-proxy identity)
+    if user_row is not None or auth_source == "proxy":
+        if user_row is not None and user_row["role"] == "disabled":
+            return (
+                AuthContext(
+                    authenticated=True,
+                    auth_source=auth_source,
+                    user_id=user_row["id"],
+                    user=user_row["display_name"] or user_row["username"] or user_row["email"],
+                    email=user_row["email"],
+                    username=user_row["username"],
+                    role="none",
+                    can_edit=False,
+                    can_read_pdfs=False,
+                    unrestricted=False,
+                    has_access=False,
+                    login_required=False,
+                    oidc_groups=tuple(oidc_groups),
+                    scope_fingerprint="none",
+                ),
+                session_ttl,
+            )
+
+        user_id = user_row["id"] if user_row is not None else None
+        username = (user_row["username"] if user_row is not None else None) or proxy_user
+        email = (user_row["email"] if user_row is not None else None) or proxy_email
+        display = (
+            (user_row["display_name"] if user_row is not None else None)
+            or username
+            or email
+        )
+        external_sub = user_row["external_sub"] if user_row is not None else None
+
+        ident_candidates = {
+            v.strip().lower()
+            for v in (username, email, external_sub)
+            if v and v.strip()
+        }
+        oidc_groups_lower = {g.strip().lower() for g in oidc_groups if g.strip()}
 
         is_admin = (
             bool(ident_candidates & settings.ADMINS)
@@ -356,116 +394,141 @@ def _compute_request_auth(request: Request) -> AuthContext:
         )
 
         if is_admin:
-            return AuthContext(
-                authenticated=True,
-                auth_source=auth_source,
-                user_id=user_id,
-                user=display,
-                email=email,
-                username=username,
-                role="admin",
-                can_edit=True,
-                can_read_pdfs=True,
-                unrestricted=True,
-                has_access=True,
-                login_required=False,
-                groups=tuple(matched_groups),
-                oidc_groups=tuple(oidc_groups),
-                scope_fingerprint="all:pdf=1",
+            return (
+                AuthContext(
+                    authenticated=True,
+                    auth_source=auth_source,
+                    user_id=user_id,
+                    user=display,
+                    email=email,
+                    username=username,
+                    role="admin",
+                    can_edit=True,
+                    can_read_pdfs=True,
+                    unrestricted=True,
+                    has_access=True,
+                    login_required=False,
+                    groups=tuple(matched_groups),
+                    oidc_groups=tuple(oidc_groups),
+                    scope_fingerprint="all:pdf=1",
+                ),
+                session_ttl,
             )
 
         if matched_groups:
             can_read_pdfs = any(g["can_read_pdfs"] for g in matched_groups)
             unrestricted = any(g["allow_all_works"] and not g["exclude_work_ids"] for g in matched_groups)
             fp = _scope_fingerprint(matched_groups, can_read_pdfs=can_read_pdfs, unrestricted=unrestricted, has_access=True)
-            return AuthContext(
+            return (
+                AuthContext(
+                    authenticated=True,
+                    auth_source=auth_source,
+                    user_id=user_id,
+                    user=display,
+                    email=email,
+                    username=username,
+                    role="reader",
+                    can_edit=False,
+                    can_read_pdfs=can_read_pdfs,
+                    unrestricted=unrestricted,
+                    has_access=True,
+                    login_required=False,
+                    groups=tuple(matched_groups),
+                    oidc_groups=tuple(oidc_groups),
+                    scope_fingerprint=fp,
+                ),
+                session_ttl,
+            )
+
+        if settings.DEFAULT_USER_ACCESS == "readonly":
+            return (
+                AuthContext(
+                    authenticated=True,
+                    auth_source=auth_source,
+                    user_id=user_id,
+                    user=display,
+                    email=email,
+                    username=username,
+                    role="reader",
+                    can_edit=False,
+                    can_read_pdfs=True,
+                    unrestricted=True,
+                    has_access=True,
+                    login_required=False,
+                    oidc_groups=tuple(oidc_groups),
+                    scope_fingerprint="all:pdf=1",
+                ),
+                session_ttl,
+            )
+
+        return (
+            AuthContext(
                 authenticated=True,
                 auth_source=auth_source,
                 user_id=user_id,
                 user=display,
                 email=email,
                 username=username,
+                role="none",
+                can_edit=False,
+                can_read_pdfs=False,
+                unrestricted=False,
+                has_access=False,
+                login_required=False,
+                oidc_groups=tuple(oidc_groups),
+                scope_fingerprint="none",
+            ),
+            session_ttl,
+        )
+
+    # Anonymous visitor path (auth is enabled)
+    if settings.ANONYMOUS_ACCESS == "none":
+        return (
+            AuthContext(
+                authenticated=False,
+                auth_source=None,
+                user_id=None,
+                user=None,
+                email=None,
+                username=None,
+                role="none",
+                can_edit=False,
+                can_read_pdfs=False,
+                unrestricted=False,
+                has_access=False,
+                login_required=True,
+                scope_fingerprint="none",
+            ),
+            _AUTH_CACHE_TTL_SECONDS,
+        )
+
+    # Mode 2: Public read-only browsing (optionally scoped by is_guest_default groups)
+    if guest_groups:
+        can_read_pdfs = settings.PUBLIC_PDFS and any(g["can_read_pdfs"] for g in guest_groups)
+        unrestricted = any(g["allow_all_works"] and not g["exclude_work_ids"] for g in guest_groups)
+        fp = _scope_fingerprint(guest_groups, can_read_pdfs=can_read_pdfs, unrestricted=unrestricted, has_access=True)
+        return (
+            AuthContext(
+                authenticated=False,
+                auth_source=None,
+                user_id=None,
+                user=None,
+                email=None,
+                username=None,
                 role="reader",
                 can_edit=False,
                 can_read_pdfs=can_read_pdfs,
                 unrestricted=unrestricted,
                 has_access=True,
                 login_required=False,
-                groups=tuple(matched_groups),
-                oidc_groups=tuple(oidc_groups),
+                groups=tuple(guest_groups),
                 scope_fingerprint=fp,
-            )
-
-        if settings.DEFAULT_USER_ACCESS == "readonly":
-            return AuthContext(
-                authenticated=True,
-                auth_source=auth_source,
-                user_id=user_id,
-                user=display,
-                email=email,
-                username=username,
-                role="reader",
-                can_edit=False,
-                can_read_pdfs=True,
-                unrestricted=True,
-                has_access=True,
-                login_required=False,
-                oidc_groups=tuple(oidc_groups),
-                scope_fingerprint="all:pdf=1",
-            )
-
-        return AuthContext(
-            authenticated=True,
-            auth_source=auth_source,
-            user_id=user_id,
-            user=display,
-            email=email,
-            username=username,
-            role="none",
-            can_edit=False,
-            can_read_pdfs=False,
-            unrestricted=False,
-            has_access=False,
-            login_required=False,
-            oidc_groups=tuple(oidc_groups),
-            scope_fingerprint="none",
+            ),
+            _AUTH_CACHE_TTL_SECONDS,
         )
 
-    # Anonymous visitor path (auth is enabled)
-    if settings.ANONYMOUS_ACCESS == "none":
-        return AuthContext(
-            authenticated=False,
-            auth_source=None,
-            user_id=None,
-            user=None,
-            email=None,
-            username=None,
-            role="none",
-            can_edit=False,
-            can_read_pdfs=False,
-            unrestricted=False,
-            has_access=False,
-            login_required=True,
-            scope_fingerprint="none",
-        )
-
-    # Mode 2: Public read-only browsing (optionally scoped by is_guest_default groups)
-    guest_groups: list[dict[str, Any]] = []
-    try:
-        with db.connect(read_only=True) as conn:
-            rows = conn.execute(
-                "SELECT * FROM access_group WHERE is_guest_default = 1 AND role = 'reader' "
-                "ORDER BY name COLLATE NOCASE"
-            ).fetchall()
-            guest_groups = _load_groups_by_rows(conn, rows)
-    except sqlite3.OperationalError:
-        guest_groups = []
-
-    if guest_groups:
-        can_read_pdfs = settings.PUBLIC_PDFS and any(g["can_read_pdfs"] for g in guest_groups)
-        unrestricted = any(g["allow_all_works"] and not g["exclude_work_ids"] for g in guest_groups)
-        fp = _scope_fingerprint(guest_groups, can_read_pdfs=can_read_pdfs, unrestricted=unrestricted, has_access=True)
-        return AuthContext(
+    return (
+        AuthContext(
             authenticated=False,
             auth_source=None,
             user_id=None,
@@ -474,28 +537,13 @@ def _compute_request_auth(request: Request) -> AuthContext:
             username=None,
             role="reader",
             can_edit=False,
-            can_read_pdfs=can_read_pdfs,
-            unrestricted=unrestricted,
+            can_read_pdfs=settings.PUBLIC_PDFS,
+            unrestricted=True,
             has_access=True,
             login_required=False,
-            groups=tuple(guest_groups),
-            scope_fingerprint=fp,
-        )
-
-    return AuthContext(
-        authenticated=False,
-        auth_source=None,
-        user_id=None,
-        user=None,
-        email=None,
-        username=None,
-        role="reader",
-        can_edit=False,
-        can_read_pdfs=settings.PUBLIC_PDFS,
-        unrestricted=True,
-        has_access=True,
-        login_required=False,
-        scope_fingerprint=f"all:pdf={int(settings.PUBLIC_PDFS)}",
+            scope_fingerprint=f"all:pdf={int(settings.PUBLIC_PDFS)}",
+        ),
+        _AUTH_CACHE_TTL_SECONDS,
     )
 
 
@@ -668,6 +716,10 @@ def discover_oidc(issuer: str | None = None) -> dict[str, Any]:
     for required in ("issuer", "authorization_endpoint", "token_endpoint"):
         if not doc.get(required):
             raise OIDCError(f"OIDC discovery document is missing {required!r}.")
+    _validate_issuer_url(str(doc["authorization_endpoint"]))
+    _validate_issuer_url(str(doc["token_endpoint"]))
+    if doc.get("userinfo_endpoint"):
+        _validate_issuer_url(str(doc["userinfo_endpoint"]))
     with _DISCOVERY_LOCK:
         _DISCOVERY_CACHE[target] = (now, doc)
     return doc
@@ -711,7 +763,7 @@ def _pkce_challenge(verifier: str) -> str:
     return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
 
 
-def start_oidc_login(request: Request, next_path: str | None = None) -> str:
+def start_oidc_login(request: Request, next_path: str | None = None) -> tuple[str, str]:
     if not settings.oidc_enabled():
         raise OIDCError("OIDC is not configured.")
     doc = discover_oidc()
@@ -738,7 +790,7 @@ def start_oidc_login(request: Request, next_path: str | None = None) -> str:
         "code_challenge_method": "S256",
     }
     sep = "&" if "?" in doc["authorization_endpoint"] else "?"
-    return f"{doc['authorization_endpoint']}{sep}{urllib.parse.urlencode(params)}"
+    return f"{doc['authorization_endpoint']}{sep}{urllib.parse.urlencode(params)}", _hash_token(state)
 
 
 def _decode_jwt_payload(token: str) -> dict[str, Any]:
@@ -800,6 +852,9 @@ def _extract_groups(claims: dict[str, Any]) -> list[str]:
 def complete_oidc_callback(request: Request, code: str, state: str) -> tuple[str, str, dict[str, Any]]:
     if not settings.oidc_enabled():
         raise OIDCError("OIDC is not configured.")
+    state_cookie = request.cookies.get(OIDC_STATE_COOKIE_NAME, "").strip()
+    if not state_cookie or not hmac.compare_digest(state_cookie, _hash_token(state)):
+        raise OIDCError("Sign-in session mismatch. Please try signing in again.")
     now = time.time()
     with db.connect() as conn:
         row = conn.execute(
@@ -878,6 +933,9 @@ def complete_oidc_callback(request: Request, code: str, state: str) -> tuple[str
     with db.connect() as conn:
         conn.execute("DELETE FROM user_session WHERE expires_at <= ?", (now,))
         existing = conn.execute("SELECT id, role FROM app_user WHERE id = ?", (user_id,)).fetchone()
+        if existing is not None and existing["role"] == "disabled":
+            conn.execute("DELETE FROM user_session WHERE user_id = ?", (user_id,))
+            raise AccountDisabledError("This account has been disabled by an administrator.")
         if existing is None:
             conn.execute(
                 "INSERT INTO app_user "

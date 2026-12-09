@@ -227,6 +227,9 @@ class AuthAndScopingTests(unittest.TestCase):
         with patch.object(auth, "discover_oidc", return_value=discovery):
             resp = self.client.get("/auth/login?next=/%23view=grid", follow_redirects=False)
             self.assertEqual(resp.status_code, 302)
+            state_cookie = resp.cookies.get(auth.OIDC_STATE_COOKIE_NAME)
+            self.assertTrue(state_cookie)
+            self.client.cookies[auth.OIDC_STATE_COOKIE_NAME] = state_cookie
             loc = urlparse(resp.headers["location"])
             qs = parse_qs(loc.query)
             state = qs["state"][0]
@@ -476,6 +479,82 @@ class AuthAndScopingTests(unittest.TestCase):
             r2 = self.client.get("/auth/oidc/callback?error=weird&error_description=bad%0d%0aheader")
             self.assertEqual(r2.status_code, 302)
             self.assertEqual(r2.headers["location"], "/?auth_error=provider_error")
+
+    def test_oidc_callback_rejects_missing_or_wrong_state_cookie_csrf(self):
+        discovery = {
+            "issuer": "https://id.example.com",
+            "authorization_endpoint": "https://id.example.com/authorize",
+            "token_endpoint": "https://id.example.com/api/oidc/token",
+        }
+        with self._oidc_env(anonymous="none", default_user="none"), patch.object(
+            auth, "discover_oidc", return_value=discovery
+        ):
+            resp = self.client.get("/auth/login", follow_redirects=False)
+            state = parse_qs(urlparse(resp.headers["location"]).query)["state"][0]
+            # No state cookie -> rejected
+            self.client.cookies.clear()
+            r1 = self.client.get(f"/auth/oidc/callback?code=abc&state={state}")
+            self.assertEqual(r1.status_code, 400)
+            # Wrong state cookie -> rejected
+            self.client.cookies[auth.OIDC_STATE_COOKIE_NAME] = "wrong-hash"
+            r2 = self.client.get(f"/auth/oidc/callback?code=abc&state={state}")
+            self.assertEqual(r2.status_code, 400)
+
+    def test_disabled_user_cannot_login_or_fall_back_to_guest(self):
+        discovery = {
+            "issuer": "https://id.example.com",
+            "authorization_endpoint": "https://id.example.com/authorize",
+            "token_endpoint": "https://id.example.com/api/oidc/token",
+            "userinfo_endpoint": "https://id.example.com/api/oidc/userinfo",
+        }
+        with self._oidc_env(anonymous="readonly", default_user="readonly"):
+            cookie = self._login_as(sub="sub-ban", email="ban@example.com", username="banned", groups=[])
+            self.client.cookies[auth.SESSION_COOKIE_NAME] = cookie
+            self.assertEqual(self.client.get("/api/books").status_code, 200)
+
+            # Admin disables user -> sessions revoked, and even if a session row existed it won't fall back to guest
+            auth.update_user_access("oidc:sub-ban", role="disabled")
+            with db.connect() as conn:
+                conn.execute(
+                    "INSERT INTO user_session (token_hash, user_id, created_at, expires_at, last_seen_at) "
+                    "VALUES (?, 'oidc:sub-ban', ?, ?, ?)",
+                    (auth._hash_token("stale-tok"), time.time(), time.time() + 3600, time.time()),
+                )
+            self.client.cookies[auth.SESSION_COOKIE_NAME] = "stale-tok"
+            self.assertEqual(self.client.get("/api/books").status_code, 403)
+
+            # Attempting a fresh OIDC login redirects to account_disabled and sets no session cookie
+            self.client.cookies.clear()
+            with patch.object(auth, "discover_oidc", return_value=discovery):
+                resp = self.client.get("/auth/login")
+                self.client.cookies[auth.OIDC_STATE_COOKIE_NAME] = resp.cookies[auth.OIDC_STATE_COOKIE_NAME]
+                qs = parse_qs(urlparse(resp.headers["location"]).query)
+                id_token = _fake_jwt({
+                    "iss": "https://id.example.com",
+                    "aud": "dnd-tracker",
+                    "sub": "sub-ban",
+                    "email": "ban@example.com",
+                    "nonce": qs["nonce"][0],
+                    "exp": int(time.time()) + 300,
+                })
+                with patch.object(auth, "_http_json", return_value={"id_token": id_token}):
+                    cb = self.client.get(f"/auth/oidc/callback?code=c1&state={qs['state'][0]}")
+            self.assertEqual(cb.status_code, 302)
+            self.assertEqual(cb.headers["location"], "/?auth_error=account_disabled")
+            self.assertNotIn(auth.SESSION_COOKIE_NAME, cb.cookies)
+
+    def test_auth_login_is_rate_limited(self):
+        discovery = {
+            "issuer": "https://id.example.com",
+            "authorization_endpoint": "https://id.example.com/authorize",
+            "token_endpoint": "https://id.example.com/api/oidc/token",
+        }
+        with self._oidc_env(), patch.object(auth, "discover_oidc", return_value=discovery), patch.object(
+            settings, "RATE_LIMIT_PER_MINUTE", 2
+        ), patch.object(main, "_rate_limiter", main._RateLimiter()):
+            self.assertEqual(self.client.get("/auth/login").status_code, 302)
+            self.assertEqual(self.client.get("/auth/login").status_code, 302)
+            self.assertEqual(self.client.get("/auth/login").status_code, 429)
 
 
 if __name__ == "__main__":

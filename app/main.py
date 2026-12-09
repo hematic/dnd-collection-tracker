@@ -103,7 +103,14 @@ def _is_cross_site(request: Request) -> bool:
 
 
 _API_DOC_PATHS = frozenset({"/docs", "/docs/oauth2-redirect", "/redoc", "/api/docs", "/openapi.json"})
-_RATE_LIMITED_PATHS = frozenset({"/api/search/pdf", "/api/search/pdf.csv", "/api/export.csv", "/api/export-view.csv"})
+_RATE_LIMITED_PATHS = frozenset({
+    "/api/search/pdf",
+    "/api/search/pdf.csv",
+    "/api/export.csv",
+    "/api/export-view.csv",
+    "/auth/login",
+    "/auth/oidc/callback",
+})
 MAX_PDF_SEARCH_TERMS = 10
 MAX_PDF_SEARCH_EXPORT_PAGES = 20_000
 
@@ -184,8 +191,14 @@ def _guard_rejection(request: Request) -> JSONResponse | None:
             return JSONResponse({"detail": "Cross-site state-changing requests are not allowed."}, status_code=403)
         return None
 
+    is_read = request.method in ("GET", "HEAD", "OPTIONS")
+    is_protected = _is_protected_data_path(path)
+    # Skip auth DB lookups on public static assets (HTML, JS, CSS, brand logo, changelog).
+    if is_read and not is_protected:
+        return None
+
     ctx = auth.resolve_request_auth(request)
-    if _is_protected_data_path(path):
+    if is_protected:
         if ctx.login_required:
             return JSONResponse(
                 {"detail": "Sign in required.", "login_required": True},
@@ -199,7 +212,7 @@ def _guard_rejection(request: Request) -> JSONResponse | None:
                 },
                 status_code=403,
             )
-    if request.method not in ("GET", "HEAD", "OPTIONS"):
+    if not is_read:
         if not ctx.can_edit:
             return JSONResponse({"detail": "You have read-only access to this collection."}, status_code=403)
         if _is_cross_site(request):
@@ -327,11 +340,21 @@ def auth_login(request: Request, next: str | None = None):
     if not settings.oidc_enabled():
         raise HTTPException(404, "OpenID Connect sign-in is not configured.")
     try:
-        target = auth.start_oidc_login(request, next)
+        target, state_cookie = auth.start_oidc_login(request, next)
     except auth.OIDCError as exc:
         logger.warning("OIDC login start failed: %s", exc)
         raise HTTPException(502, str(exc)) from exc
-    return RedirectResponse(target, status_code=302)
+    resp = RedirectResponse(target, status_code=302)
+    resp.set_cookie(
+        key=auth.OIDC_STATE_COOKIE_NAME,
+        value=state_cookie,
+        max_age=600,
+        httponly=True,
+        samesite="lax",
+        secure=auth.cookie_secure(request),
+        path="/auth/oidc/callback",
+    )
+    return resp
 
 
 _OIDC_ERROR_REDIRECTS = {
@@ -339,6 +362,7 @@ _OIDC_ERROR_REDIRECTS = {
     "login_required": "/?auth_error=login_required",
     "consent_required": "/?auth_error=consent_required",
     "interaction_required": "/?auth_error=interaction_required",
+    "account_disabled": "/?auth_error=account_disabled",
 }
 
 
@@ -367,15 +391,22 @@ def auth_oidc_callback(
         safe_log = re.sub(r"[\r\n]+", " ", (error_description or error).strip())[:200]
         logger.warning("OIDC provider returned error: %s", safe_log)
         target = _OIDC_ERROR_REDIRECTS.get(error.strip().lower(), "/?auth_error=provider_error")
-        return RedirectResponse(target, status_code=302)
+        resp = RedirectResponse(target, status_code=302)
+        resp.delete_cookie(key=auth.OIDC_STATE_COOKIE_NAME, path="/auth/oidc/callback", samesite="lax")
+        return resp
     if not code or not state:
         raise HTTPException(400, "Missing OIDC authorization code or state.")
     try:
         raw_token, next_path, _ = auth.complete_oidc_callback(request, code, state)
+    except auth.AccountDisabledError:
+        resp = RedirectResponse("/?auth_error=account_disabled", status_code=302)
+        resp.delete_cookie(key=auth.OIDC_STATE_COOKIE_NAME, path="/auth/oidc/callback", samesite="lax")
+        return resp
     except auth.OIDCError as exc:
         logger.warning("OIDC callback failed: %s", exc)
         raise HTTPException(400, str(exc)) from exc
     resp = RedirectResponse(_safe_local_redirect(next_path), status_code=302)
+    resp.delete_cookie(key=auth.OIDC_STATE_COOKIE_NAME, path="/auth/oidc/callback", samesite="lax")
     resp.set_cookie(
         key=auth.SESSION_COOKIE_NAME,
         value=raw_token,
@@ -733,6 +764,7 @@ def books(
         all_releases=all_releases,
         show_contents=contents,
         visibility=auth.work_visibility_sql(ctx, alias="w"),
+        child_visibility=auth.work_visibility_sql(ctx, alias="c"),
     )
     for r in rows:
         r["cover_url"] = _cover_url(r.get("cover_path"))

@@ -141,6 +141,7 @@ def init_db() -> None:
                 conn.execute(f"ALTER TABLE work ADD COLUMN {col} INTEGER")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_work_parent ON work(parent_id)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_work_series ON work(series)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_release_cover ON release(cover_path) WHERE cover_path IS NOT NULL")
         rel_cols = {r["name"] for r in conn.execute("PRAGMA table_info(release)")}
         for col in ("copy_condition", "price_paid", "acquired_from", "acquired_date"):
             if col not in rel_cols:
@@ -248,6 +249,7 @@ def list_books(
     all_releases: bool = False,
     show_contents: bool = False,
     visibility: tuple[str, list] | None = None,
+    child_visibility: tuple[str, list] | None = None,
 ) -> list[dict]:
     """Return one row per shelf item (a release joined with its work).
 
@@ -379,6 +381,12 @@ def list_books(
             )
             params.extend([like, like, like, like])
 
+    child_vis_and = ""
+    child_vis_params: list = []
+    if child_visibility and child_visibility[0]:
+        child_vis_and = f" AND {child_visibility[0]}"
+        child_vis_params = list(child_visibility[1])
+
     sql = f"""
         WITH matched AS (
             SELECT r.id AS release_id, w.id AS work_id, w.parent_id
@@ -400,7 +408,7 @@ def list_books(
                    MAX(CASE WHEN cr.pdf_path IS NOT NULL OR cr.owned_pdf = 1 THEN 1 ELSE 0 END) AS contents_pdf
             FROM work c
             LEFT JOIN release cr ON cr.work_id = c.id
-            WHERE c.parent_id IN (SELECT work_id FROM matched_works)
+            WHERE c.parent_id IN (SELECT work_id FROM matched_works){child_vis_and}
             GROUP BY c.parent_id
         ),
         work_releases AS (
@@ -442,7 +450,7 @@ def list_books(
         LEFT JOIN work_pdf wp ON wp.work_id = w.id
     """
     with connect(read_only=True) as conn:
-        rows = [dict(r) for r in conn.execute(sql, params)]
+        rows = [dict(r) for r in conn.execute(sql, [*params, *child_vis_params])]
 
     if not show_contents and not q:
         # A book inside a box set is represented by its box -- but only when the
