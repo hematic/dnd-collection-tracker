@@ -11,8 +11,8 @@ These are read by [`docker-compose.yml`](../../docker-compose.yml). [`.env.examp
 | Variable | Default | What it does |
 |---|---|---|
 | `DND_DATA_DIR` | *required* | Host folder for the database and covers, mounted at `/data`. Use an absolute path on the host's local disk, not a network share: SQLite needs local file locking. |
-| `DND_TRACKER_ADMINS` | *required* | Comma-separated usernames or emails that may edit. Matched, ignoring case, against the `Remote-User` and `Remote-Email` headers from your proxy. Everyone else is read-only. |
-| `DND_TRACKER_TRUSTED_PROXIES` | *required* | Comma-separated IPs your reverse proxy connects from. The app refuses every other client except localhost, and refuses to start if neither this nor `TRAEFIK_IP`, its old name, is set. `TRAEFIK_IP` is used when this one is blank. See [Reverse proxy and login](reverse-proxy.md). |
+| `DND_TRACKER_ADMINS` | *required* | Comma-separated usernames or emails that may edit. Matched, ignoring case, against OIDC email/username (when OIDC is enabled) or the `Remote-User` and `Remote-Email` headers from your proxy. Everyone else is read-only or governed by Access Groups. |
+| `DND_TRACKER_TRUSTED_PROXIES` | *required without OIDC* | Comma-separated IPs your reverse proxy connects from. When `DND_TRACKER_OIDC_ISSUER` is not set, the app refuses every other client except localhost, and refuses to start if neither this nor `TRAEFIK_IP` is set. Not required when using built-in OIDC. See [Reverse proxy and login](reverse-proxy.md). |
 | `DND_PDF_DIR` | `/mnt/dnd/Books` | Host folder with your PDF library, mounted read-only at `/pdfs` in both containers. |
 | `DND_TRACKER_PDF_MAP` | *(blank)* | Translates PDF paths stored by an older install to paths inside the container. See [`DND_TRACKER_PDF_MAP`](#dnd_tracker_pdf_map). |
 | `DND_TRACKER_IMAGE` | `hematic/dnd-collection-tracker:latest` | Image for both services. Pin an exact version, such as `hematic/dnd-collection-tracker:1.1.9`, to control when you upgrade. |
@@ -48,6 +48,17 @@ The app itself reads these. The Compose files set the first three for you. Set t
 | `DND_TRACKER_PUBLIC_PDFS` | `true` | Set to `false` to require an authenticated user (`Remote-User` / `Remote-Email`) before serving `/pdf/{release_id}` when `DND_TRACKER_ADMINS` is configured. |
 | `DND_TRACKER_ENABLE_API_DOCS` | `true` | Set to `false` to disable `/docs`, `/redoc`, `/api/docs`, and `/openapi.json` in production deployments. |
 | `DND_TRACKER_RATE_LIMIT` | `60` | Maximum requests per minute per client IP on `/api/search/pdf*` and `/api/export*` endpoints. Set to `0` to disable rate limiting. |
+| `DND_TRACKER_OIDC_ISSUER` | *(unset)* | Optional OpenID Connect issuer URL (for example, your Pocket ID URL `https://id.example.com`). Enables built-in OIDC login. |
+| `DND_TRACKER_OIDC_CLIENT_ID` | *(unset)* | OIDC client ID registered in your provider (required when `DND_TRACKER_OIDC_ISSUER` is set). |
+| `DND_TRACKER_OIDC_CLIENT_SECRET` | *(unset)* | Optional OIDC client secret. |
+| `DND_TRACKER_PUBLIC_URL` | *(unset)* | Public base URL of this app (e.g. `https://dnd.example.com`) used to build `{url}/auth/oidc/callback`. |
+| `DND_TRACKER_OIDC_SCOPES` | `openid profile email groups` | Space-separated OIDC scopes requested at sign-in. |
+| `DND_TRACKER_OIDC_PROVIDER_NAME` | `SSO` | Label shown on the Sign in button (for example, `Pocket ID`). |
+| `DND_TRACKER_OIDC_ADMIN_GROUPS` | *(unset)* | Comma-separated OIDC group names that grant full admin access in addition to `DND_TRACKER_ADMINS`. |
+| `DND_TRACKER_ANONYMOUS_ACCESS` | `none` (with OIDC) / `readonly` (without) | `none` requires login for all collection, search, PDF, and cover routes; `readonly` allows public read-only browsing (optionally scoped by an Access Group marked as guest default) with a **Sign in** button for admins and elevated readers. |
+| `DND_TRACKER_DEFAULT_USER_ACCESS` | `none` (with OIDC) / `readonly` (without) | What an authenticated non-admin user with no matching Access Group gets: `none` (pending admin approval) or `readonly` (full read-only library). |
+| `DND_TRACKER_SESSION_TTL_HOURS` | `168` | Lifetime of native OIDC session cookies in hours (default 7 days). |
+| `DND_TRACKER_COOKIE_SECURE` | `auto` | `auto` (sets `Secure` on HTTPS), `true`, or `false` for the `dnd_session` cookie. |
 | `DND_TRACKER_PDF_MAP` | *(unset)* | As above. |
 | `DND_TRACKER_DB` | `tracker.db` in the data folder | Database file path. Mainly for testing. |
 

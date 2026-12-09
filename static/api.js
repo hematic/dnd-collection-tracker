@@ -20,6 +20,15 @@ async function request(method, url, body, isForm = false) {
 const enc = encodeURIComponent;
 
 export const api = {
+  authMe: () => request('GET', '/auth/me'),
+  logout: () => request('POST', '/auth/logout'),
+  adminAccess: () => request('GET', '/api/admin/access'),
+  createAccessGroup: (body) => request('POST', '/api/admin/groups', body),
+  updateAccessGroup: (id, body) => request('PATCH', `/api/admin/groups/${enc(id)}`, body),
+  deleteAccessGroup: (id) => request('DELETE', `/api/admin/groups/${enc(id)}`),
+  updateUserAccess: (id, body) => request('PATCH', `/api/admin/users/${enc(id)}`, body),
+  revokeUserSessions: (id) => request('POST', `/api/admin/users/${enc(id)}/revoke-sessions`),
+  deleteUser: (id) => request('DELETE', `/api/admin/users/${enc(id)}`),
   meta: () => request('GET', '/api/meta'),
   stats: () => request('GET', '/api/stats'),
   boxsets: () => request('GET', '/api/boxsets'),

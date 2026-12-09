@@ -1,10 +1,48 @@
 # Reverse proxy and login
 
-The app has no login of its own. For shared or remote access, run [`docker-compose.yml`](../../docker-compose.yml) behind a reverse proxy with an authentication layer, such as Authelia or TinyAuth. The app decides who can edit from the identity the proxy passes along.
+For shared or remote access, you can authenticate users in either of two ways:
+
+1. **Built-in OpenID Connect (OIDC)** — works directly with **Pocket ID**, Authentik, Authelia (OIDC), or Keycloak on a single hostname, with optional tiered **Access Groups** to limit readers to specific editions, book types, tags, or books.
+2. **Reverse-proxy forward auth** — put [`docker-compose.yml`](../../docker-compose.yml) behind a reverse proxy with Authelia or TinyAuth sending `Remote-User` / `Remote-Email` headers.
 
 ← [Back to README](../../README.md) · [Docker hosting](docker.md) · [Configuration reference](configuration.md)
 
-## What the app needs from your proxy
+## Built-in OIDC (Pocket ID and other providers)
+
+1. In Pocket ID (or your OIDC provider), create an OIDC client with callback URL:
+   ```text
+   https://dnd.example.com/auth/oidc/callback
+   ```
+2. Set these variables in `.env` (see [Configuration reference](configuration.md) for all options):
+   ```env
+   DND_TRACKER_OIDC_ISSUER=https://id.example.com
+   DND_TRACKER_OIDC_CLIENT_ID=your-client-id
+   DND_TRACKER_OIDC_CLIENT_SECRET=your-client-secret
+   DND_TRACKER_PUBLIC_URL=https://dnd.example.com
+   DND_TRACKER_OIDC_PROVIDER_NAME=Pocket ID
+   DND_TRACKER_ADMINS=you@example.com
+   ```
+3. Pick how anonymous visitors and new users are treated:
+   - **Private (login required for everyone):** `DND_TRACKER_ANONYMOUS_ACCESS=none` (default when OIDC is enabled). Unauthenticated visitors see a Sign in screen.
+   - **Public read-only + OIDC login for admins/readers on one hostname:** `DND_TRACKER_ANONYMOUS_ACCESS=readonly`. Visitors browse read-only without logging in, and admins or scoped readers click **Sign in** in the top bar.
+   - **New signed-in users:** `DND_TRACKER_DEFAULT_USER_ACCESS=none` (default — users wait for an admin to assign an Access Group) or `readonly` (full read-only library immediately).
+
+### Access Groups and scoped readers
+
+Admins can click **Access** in the top bar to create **Access Groups** and manage users:
+
+- Each group can be **Reader** (with an optional **Allow opening & searching PDFs** toggle) or **Admin**.
+- Within a group, different category filters (**Editions**, **Book types**, **Settings**, **Series**, **Tags**) combine with **AND**, while multiple selections in the same category combine with **OR** (for example: `5e (2014)` AND `Core Rulebook` / `Supplement`, hiding `Adventure` spoilers).
+- Explicit **Always include** and **Always exclude** book overrides take precedence over category rules.
+- Users in multiple groups see the union of all their groups.
+- Set **OIDC / Pocket ID group name** on a group to automatically grant that group to anyone whose Pocket ID `groups` claim includes that name.
+- Mark a reader group as **Apply to anonymous guests** to scope anonymous visitors in `DND_TRACKER_ANONYMOUS_ACCESS=readonly` mode.
+
+## Reverse-proxy forward auth (header-based)
+
+If you prefer not to configure OIDC, the app can read identity headers from a reverse proxy with an authentication layer such as Authelia or TinyAuth.
+
+### What the app needs from your proxy
 
 - **Identity headers.** After login, the proxy sends the user's name or email in a `Remote-User` or `Remote-Email` header. Authelia and TinyAuth use these names. Proxies that use other names, such as Authentik (`X-authentik-username`) or oauth2-proxy (`X-Auth-Request-User`), need to copy the value into `Remote-User`.
 - **No forged headers.** The proxy must remove any `Remote-User` or `Remote-Email` header the visitor sends, so nobody can claim to be an editor. The examples below remove them on every hostname, before the login adds its own.

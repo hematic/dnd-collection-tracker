@@ -247,6 +247,7 @@ def list_books(
     desc: bool = False,
     all_releases: bool = False,
     show_contents: bool = False,
+    visibility: tuple[str, list] | None = None,
 ) -> list[dict]:
     """Return one row per shelf item (a release joined with its work).
 
@@ -286,6 +287,9 @@ def list_books(
         )
         params.extend(tags)
     where.append("w.book_type != 'DM Screen/Kit'")
+    if visibility and visibility[0]:
+        where.append(visibility[0])
+        params.extend(visibility[1])
     if kinds:
         in_clause("r.release_kind", kinds)
     if hide_kinds:
@@ -573,41 +577,52 @@ def year_bounds() -> tuple[int | None, int | None]:
     return row[0], row[1]
 
 
-def meta_snapshot() -> dict:
+def meta_snapshot(*, visibility: tuple[str, list] | None = None) -> dict:
     """Read all /api/meta catalog metadata and branding in a single read-only connection."""
+    vis_sql, vis_params = visibility if (visibility and visibility[0]) else ("", [])
+    w_where = f"WHERE {vis_sql}" if vis_sql else ""
+    w_and = f"AND {vis_sql}" if vis_sql else ""
     with connect(read_only=True) as conn:
         bounds = conn.execute(
-            "SELECT MIN(COALESCE(r.year, w.first_year)), MAX(COALESCE(r.year, w.first_year)) "
-            "FROM release r JOIN work w ON w.id = r.work_id"
+            f"SELECT MIN(COALESCE(r.year, w.first_year)), MAX(COALESCE(r.year, w.first_year)) "
+            f"FROM release r JOIN work w ON w.id = r.work_id {w_where}",
+            vis_params,
         ).fetchone()
         publishers = [
             row["publisher"]
             for row in conn.execute(
-                "SELECT DISTINCT TRIM(publisher) AS publisher FROM release "
-                "WHERE TRIM(COALESCE(publisher, '')) != '' "
-                "ORDER BY publisher COLLATE NOCASE"
+                f"SELECT DISTINCT TRIM(r.publisher) AS publisher FROM release r "
+                f"JOIN work w ON w.id = r.work_id "
+                f"WHERE TRIM(COALESCE(r.publisher, '')) != '' {w_and} "
+                f"ORDER BY publisher COLLATE NOCASE",
+                vis_params,
             )
         ]
         settings_list = [
             row["setting"]
             for row in conn.execute(
-                "SELECT DISTINCT TRIM(setting) AS setting FROM work "
-                "WHERE TRIM(COALESCE(setting, '')) != '' "
-                "ORDER BY setting COLLATE NOCASE"
+                f"SELECT DISTINCT TRIM(w.setting) AS setting FROM work w "
+                f"WHERE TRIM(COALESCE(w.setting, '')) != '' {w_and} "
+                f"ORDER BY setting COLLATE NOCASE",
+                vis_params,
             )
         ]
         series_list = [
             row["series"]
             for row in conn.execute(
-                "SELECT DISTINCT TRIM(series) AS series FROM work "
-                "WHERE TRIM(COALESCE(series, '')) != '' "
-                "ORDER BY series COLLATE NOCASE"
+                f"SELECT DISTINCT TRIM(w.series) AS series FROM work w "
+                f"WHERE TRIM(COALESCE(w.series, '')) != '' {w_and} "
+                f"ORDER BY series COLLATE NOCASE",
+                vis_params,
             )
         ]
         tags_list = [
             row["tag"]
             for row in conn.execute(
-                "SELECT DISTINCT tag FROM work_tag ORDER BY tag COLLATE NOCASE"
+                f"SELECT DISTINCT wt.tag FROM work_tag wt "
+                f"JOIN work w ON w.id = wt.work_id {w_where} "
+                f"ORDER BY wt.tag COLLATE NOCASE",
+                vis_params,
             )
         ]
         brand = dict(
@@ -652,13 +667,21 @@ def set_app_setting(key: str, value: str | None) -> None:
             )
 
 
-def export_books(*, edition: str | None = None, physical_owned: bool | None = None) -> list[dict]:
+def export_books(
+    *,
+    edition: str | None = None,
+    physical_owned: bool | None = None,
+    visibility: tuple[str, list] | None = None,
+) -> list[dict]:
     """Return one inventory row per book, including books inside boxed sets."""
     where = ["w.book_type != 'DM Screen/Kit'"]
     params: list = []
     if edition:
         where.append("w.edition = ?")
         params.append(edition)
+    if visibility and visibility[0]:
+        where.append(visibility[0])
+        params.extend(visibility[1])
 
     sql = f"""
         WITH ranked_releases AS (
@@ -702,13 +725,18 @@ def export_books(*, edition: str | None = None, physical_owned: bool | None = No
         return [dict(row) for row in conn.execute(sql, params)]
 
 
-def export_insurance_releases(*, edition: str | None = None) -> list[dict]:
+def export_insurance_releases(
+    *, edition: str | None = None, visibility: tuple[str, list] | None = None
+) -> list[dict]:
     """Return one row per physically owned printing with full collector/valuation fields."""
     where = ["w.book_type != 'DM Screen/Kit'", "r.owned_physical = 1"]
     params: list = []
     if edition:
         where.append("w.edition = ?")
         params.append(edition)
+    if visibility and visibility[0]:
+        where.append(visibility[0])
+        params.extend(visibility[1])
     sql = f"""
         SELECT w.id, w.title, w.edition, w.book_type, w.first_year, w.setting, w.module,
                w.level_min, w.level_max, w.series, w.series_order, w.page_count,
@@ -753,12 +781,14 @@ def _parse_price(raw: str | None) -> tuple[str, float] | None:
         return None
 
 
-def collection_stats() -> dict:
+def collection_stats(*, visibility: tuple[str, list] | None = None) -> dict:
     """Compute collection completion and collector analytics directly in SQL."""
+    vis_sql, vis_params = visibility if (visibility and visibility[0]) else ("", [])
+    vis_and = f" AND {vis_sql}" if vis_sql else ""
     with connect(read_only=True) as conn:
         conn.execute("BEGIN")
         work_rows = conn.execute(
-            """
+            f"""
             WITH box_stats AS (
                 SELECT c.parent_id AS work_id,
                        MAX(CASE WHEN cr.pdf_path IS NOT NULL OR cr.owned_pdf = 1 THEN 1 ELSE 0 END) AS contents_pdf
@@ -784,17 +814,19 @@ def collection_stats() -> dict:
             LEFT JOIN work_releases wr ON wr.work_id = w.id
             LEFT JOIN work_releases pr ON pr.work_id = w.parent_id
             LEFT JOIN box_stats bs ON bs.work_id = w.id
-            WHERE w.book_type != 'DM Screen/Kit' AND w.parent_id IS NULL
-            """
+            WHERE w.book_type != 'DM Screen/Kit' AND w.parent_id IS NULL{vis_and}
+            """,
+            vis_params,
         ).fetchall()
 
         collector_rows = conn.execute(
-            """
+            f"""
             SELECT r.copy_condition, r.price_paid, r.acquired_date
             FROM release r
             JOIN work w ON w.id = r.work_id
-            WHERE w.book_type != 'DM Screen/Kit' AND r.owned_physical = 1
-            """
+            WHERE w.book_type != 'DM Screen/Kit' AND r.owned_physical = 1{vis_and}
+            """,
+            vis_params,
         ).fetchall()
 
     total = len(work_rows)

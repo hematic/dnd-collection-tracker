@@ -202,3 +202,71 @@ CREATE TABLE IF NOT EXISTS work_tag (
 );
 
 CREATE INDEX IF NOT EXISTS idx_work_tag_tag ON work_tag(tag COLLATE NOCASE);
+
+CREATE TABLE IF NOT EXISTS app_user (
+    id                TEXT PRIMARY KEY,
+    auth_source       TEXT NOT NULL CHECK (auth_source IN ('oidc', 'proxy')),
+    external_sub      TEXT,
+    username          TEXT,
+    email             TEXT,
+    display_name      TEXT,
+    role              TEXT NOT NULL DEFAULT 'reader' CHECK (role IN ('admin', 'reader', 'disabled')),
+    oidc_groups_json  TEXT NOT NULL DEFAULT '[]',
+    last_login_at     TEXT,
+    created_at        TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_app_user_sub ON app_user(auth_source, external_sub);
+
+CREATE TABLE IF NOT EXISTS user_session (
+    token_hash    TEXT PRIMARY KEY,
+    user_id       TEXT NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,
+    created_at    REAL NOT NULL,
+    expires_at    REAL NOT NULL,
+    last_seen_at  REAL NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_session_user ON user_session(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_session_expires ON user_session(expires_at);
+
+CREATE TABLE IF NOT EXISTS oidc_auth_state (
+    state          TEXT PRIMARY KEY,
+    nonce          TEXT NOT NULL,
+    code_verifier  TEXT NOT NULL,
+    next_path      TEXT NOT NULL DEFAULT '/',
+    created_at     REAL NOT NULL,
+    expires_at     REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS access_group (
+    id                TEXT PRIMARY KEY,
+    name              TEXT NOT NULL UNIQUE,
+    description       TEXT,
+    oidc_group        TEXT,
+    is_guest_default  INTEGER NOT NULL DEFAULT 0,
+    role              TEXT NOT NULL DEFAULT 'reader' CHECK (role IN ('admin', 'reader')),
+    can_read_pdfs     INTEGER NOT NULL DEFAULT 1,
+    allow_all_works   INTEGER NOT NULL DEFAULT 0,
+    editions_json     TEXT NOT NULL DEFAULT '[]',
+    book_types_json   TEXT NOT NULL DEFAULT '[]',
+    settings_json     TEXT NOT NULL DEFAULT '[]',
+    series_json       TEXT NOT NULL DEFAULT '[]',
+    tags_json         TEXT NOT NULL DEFAULT '[]',
+    created_at        TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS access_group_work (
+    group_id  TEXT NOT NULL REFERENCES access_group(id) ON DELETE CASCADE,
+    work_id   TEXT NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    mode      TEXT NOT NULL CHECK (mode IN ('include', 'exclude')),
+    PRIMARY KEY (group_id, work_id)
+);
+
+CREATE TABLE IF NOT EXISTS user_access_group (
+    user_id   TEXT NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,
+    group_id  TEXT NOT NULL REFERENCES access_group(id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, group_id)
+);
+

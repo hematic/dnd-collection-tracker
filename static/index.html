@@ -19,11 +19,16 @@
     <button id="open-pdf-import" class="secondary page-tab" type="button" aria-pressed="false" hidden>Import PDFs</button>
     <span class="topbar-spacer" aria-hidden="true"></span>
     <span id="whoami" class="whoami"></span>
+    <button id="open-access" class="secondary" type="button" title="Manage users and access groups" hidden>Access</button>
+    <a id="auth-signin" class="secondary btn-link" href="/auth/login" hidden>Sign in</a>
+    <button id="auth-signout" class="secondary" type="button" hidden>Sign out</button>
     <button id="open-stats" class="secondary" type="button" title="Collection completion and statistics">Stats</button>
     <button id="open-export" class="secondary" type="button" title="Export CSV, JSON backup, and PDF link check">Export</button>
     <button id="open-help" class="icon-btn help-trigger" type="button" aria-label="Help and app version" title="Help and app version (?)">?</button>
     <button id="toggle-theme" class="secondary" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">☾ Dark</button>
   </header>
+
+  <main id="auth-gate" class="auth-gate" hidden></main>
 
   <div class="layout">
     <aside id="filters" class="filters">
@@ -354,6 +359,7 @@
       <button class="secondary" type="button" data-close-export>Done</button>
     </div>
   </dialog>
+  <dialog id="access-dialog" class="access-dialog" aria-labelledby="access-title"></dialog>
   <dialog id="pdf-library-dialog" aria-labelledby="pdf-library-title" aria-describedby="pdf-library-description"></dialog>
   <dialog id="pdf-import-picker" aria-labelledby="pdf-import-picker-title"></dialog>
   <dialog id="help-dialog" aria-labelledby="help-title">
@@ -396,7 +402,7 @@
     </details>
     <details data-help-section="editing">
       <summary>Editing and access</summary>
-      <p>Access depends on the deployment configuration. In the Docker deployment, admins can add and update books, releases, covers, and ownership; other users can browse and search. Use the book details drawer to edit a book or one of its releases.</p>
+      <p>Access depends on the deployment configuration. Local installs are open for editing. Shared deployments can use built-in OpenID Connect (such as Pocket ID) or reverse-proxy login. Admins can add and update books, releases, covers, and ownership, and click <strong>Access</strong> in the top bar to create Access Groups that limit readers (or anonymous guests) to specific editions, book types, settings, series, tags, or individual books.</p>
     </details>
     <p class="app-version">Version <strong id="app-version">Loading…</strong>
       <a href="/changelog" target="_blank" rel="noopener">Release notes</a><span id="help-api-docs-wrap"> ·

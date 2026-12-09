@@ -5,6 +5,7 @@ import { EDITION_COLORS, booksPerRow, esc, renderGrid, renderShelfRows, renderSh
 import { closeDrawer, initDetail, openDrawer, workForm } from './detail.js';
 import { clickItem, initSelect, isSelecting, paint } from './select.js';
 import { initPdfImport } from './pdf-import.js';
+import { initAccess, openAccessDialog } from './access.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -1283,7 +1284,77 @@ export function toast(msg, isError = false) {
 
 // ---------------------------------------------------------------- boot
 
+function renderAuthGate(authState) {
+  meta = {
+    brand_title: authState.brand_title,
+    brand_logo_url: authState.brand_logo_url,
+    can_edit: false,
+  };
+  syncBranding();
+  syncThemeButton();
+  $('#toggle-theme')?.addEventListener('click', () => {
+    const cur = document.documentElement.dataset.theme || preferredTheme();
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore */ }
+    syncThemeButton();
+  });
+  document.body.classList.add('readonly', 'auth-gated');
+  for (const sel of ['.layout', '#open-collection', '#open-pdf-search', '#open-pdf-import', '#open-stats', '#open-export', '#open-help', '#edit-branding']) {
+    const el = $(sel);
+    if (el) el.hidden = true;
+  }
+  const gate = $('#auth-gate');
+  const authError = new URLSearchParams(location.search).get('auth_error');
+  const nextUrl = encodeURIComponent(location.pathname + location.hash);
+  const provider = authState.oidc_provider_name || 'SSO';
+  const title = authState.brand_title === null || authState.brand_title === undefined
+    ? 'D&D Collection'
+    : (authState.brand_title || 'D&D Collection');
+
+  if (authState.access_pending) {
+    gate.innerHTML = `<section class="auth-card">
+      ${authState.brand_logo_url ? `<img class="auth-card-logo" src="${esc(authState.brand_logo_url)}" alt="">` : ''}
+      <h2>Access Pending</h2>
+      <p>Signed in as <strong>${esc(authState.user || authState.email || 'user')}</strong>.</p>
+      <p class="rmeta">Your account doesn't have an access group assigned yet. Ask an administrator to grant you access, then refresh this page.</p>
+      <div class="auth-card-actions">
+        <button type="button" class="secondary" id="gate-refresh">Refresh</button>
+        <button type="button" class="primary" id="gate-signout">Sign out</button>
+      </div>
+    </section>`;
+    gate.hidden = false;
+    $('#gate-refresh').onclick = () => location.reload();
+    $('#gate-signout').onclick = async () => {
+      try { await api.logout(); } finally { location.reload(); }
+    };
+    return;
+  }
+
+  gate.innerHTML = `<section class="auth-card">
+    ${authState.brand_logo_url ? `<img class="auth-card-logo" src="${esc(authState.brand_logo_url)}" alt="">` : ''}
+    <h2>${esc(title)}</h2>
+    <p class="rmeta">Sign in to browse this collection.</p>
+    ${authError ? `<p class="auth-error">${esc(authError)}</p>` : ''}
+    <div class="auth-card-actions">
+      <a class="primary btn-link" href="/auth/login?next=${nextUrl}">Sign in with ${esc(provider)}</a>
+    </div>
+  </section>`;
+  gate.hidden = false;
+}
+
 (async function boot() {
+  let authState = null;
+  try {
+    authState = await api.authMe();
+  } catch (e) {
+    $('#content').innerHTML = `<div class="empty">Could not reach the tracker server: ${esc(e.message)}</div>`;
+    return;
+  }
+  if (authState.login_required || authState.access_pending) {
+    renderAuthGate(authState);
+    return;
+  }
   try {
     meta = await api.meta();
   } catch (e) {
@@ -1293,11 +1364,40 @@ export function toast(msg, isError = false) {
   state = readHash();
   syncBranding();
   syncThemeButton();
+  if (meta.can_read_pdfs === false) {
+    const pdfTab = $('#open-pdf-search');
+    if (pdfTab) pdfTab.hidden = true;
+    if (state.page === 'pdf-search') state.page = 'collection';
+  }
   if (meta.can_edit && meta.pdf_library_enabled) {
     const importButton = $('#open-pdf-import');
     importButton.hidden = false;
     importButton.addEventListener('click', () => setActivePage('pdf-import'));
     initPdfImport($('#pdf-import-page'), $('#pdf-import-picker'), load);
+  }
+  if (meta.can_edit) {
+    initAccess({ meta, toast });
+    const accessBtn = $('#open-access');
+    if (accessBtn) {
+      accessBtn.hidden = false;
+      accessBtn.addEventListener('click', openAccessDialog);
+    }
+  }
+  if (meta.oidc_enabled && !meta.authenticated) {
+    const signIn = $('#auth-signin');
+    if (signIn) {
+      signIn.href = `/auth/login?next=${encodeURIComponent(location.pathname + location.hash)}`;
+      signIn.textContent = meta.oidc_provider_name ? `Sign in (${meta.oidc_provider_name})` : 'Sign in';
+      signIn.hidden = false;
+    }
+  } else if (meta.authenticated && meta.auth_source === 'oidc') {
+    const signOut = $('#auth-signout');
+    if (signOut) {
+      signOut.hidden = false;
+      signOut.addEventListener('click', async () => {
+        try { await api.logout(); } finally { location.reload(); }
+      });
+    }
   }
   setActivePage(state.page);
   document.body.classList.toggle('readonly', !meta.can_edit);

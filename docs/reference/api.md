@@ -13,16 +13,21 @@ The tracker exposes its full HTTP API as an auto-generated OpenAPI 3.1 schema, w
 
 ## Access & authentication
 
-- **Local installs** (`DND_TRACKER_ADMINS` unset): all endpoints can be called without authentication.
-- **Authenticated Docker deployments** (`DND_TRACKER_ADMINS` + `DND_TRACKER_TRUSTED_PROXIES`):
+- **Local installs** (`DND_TRACKER_ADMINS` and `DND_TRACKER_OIDC_ISSUER` unset): all endpoints can be called without authentication.
+- **Built-in OIDC deployments** (`DND_TRACKER_OIDC_ISSUER` + `DND_TRACKER_OIDC_CLIENT_ID`):
+  - Users sign in via `/auth/login` → `/auth/oidc/callback` (Authorization Code + PKCE) and receive an `HttpOnly` `dnd_session` cookie.
+  - When `DND_TRACKER_ANONYMOUS_ACCESS=none` (default with OIDC), unauthenticated calls to `/api/*`, `/pdf/*`, and book `/covers/*` return `401`. When set to `readonly`, anonymous visitors can browse read-only (optionally scoped by a guest-default Access Group).
+  - Scoped readers only see books matching their assigned or OIDC-mapped Access Groups across `/api/books`, `/api/works/{work_id}`, `/api/stats`, `/api/meta`, `/api/search/pdf*`, `/api/export*`, `/pdf/{release_id}`, and `/covers/{name}`.
+- **Reverse-proxy deployments** (`DND_TRACKER_ADMINS` + `DND_TRACKER_TRUSTED_PROXIES`):
   - Your reverse proxy handles login and sends `Remote-User` or `Remote-Email` to the app.
-  - All `GET` collection/search endpoints are readable by visitors.
-  - All `POST`, `PATCH`, and `DELETE` endpoints—plus editor-only `GET` endpoints (`/api/backup.json`, `/api/pdf-library`, `/api/pdf-links/audit`, `/api/pdf-import/*`)—require an identity matching `DND_TRACKER_ADMINS` (otherwise `403`).
+- **Editor-only & CSRF protection:**
+  - All `POST`, `PATCH`, and `DELETE` endpoints (except `POST /auth/logout`)—plus editor-only `GET` endpoints (`/api/admin/access`, `/api/backup.json`, `/api/pdf-library`, `/api/pdf-links/audit`, `/api/pdf-import/*`)—require an admin identity (otherwise `403`).
   - Mutating requests with a cross-site `Sec-Fetch-Site` or mismatched `Origin` header are rejected (`403`). Non-browser scripts (`curl`, Python) work normally.
 
 ## Endpoint groups
 
-- **Collection** — `/api/meta`, `/api/books`, `/api/works/{work_id}`, `/api/boxsets`
+- **Auth & Access** — `GET /auth/me`, `GET /auth/login`, `GET /auth/oidc/callback`, `POST /auth/logout`; *(admin)* `GET /api/admin/access`, `POST/PATCH/DELETE /api/admin/groups`, `PATCH/DELETE /api/admin/users/{user_id}`, `POST /api/admin/users/{user_id}/revoke-sessions`
+- **Collection** — `/api/meta`, `/api/stats`, `/api/books`, `/api/works/{work_id}`, `/api/boxsets`
 - **Books & Releases** *(editor)* — `POST/PATCH/DELETE /api/works`, `POST/DELETE /api/works/{work_id}/tags`, `POST /api/bulk`, `POST/PATCH/DELETE /api/releases`
 - **Covers & PDFs** — `/pdf/{release_id}`, `/covers/{name}`, `PATCH /api/releases/{release_id}/pdf`, `POST/DELETE /api/releases/{release_id}/cover`, `POST /api/releases/{release_id}/bookmarks`, `DELETE /api/bookmarks/{bookmark_id}`, `GET /api/pdf-library`, `GET /api/pdf-links/audit` *(editor)*
 - **PDF Search & Indexing** — `GET /api/search/pdf`, `GET /api/search/pdf.csv`, `GET/POST /api/pdf-index`, `GET /api/pdf-index/books`, `POST /api/pdf-index/{release_id}/retry`

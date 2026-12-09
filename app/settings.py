@@ -30,6 +30,36 @@ DND_TRACKER_RATE_LIMIT
                       Maximum requests per minute per client IP on expensive search and
                       export endpoints (/api/search/pdf*, /api/export*). Set to 0 to disable.
                       Default: 60.
+DND_TRACKER_OIDC_ISSUER
+                      Optional OpenID Connect issuer URL (e.g. your Pocket ID URL). When set,
+                      native OIDC login is enabled and requires DND_TRACKER_OIDC_CLIENT_ID.
+DND_TRACKER_OIDC_CLIENT_ID
+                      OIDC client ID registered in your identity provider.
+DND_TRACKER_OIDC_CLIENT_SECRET
+                      Optional OIDC client secret (sent at the token endpoint when set).
+DND_TRACKER_PUBLIC_URL
+                      Public base URL of this app (e.g. https://dnd.example.com) used to build
+                      the /auth/oidc/callback redirect URI.
+DND_TRACKER_OIDC_SCOPES
+                      Space-separated OIDC scopes (default: "openid profile email groups").
+DND_TRACKER_OIDC_PROVIDER_NAME
+                      Label shown on the sign-in button (default: "SSO", e.g. "Pocket ID").
+DND_TRACKER_OIDC_ADMIN_GROUPS
+                      Comma-separated OIDC group names that grant full admin access.
+DND_TRACKER_ANONYMOUS_ACCESS
+                      What unauthenticated visitors get when auth is enabled:
+                        "none"     = login required for all collection/PDF/API access
+                        "readonly" = public read-only browsing (plus Sign in for admins/extras)
+                      Default: "none" when OIDC is configured, "readonly" otherwise.
+DND_TRACKER_DEFAULT_USER_ACCESS
+                      What an authenticated non-admin user with no matching access group gets:
+                        "none"     = pending approval until an admin assigns a group
+                        "readonly" = read-only access to the full collection
+                      Default: "none" when OIDC is configured, "readonly" otherwise.
+DND_TRACKER_SESSION_TTL_HOURS
+                      Lifetime of native OIDC login sessions in hours (default: 168 = 7 days).
+DND_TRACKER_COOKIE_SECURE
+                      "auto" (default), "true", or "false" for the Secure flag on session cookies.
 """
 from __future__ import annotations
 
@@ -83,10 +113,46 @@ PUBLIC_PDFS = _env_bool("DND_TRACKER_PUBLIC_PDFS", True)
 ENABLE_API_DOCS = _env_bool("DND_TRACKER_ENABLE_API_DOCS", True)
 RATE_LIMIT_PER_MINUTE = _env_int("DND_TRACKER_RATE_LIMIT", 60)
 
+OIDC_ISSUER = os.environ.get("DND_TRACKER_OIDC_ISSUER", "").strip().rstrip("/")
+OIDC_CLIENT_ID = os.environ.get("DND_TRACKER_OIDC_CLIENT_ID", "").strip()
+OIDC_CLIENT_SECRET = os.environ.get("DND_TRACKER_OIDC_CLIENT_SECRET", "").strip()
+PUBLIC_URL = os.environ.get("DND_TRACKER_PUBLIC_URL", "").strip().rstrip("/")
+OIDC_SCOPES = os.environ.get("DND_TRACKER_OIDC_SCOPES", "openid profile email groups").strip() or "openid profile email groups"
+OIDC_PROVIDER_NAME = os.environ.get("DND_TRACKER_OIDC_PROVIDER_NAME", "SSO").strip() or "SSO"
+OIDC_ADMIN_GROUPS = {
+    g.strip().lower() for g in os.environ.get("DND_TRACKER_OIDC_ADMIN_GROUPS", "").split(",") if g.strip()
+}
+_RAW_ANON = os.environ.get("DND_TRACKER_ANONYMOUS_ACCESS", "").strip().lower()
+ANONYMOUS_ACCESS = _RAW_ANON or ("none" if OIDC_ISSUER else "readonly")
+_RAW_DEFAULT_USER = os.environ.get("DND_TRACKER_DEFAULT_USER_ACCESS", "").strip().lower()
+DEFAULT_USER_ACCESS = _RAW_DEFAULT_USER or ("none" if OIDC_ISSUER else "readonly")
+SESSION_TTL_HOURS = max(1, _env_int("DND_TRACKER_SESSION_TTL_HOURS", 168))
+COOKIE_SECURE = os.environ.get("DND_TRACKER_COOKIE_SECURE", "auto").strip().lower()
+
+
+def oidc_enabled() -> bool:
+    return bool(OIDC_ISSUER)
+
+
+def auth_enabled() -> bool:
+    return bool(OIDC_ISSUER or ADMINS)
+
 
 def check_startup() -> None:
-    """Refuse to serve a deployment that requires a trusted proxy but names none."""
-    if REQUIRE_TRUSTED_PROXIES and not TRUSTED_PROXIES:
+    """Validate deployment auth settings on startup."""
+    if OIDC_ISSUER and not OIDC_CLIENT_ID:
+        raise RuntimeError(
+            "Set DND_TRACKER_OIDC_CLIENT_ID when DND_TRACKER_OIDC_ISSUER is configured."
+        )
+    if ANONYMOUS_ACCESS not in ("none", "readonly"):
+        raise RuntimeError(
+            f"DND_TRACKER_ANONYMOUS_ACCESS must be 'none' or 'readonly' (got {ANONYMOUS_ACCESS!r})."
+        )
+    if DEFAULT_USER_ACCESS not in ("none", "readonly"):
+        raise RuntimeError(
+            f"DND_TRACKER_DEFAULT_USER_ACCESS must be 'none' or 'readonly' (got {DEFAULT_USER_ACCESS!r})."
+        )
+    if REQUIRE_TRUSTED_PROXIES and not TRUSTED_PROXIES and not OIDC_ISSUER:
         raise RuntimeError(
             "Set DND_TRACKER_TRUSTED_PROXIES to the IP your reverse proxy connects from "
             "(TRAEFIK_IP is also accepted). Without it, anyone who can reach the app's port "

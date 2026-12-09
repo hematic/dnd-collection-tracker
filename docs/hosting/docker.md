@@ -7,7 +7,7 @@ The [Docker Hub image](https://hub.docker.com/r/hematic/dnd-collection-tracker) 
 | Setup | Compose file | Login | For |
 |---|---|---|---|
 | [Local only](#local-only) | [`compose.local.yml`](../../compose.local.yml) | None | One person on their own computer |
-| [Authenticated](#authenticated-setup) | [`docker-compose.yml`](../../docker-compose.yml) | From your reverse proxy | A server shared with a group, or access from outside your network |
+| [Authenticated](#authenticated-setup) | [`docker-compose.yml`](../../docker-compose.yml) | Built-in OIDC (Pocket ID, etc.) or reverse-proxy forward auth | A server shared with a group, tiered reader access, or remote access |
 
 ## Local only
 
@@ -28,12 +28,12 @@ The `dnd-tracker-local_tracker-data` volume holds the database and covers and su
 
 ## Authenticated setup
 
-Put the app behind a reverse proxy that handles login, as described in [Reverse proxy and login](reverse-proxy.md). That guide includes Traefik, Caddy and nginx examples, including a read-only guest hostname next to a login-protected one for editors.
+For shared or remote access, you can use **built-in OpenID Connect (OIDC)** (such as Pocket ID, Authentik, or Authelia OIDC) with optional tiered **Access Groups**, or put the app behind a reverse proxy that handles login, as described in [Reverse proxy and login](reverse-proxy.md). That guide includes Pocket ID setup plus Traefik, Caddy and nginx examples.
 
 The database and covers live in `DND_DATA_DIR`, mounted at `/data`. Keep it on the host's local disk, not a network share. The PDF library in `DND_PDF_DIR` (default `/mnt/dnd/Books`) is mounted read-only at `/pdfs` in both containers. Every setting is listed in the [configuration reference](configuration.md).
 
 1. Download `docker-compose.yml` and `tracker.env.example` from the [GitHub release](https://github.com/hematic/dnd-collection-tracker/releases) you want to install. Rename `tracker.env.example` to `.env` to use that release's pinned image. From a source checkout, use [`.env.example`](../../.env.example) instead.
-2. In `.env`, set `DND_DATA_DIR`, `DND_PDF_DIR`, the editors in `DND_TRACKER_ADMINS`, and your proxy's IP in `DND_TRACKER_TRUSTED_PROXIES`.
+2. In `.env`, set `DND_DATA_DIR`, `DND_PDF_DIR`, and the editors in `DND_TRACKER_ADMINS`. Then either set the `DND_TRACKER_OIDC_*` variables for built-in OIDC login, or set your proxy's IP in `DND_TRACKER_TRUSTED_PROXIES` for reverse-proxy forward auth.
 3. Create `DND_DATA_DIR` and give `PUID:PGID` write access. If moving an existing collection, stop the old app and copy its database and covers there. If existing links use a Windows or NAS path, set [`DND_TRACKER_PDF_MAP`](configuration.md#dnd_tracker_pdf_map). New installs can leave the mapping blank and use **Browse PDF library** to pick files from `DND_PDF_DIR`.
 4. Route your proxy to `DND_PORT` (default `8765`) and set up the login as described in [Reverse proxy and login](reverse-proxy.md).
 5. Deploy the stack with `docker compose pull && docker compose up -d`.
@@ -51,8 +51,6 @@ To roll back, run the old image with the backup taken before the upgrade. Don't 
 ## Health checks
 
 The image has a health check for both containers. The web app is healthy when it answers `/healthz`. The OCR worker is healthy while it keeps renewing its hold on the indexing queue, which it does every 10 seconds. `docker compose ps` shows the result, and so do tools that read Docker's health status, such as Komodo, Dozzle or Uptime Kuma.
-
-Docker doesn't restart a container just because it's unhealthy. The restart policy only acts when the process exits.
 
 ## Security hardening
 

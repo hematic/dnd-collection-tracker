@@ -18,7 +18,7 @@
 - **Batch-import your PDF library:** Scan an existing folder of PDFs without moving or modifying files, review suggested matches, and link them in batches. → [Import a PDF library](docs/guide/pdf-import.md)
 - **Full-text PDF search with local OCR:** Search inside your linked PDFs by word or exact phrase, filter by edition, book type, or setting, jump straight to matching pages, and export matches to CSV. → [Search inside PDFs](docs/guide/pdf-search.md)
 - **Export, back up & audit:** Export filtered or inventory CSVs, download/restore one-click JSON backups, and check linked PDFs for missing or duplicate files. → [Back up and restore](docs/hosting/backup.md)
-- **Self-hosted or local, zero cloud lock-in:** Single SQLite database, hardened read-only Docker containers (amd64 & arm64), reverse-proxy auth with read-only guest access, and an interactive OpenAPI reference at `/api/docs`. → [Docker hosting](docs/hosting/docker.md)
+- **Self-hosted or local, zero cloud lock-in:** Single SQLite database, hardened read-only Docker containers (amd64 & arm64), optional built-in OIDC login (Pocket ID, Authentik, Authelia, Keycloak) or reverse-proxy auth, tiered **Access Groups** to scope readers to specific editions/types/tags/books, and an interactive OpenAPI reference at `/api/docs`. → [Docker hosting](docs/hosting/docker.md) · [Reverse proxy and login](docs/hosting/reverse-proxy.md)
 
 ## Quick start
 
@@ -50,7 +50,7 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765) and drop your PDFs in `./pdf
 | Guide | What it covers |
 |---|---|
 | [Docker hosting](docs/hosting/docker.md) | Local and authenticated Compose setups, updating, health checks, security hardening, troubleshooting |
-| [Reverse proxy and login](docs/hosting/reverse-proxy.md) | Proxy headers, read-only guest + authenticated editor hostnames, Traefik / Caddy / nginx examples |
+| [Reverse proxy and login](docs/hosting/reverse-proxy.md) | Built-in OIDC (Pocket ID & others), tiered Access Groups, proxy forward auth, and Traefik / Caddy / nginx examples |
 | [Configuration reference](docs/hosting/configuration.md) | Every environment variable and its default |
 | [Back up and restore](docs/hosting/backup.md) | Full `/data` backups, portable JSON backups, and restoring |
 | [Running without Docker](docs/hosting/local.md) | `run.bat` on Windows, or Python on macOS and Linux |

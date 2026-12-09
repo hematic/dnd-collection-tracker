@@ -36,7 +36,7 @@ The named volume stores the database and covers. Put PDFs in `./pdfs`, or set `D
 
 ## Reverse proxy and shared access
 
-Use the separate [authenticated Compose setup](https://github.com/hematic/dnd-collection-tracker/blob/main/docs/hosting/docker.md#authenticated-setup) for a shared deployment. It works with any reverse proxy that handles login and passes a `Remote-User` or `Remote-Email` header, such as Authelia or TinyAuth. [Reverse proxy and login](https://github.com/hematic/dnd-collection-tracker/blob/main/docs/hosting/reverse-proxy.md) has Traefik, Caddy and nginx examples, including a read-only guest hostname beside a login for editors. Every setting is listed in the [configuration reference](https://github.com/hematic/dnd-collection-tracker/blob/main/docs/hosting/configuration.md).
+Use the separate [authenticated Compose setup](https://github.com/hematic/dnd-collection-tracker/blob/main/docs/hosting/docker.md#authenticated-setup) for a shared deployment. You can enable **built-in OpenID Connect (OIDC)** (such as Pocket ID, Authentik, or Authelia OIDC) with tiered **Access Groups** to limit readers to specific editions, book types, tags, or books—either fully private or with public read-only browsing on a single hostname—or use reverse-proxy forward auth (`Remote-User` / `Remote-Email` from Authelia or TinyAuth). [Reverse proxy and login](https://github.com/hematic/dnd-collection-tracker/blob/main/docs/hosting/reverse-proxy.md) has Pocket ID, Traefik, Caddy, and nginx examples, and every setting is listed in the [configuration reference](https://github.com/hematic/dnd-collection-tracker/blob/main/docs/hosting/configuration.md).
 
 ## Image tags and updates
 

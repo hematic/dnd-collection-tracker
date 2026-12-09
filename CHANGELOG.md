@@ -2,6 +2,14 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [4.0.0] - 2026-12-08
+
+### Changed
+- Built-in OpenID Connect (OIDC) login (Pocket ID, Authentik, Authelia OIDC, Keycloak) using Python's standard library (Authorization Code + PKCE, Discovery, UserInfo, and SQLite-backed HttpOnly sessions) with zero new dependencies.
+- Three flexible deployment modes via DND_TRACKER_ANONYMOUS_ACCESS and DND_TRACKER_DEFAULT_USER_ACCESS: open local mode, public read-only browsing with optional Sign in on a single hostname, or private login-required mode.
+- Tiered Access Groups and scoped readers: admins can create groups in the new Access & Users UI to restrict readers (and optionally anonymous guests) by edition, book type, setting, series, tag, and explicit include/exclude book overrides, with optional OIDC group auto-mapping and per-group PDF access toggles—enforced across catalog, detail, stats, search, export, PDF, and cover endpoints.
+- Updated docker-compose.yml, .env.example, and documentation for Pocket ID / OIDC setup and Access Groups.
+
 ## [3.0.1] - 2026-12-08
 
 ### Changed

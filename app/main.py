@@ -25,7 +25,7 @@ from urllib.parse import parse_qs, urlsplit
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 from starlette.datastructures import Headers, MutableHeaders
@@ -33,7 +33,7 @@ from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES
 from starlette.staticfiles import NotModifiedResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from . import backup, covers, db, pdf_import, pdf_indexer, seed, settings
+from . import auth, backup, covers, db, pdf_import, pdf_indexer, seed, settings
 from .version import APP_VERSION
 
 STATIC_DIR = db.ROOT / "static"
@@ -53,6 +53,7 @@ OPENAPI_TAGS = [
     {"name": "PDF Library Import", "description": "Editor-only library scanner and batch-matching workflow for linking PDFs."},
     {"name": "Export & Backup", "description": "Download CSV inventories and export/restore portable JSON backups of user-owned data."},
     {"name": "Branding", "description": "Editor-only header title and logo customization."},
+    {"name": "Auth & Access", "description": "Optional OpenID Connect sign-in (Pocket ID compatible), sessions, and admin access-group management."},
 ]
 
 API_DESCRIPTION = """\
@@ -152,6 +153,16 @@ def _client_key(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def _is_protected_data_path(path: str) -> bool:
+    if path.startswith("/api/") or path.startswith("/pdf/"):
+        return True
+    if path.startswith("/covers/") and not path.startswith("/covers/brand-logo"):
+        return True
+    if path in _API_DOC_PATHS:
+        return True
+    return False
+
+
 def _guard_rejection(request: Request) -> JSONResponse | None:
     if not settings.allowed_client(request):
         return JSONResponse({"detail": "Open this app through its public address (behind the login)."}, status_code=403)
@@ -166,8 +177,30 @@ def _guard_rejection(request: Request) -> JSONResponse | None:
                 status_code=429,
                 headers={"Retry-After": str(retry_after)},
             )
+    if path in ("/healthz", "/auth/login", "/auth/oidc/callback", "/auth/me"):
+        return None
+    if path == "/auth/logout":
+        if request.method not in ("GET", "HEAD", "OPTIONS") and _is_cross_site(request):
+            return JSONResponse({"detail": "Cross-site state-changing requests are not allowed."}, status_code=403)
+        return None
+
+    ctx = auth.resolve_request_auth(request)
+    if _is_protected_data_path(path):
+        if ctx.login_required:
+            return JSONResponse(
+                {"detail": "Sign in required.", "login_required": True},
+                status_code=401,
+            )
+        if not ctx.has_access:
+            return JSONResponse(
+                {
+                    "detail": "Your account does not have access yet. Ask an administrator to assign you to a group.",
+                    "access_pending": True,
+                },
+                status_code=403,
+            )
     if request.method not in ("GET", "HEAD", "OPTIONS"):
-        if not settings.can_edit(request):
+        if not ctx.can_edit:
             return JSONResponse({"detail": "You have read-only access to this collection."}, status_code=403)
         if _is_cross_site(request):
             return JSONResponse({"detail": "Cross-site state-changing requests are not allowed."}, status_code=403)
@@ -195,7 +228,9 @@ def _apply_security_headers(path: str, headers: MutableHeaders) -> None:
             "Content-Security-Policy",
             "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'",
         )
-    if path.startswith("/api/pdf-import"):
+    if path.startswith("/auth/") or path.startswith("/api/admin/"):
+        headers["Cache-Control"] = "private, no-store"
+    elif path.startswith("/api/pdf-import"):
         headers["Cache-Control"] = (
             "private, no-store, no-transform" if path == "/api/pdf-import/file" else "private, no-store"
         )
@@ -269,6 +304,170 @@ def _startup() -> None:
 def healthz():
     """Container liveness: answers without touching the database (see app/healthcheck.py)."""
     return {"status": "ok"}
+
+
+# ---------------------------------------------------------------- auth & access
+
+def _require_admin(request: Request) -> auth.AuthContext:
+    ctx = auth.resolve_request_auth(request)
+    if not ctx.can_edit:
+        raise HTTPException(403, "You have read-only access to this collection.")
+    return ctx
+
+
+@app.get("/auth/me", tags=["Auth & Access"], summary="Get current authentication state and branding")
+def auth_me(request: Request):
+    ctx = auth.resolve_request_auth(request)
+    branding = _public_branding()
+    return {**ctx.to_public_dict(), **branding}
+
+
+@app.get("/auth/login", tags=["Auth & Access"], summary="Start OpenID Connect sign-in")
+def auth_login(request: Request, next: str | None = None):
+    if not settings.oidc_enabled():
+        raise HTTPException(404, "OpenID Connect sign-in is not configured.")
+    try:
+        target = auth.start_oidc_login(request, next)
+    except auth.OIDCError as exc:
+        logger.warning("OIDC login start failed: %s", exc)
+        raise HTTPException(502, str(exc)) from exc
+    return RedirectResponse(target, status_code=302)
+
+
+@app.get("/auth/oidc/callback", tags=["Auth & Access"], summary="Complete OpenID Connect sign-in callback")
+def auth_oidc_callback(
+    request: Request,
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None,
+    error_description: str | None = None,
+):
+    if not settings.oidc_enabled():
+        raise HTTPException(404, "OpenID Connect sign-in is not configured.")
+    if error:
+        msg = (error_description or error).strip()[:200]
+        logger.warning("OIDC provider returned error: %s", msg)
+        return RedirectResponse(f"/?auth_error={msg}", status_code=302)
+    if not code or not state:
+        raise HTTPException(400, "Missing OIDC authorization code or state.")
+    try:
+        raw_token, next_path, _ = auth.complete_oidc_callback(request, code, state)
+    except auth.OIDCError as exc:
+        logger.warning("OIDC callback failed: %s", exc)
+        raise HTTPException(400, str(exc)) from exc
+    resp = RedirectResponse(next_path, status_code=302)
+    resp.set_cookie(
+        key=auth.SESSION_COOKIE_NAME,
+        value=raw_token,
+        max_age=settings.SESSION_TTL_HOURS * 3600,
+        httponly=True,
+        samesite="lax",
+        secure=auth.cookie_secure(request),
+        path="/",
+    )
+    return resp
+
+
+@app.post("/auth/logout", status_code=204, tags=["Auth & Access"], summary="Sign out of the current session")
+def auth_logout(request: Request):
+    auth.logout_session(request.cookies.get(auth.SESSION_COOKIE_NAME))
+    resp = Response(status_code=204)
+    resp.delete_cookie(key=auth.SESSION_COOKIE_NAME, path="/", samesite="lax")
+    return resp
+
+
+class AccessGroupIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    description: str | None = Field(default=None, max_length=300)
+    oidc_group: str | None = Field(default=None, max_length=120)
+    is_guest_default: bool = False
+    role: Literal["admin", "reader"] = "reader"
+    can_read_pdfs: bool = True
+    allow_all_works: bool = False
+    editions: list[str] = Field(default_factory=list)
+    book_types: list[str] = Field(default_factory=list)
+    settings: list[str] = Field(default_factory=list)
+    series: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)
+    include_work_ids: list[str] = Field(default_factory=list)
+    exclude_work_ids: list[str] = Field(default_factory=list)
+
+
+class UserAccessPatch(BaseModel):
+    role: Literal["admin", "reader", "disabled"] | None = None
+    group_ids: list[str] | None = None
+
+
+@app.get("/api/admin/access", tags=["Auth & Access"], summary="List users, access groups, and auth settings (admin only)")
+def admin_list_access(request: Request):
+    _require_admin(request)
+    return auth.list_admin_access()
+
+
+@app.post("/api/admin/groups", status_code=201, tags=["Auth & Access"], summary="Create an access group (admin only)")
+def admin_create_group(request: Request, body: AccessGroupIn):
+    _require_admin(request)
+    try:
+        return auth.save_access_group(body.model_dump())
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, "An access group with that name already exists.") from None
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.patch("/api/admin/groups/{group_id}", tags=["Auth & Access"], summary="Update an access group (admin only)")
+def admin_update_group(group_id: str, request: Request, body: AccessGroupIn):
+    _require_admin(request)
+    try:
+        return auth.save_access_group(body.model_dump(), group_id=group_id)
+    except KeyError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, "An access group with that name already exists.") from None
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.delete("/api/admin/groups/{group_id}", status_code=204, tags=["Auth & Access"], summary="Delete an access group (admin only)")
+def admin_delete_group(group_id: str, request: Request):
+    _require_admin(request)
+    try:
+        auth.delete_access_group(group_id)
+    except KeyError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    return Response(status_code=204)
+
+
+@app.patch("/api/admin/users/{user_id}", status_code=204, tags=["Auth & Access"], summary="Update a user's role or assigned groups (admin only)")
+def admin_update_user(user_id: str, request: Request, body: UserAccessPatch):
+    _require_admin(request)
+    try:
+        auth.update_user_access(user_id, role=body.role, group_ids=body.group_ids)
+    except KeyError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return Response(status_code=204)
+
+
+@app.post("/api/admin/users/{user_id}/revoke-sessions", tags=["Auth & Access"], summary="Sign out all active sessions for a user (admin only)")
+def admin_revoke_sessions(user_id: str, request: Request):
+    _require_admin(request)
+    try:
+        revoked = auth.revoke_user_sessions(user_id)
+    except KeyError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    return {"revoked": revoked}
+
+
+@app.delete("/api/admin/users/{user_id}", status_code=204, tags=["Auth & Access"], summary="Delete a user and revoke their sessions (admin only)")
+def admin_delete_user(user_id: str, request: Request):
+    _require_admin(request)
+    try:
+        auth.delete_user(user_id)
+    except KeyError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    return Response(status_code=204)
 
 
 # ---------------------------------------------------------------- helpers
@@ -360,11 +559,11 @@ def scalar_docs():
 
 @app.get("/api/meta", tags=["Collection"], summary="Get app metadata, filter choices, and branding")
 def meta(request: Request):
-    snap = db.meta_snapshot()
+    ctx = auth.resolve_request_auth(request)
+    vis = auth.work_visibility_sql(ctx, alias="w")
+    snap = db.meta_snapshot(visibility=vis)
     return {
-        "user": settings.user(request),
-        "can_edit": settings.can_edit(request),
-        "can_read_pdfs": settings.can_read_pdfs(request),
+        **ctx.to_public_dict(),
         "api_docs_enabled": settings.ENABLE_API_DOCS,
         "can_open_external": hasattr(os, "startfile"),
         "pdf_library_enabled": bool(settings.PDF_ROOT),
@@ -445,11 +644,12 @@ def _etag_matches(request: Request | None, etag: str) -> bool:
 
 @app.get("/api/stats", tags=["Collection"], summary="Get collection completion and collector analytics")
 def stats(request: Request, response: Response):
-    etag = _weak_etag("stats", db.db_version_token())
+    ctx = auth.resolve_request_auth(request)
+    etag = _weak_etag("stats", db.db_version_token(), ctx.scope_fingerprint)
     if _etag_matches(request, etag):
         return Response(status_code=304, headers={"ETag": etag, "Cache-Control": "private, no-cache"})
     response.headers["ETag"] = etag
-    return db.collection_stats()
+    return db.collection_stats(visibility=auth.work_visibility_sql(ctx, alias="w"))
 
 
 @app.get("/api/books", tags=["Collection"], summary="List, filter, search, and sort books or releases")
@@ -481,9 +681,10 @@ def books(
     series: Annotated[list[str] | None, Query()] = None,
     tag: Annotated[list[str] | None, Query()] = None,
 ):
+    ctx = auth.resolve_request_auth(request)
     etag = None
     if request is not None and response is not None and request.url.path == "/api/books":
-        etag = _weak_etag("books", db.db_version_token(), str(request.url.query))
+        etag = _weak_etag("books", db.db_version_token(), ctx.scope_fingerprint, str(request.url.query))
         if _etag_matches(request, etag):
             return Response(status_code=304, headers={"ETag": etag, "Cache-Control": "private, no-cache"})
     rows = db.list_books(
@@ -511,6 +712,7 @@ def books(
         desc=desc,
         all_releases=all_releases,
         show_contents=contents,
+        visibility=auth.work_visibility_sql(ctx, alias="w"),
     )
     for r in rows:
         r["cover_url"] = _cover_url(r.get("cover_path"))
@@ -522,13 +724,16 @@ def books(
 def _hide_index_errors(rows: list[dict], request: Request) -> list[dict]:
     """Indexing errors can name server paths; only editors, who can fix them, see the text.
     Readers get no error text, and the UI shows "Indexing failed"."""
-    if settings.can_edit(request):
+    if auth.resolve_request_auth(request).can_edit:
         return rows
     return [{**row, "error": None} if row.get("error") else row for row in rows]
 
 
 @app.get("/api/pdf-index", tags=["PDF Search & Indexing"], summary="Get PDF indexing progress, worker status, and failures")
 def pdf_index_status(request: Request):
+    ctx = auth.resolve_request_auth(request)
+    if not ctx.can_read_pdfs:
+        raise HTTPException(403, "You do not have permission to search or open PDFs.")
     status = pdf_indexer.status()
     status["failures"] = _hide_index_errors(status["failures"], request)
     return status
@@ -541,6 +746,11 @@ def pdf_index_books(
     limit: int = Query(500, ge=1, le=1000),
     offset: int = Query(0, ge=0),
 ):
+    ctx = auth.resolve_request_auth(request)
+    if not ctx.can_read_pdfs:
+        raise HTTPException(403, "You do not have permission to search or open PDFs.")
+    vis_sql, vis_params = auth.work_visibility_sql(ctx, alias="w")
+    vis_and = f"AND {vis_sql} " if vis_sql else ""
     with db.connect(read_only=True) as conn:
         rows = conn.execute(
             "SELECT r.id AS release_id, w.title, w.edition, r.release_kind, r.label, "
@@ -549,10 +759,10 @@ def pdf_index_books(
             "COALESCE(i.page_count, 0) AS page_count, i.ocr_pages, i.error "
             "FROM release r JOIN work w ON w.id = r.work_id "
             "LEFT JOIN pdf_index i ON i.release_id = r.id "
-            "WHERE r.pdf_path IS NOT NULL AND (? = 0 OR i.ocr_pages > 0) "
+            f"WHERE r.pdf_path IS NOT NULL AND (? = 0 OR i.ocr_pages > 0) {vis_and}"
             "ORDER BY i.ocr_pages DESC, w.title COLLATE NOCASE, r.release_kind "
             "LIMIT ? OFFSET ?",
-            (ocr_only, limit, offset),
+            (ocr_only, *vis_params, limit, offset),
         ).fetchall()
     results = _hide_index_errors([dict(row) for row in rows], request)
     return {"results": results, "limit": limit, "offset": offset}
@@ -626,7 +836,11 @@ PDF_MATCH_ORDER = (
 
 
 def _pdf_match_sql(
-    edition: str | None, editions: list[str], book_types: list[str], settings_list: list[str]
+    edition: str | None,
+    editions: list[str],
+    book_types: list[str],
+    settings_list: list[str],
+    vis_sql: str = "",
 ) -> str:
     sql = (
         " FROM pdf_text_fts "
@@ -645,6 +859,8 @@ def _pdf_match_sql(
         sql += "AND w.book_type IN (" + ", ".join("?" for _ in book_types) + ") "
     if settings_list:
         sql += "AND TRIM(COALESCE(w.setting, '')) IN (" + ", ".join("?" for _ in settings_list) + ") "
+    if vis_sql:
+        sql += f"AND {vis_sql} "
     return sql
 
 
@@ -653,7 +869,11 @@ def search_pdf_text(
     criteria: PdfSearchCriteria,
     limit: int = Query(30, ge=1, le=100),
     offset: int = Query(0, ge=0),
+    request: Request = None,  # type: ignore[assignment]
 ):
+    ctx = auth.resolve_request_auth(request)
+    if not ctx.can_read_pdfs:
+        raise HTTPException(403, "You do not have permission to search or open PDFs.")
     q, match, edition, editions, book_types, settings_list, match_query = criteria
     result = {
         "query": q, "match": match, "edition": edition, "editions": editions,
@@ -661,8 +881,9 @@ def search_pdf_text(
     }
     if not match_query:
         return {**result, "total": 0, "results": []}
-    sql = _pdf_match_sql(edition, editions, book_types, settings_list)
-    params = (match_query, *([edition] if edition else []), *editions, *book_types, *settings_list)
+    vis_sql, vis_params = auth.work_visibility_sql(ctx, alias="w")
+    sql = _pdf_match_sql(edition, editions, book_types, settings_list, vis_sql)
+    params = (match_query, *([edition] if edition else []), *editions, *book_types, *settings_list, *vis_params)
     with db.connect(read_only=True) as conn:
         conn.execute("BEGIN")
         total = conn.execute("SELECT COUNT(*)" + sql, params).fetchone()[0]
@@ -676,8 +897,12 @@ def search_pdf_text(
 
 
 @app.get("/api/search/pdf.csv", tags=["PDF Search & Indexing"], summary="Export PDF full-text search matches as CSV (streamed, bounded)")
-def export_pdf_search(criteria: PdfSearchCriteria):
+def export_pdf_search(criteria: PdfSearchCriteria, request: Request = None):  # type: ignore[assignment]
+    ctx = auth.resolve_request_auth(request)
+    if not ctx.can_read_pdfs:
+        raise HTTPException(403, "You do not have permission to search or open PDFs.")
     _, _, edition, editions, book_types, settings_list, match_query = criteria
+    vis_sql, vis_params = auth.work_visibility_sql(ctx, alias="w")
 
     def _stream():
         buf = StringIO(newline="")
@@ -695,9 +920,12 @@ def export_pdf_search(criteria: PdfSearchCriteria):
         with db.connect(read_only=True) as conn:
             rows = conn.execute(
                 "SELECT " + PDF_MATCH_COLUMNS + ", w.book_type, r.publisher, r.owned_physical"
-                + _pdf_match_sql(edition, editions, book_types, settings_list)
+                + _pdf_match_sql(edition, editions, book_types, settings_list, vis_sql)
                 + PDF_MATCH_ORDER + " LIMIT ?",
-                (match_query, *([edition] if edition else []), *editions, *book_types, *settings_list, MAX_PDF_SEARCH_EXPORT_PAGES),
+                (
+                    match_query, *([edition] if edition else []), *editions, *book_types,
+                    *settings_list, *vis_params, MAX_PDF_SEARCH_EXPORT_PAGES,
+                ),
             )
             for _, matching_pages in groupby(rows, key=lambda row: row["release_id"]):
                 first = next(matching_pages)
@@ -734,18 +962,19 @@ def _format_pdf_pages(pages: list[int]) -> str:
 
 
 @app.get("/api/export.csv", tags=["Export & Backup"], summary="Export book inventory or collector insurance CSV by scope and edition")
-def export_csv(scope: str, edition: str | None = None):
+def export_csv(scope: str, edition: str | None = None, request: Request = None):  # type: ignore[assignment]
     """Download a book-level inventory CSV (or per-copy insurance CSV), optionally scoped to one edition."""
     if scope not in {"all", "missing", "owned", "insurance"}:
         raise HTTPException(422, "Unknown export scope")
     if edition is not None and edition not in db.EDITIONS:
         raise HTTPException(422, f"Unknown edition: {edition}")
 
+    vis = auth.work_visibility_sql(auth.resolve_request_auth(request), alias="w")
     if scope == "insurance":
-        rows = db.export_insurance_releases(edition=edition)
+        rows = db.export_insurance_releases(edition=edition, visibility=vis)
     else:
         physical_owned = {"all": None, "missing": False, "owned": True}[scope]
-        rows = db.export_books(edition=edition, physical_owned=physical_owned)
+        rows = db.export_books(edition=edition, physical_owned=physical_owned, visibility=vis)
     filename = f"dnd-collection-{scope}{'-' + _slug(edition) if edition else ''}.csv"
     return _inventory_csv(rows, filename)
 
@@ -810,7 +1039,7 @@ def _csv_cell(value):
 @app.get("/api/backup.json", tags=["Export & Backup"], summary="Download a JSON backup of user-owned collection data (editor only)")
 def export_backup(request: Request):
     """Download a JSON backup of user-owned data (ownership, notes, custom entries, PDF links)."""
-    if not settings.can_edit(request):
+    if not auth.resolve_request_auth(request).can_edit:
         raise HTTPException(403, "You have read-only access to this collection.")
     payload = backup.export_user_data()
     filename = f"dnd-collection-backup-{date.today().isoformat()}.json"
@@ -846,19 +1075,22 @@ async def import_backup(file: UploadFile = File(...)):
 
 @app.get("/api/works/{work_id}", tags=["Collection"], summary="Get full details, releases, box-set contents, and series siblings for a book")
 def get_work(work_id: str, request: Request):
-    out = work_detail(work_id)
-    if not settings.can_edit(request):
+    ctx = auth.resolve_request_auth(request)
+    out = work_detail(work_id, ctx=ctx)
+    if not ctx.can_edit:
         for r in out["releases"]:
             r["pdf_path"] = None  # read-only visitors don't need file-server paths
     return out
 
 
-def work_detail(work_id: str):
+def work_detail(work_id: str, *, ctx: auth.AuthContext | None = None):
     work_sql = (
         "SELECT w.*, (SELECT COALESCE(json_group_array(tag), '[]') FROM "
         "(SELECT tag FROM work_tag WHERE work_id = w.id ORDER BY tag COLLATE NOCASE)) AS _tags_json "
         "FROM work w WHERE w.id = ?"
     )
+    vis_sql, vis_params = auth.work_visibility_sql(ctx, alias="w")
+    vis_and = f" AND {vis_sql}" if vis_sql else ""
     with db.connect(read_only=True) as conn:
         w = conn.execute(work_sql, (work_id,)).fetchone()
         if w is None:
@@ -866,7 +1098,7 @@ def work_detail(work_id: str):
             if redirect:
                 work_id = redirect["work_id"]
                 w = conn.execute(work_sql, (work_id,)).fetchone()
-        if w is None:
+        if w is None or not auth.can_view_work(conn, ctx, work_id):
             raise HTTPException(404, "Book not found")
         rels = conn.execute(
             "SELECT r.*, i.ocr_pages, i.page_count AS pdf_page_count "
@@ -888,16 +1120,26 @@ def work_detail(work_id: str):
                     "page_number": bm["page_number"],
                     "label": bm["label"],
                 })
-        parent = conn.execute("SELECT id, title FROM work WHERE id = ?", (w["parent_id"],)).fetchone()
+        parent = (
+            conn.execute(
+                f"SELECT w.id, w.title FROM work w WHERE w.id = ?{vis_and}",
+                (w["parent_id"], *vis_params),
+            ).fetchone()
+            if w["parent_id"]
+            else None
+        )
         children = conn.execute(
-            "SELECT id, title, book_type, first_year FROM work WHERE parent_id = ? ORDER BY title", (work_id,)
+            f"SELECT w.id, w.title, w.book_type, w.first_year FROM work w "
+            f"WHERE w.parent_id = ?{vis_and} ORDER BY w.title",
+            (work_id, *vis_params),
         ).fetchall()
         child_releases: dict[str, list[dict]] = {}
         if children:
+            child_ids = [c["id"] for c in children]
+            marks = ",".join("?" * len(child_ids))
             for row in conn.execute(
-                "SELECT r.* FROM release r JOIN work c ON c.id = r.work_id "
-                "WHERE c.parent_id = ? ORDER BY r.is_primary DESC, r.year",
-                (work_id,),
+                f"SELECT r.* FROM release r WHERE r.work_id IN ({marks}) ORDER BY r.is_primary DESC, r.year",
+                child_ids,
             ):
                 child_releases.setdefault(row["work_id"], []).append(dict(row))
         kids = []
@@ -918,9 +1160,9 @@ def work_detail(work_id: str):
                 "SELECT w.id, w.title, w.edition, w.first_year, w.module, w.series_order, "
                 "EXISTS(SELECT 1 FROM release r WHERE r.work_id = w.id AND r.owned_physical = 1) AS owned_physical, "
                 "EXISTS(SELECT 1 FROM release r WHERE r.work_id = w.id AND (r.owned_pdf = 1 OR r.pdf_path IS NOT NULL)) AS owned_pdf "
-                "FROM work w WHERE TRIM(w.series) = TRIM(?) "
+                f"FROM work w WHERE TRIM(w.series) = TRIM(?){vis_and} "
                 "ORDER BY w.series_order IS NULL, w.series_order, w.first_year, w.title COLLATE NOCASE",
-                (w["series"],),
+                (w["series"], *vis_params),
             ).fetchall()
             series_books = [
                 {**dict(r), "owned_physical": bool(r["owned_physical"]), "owned_pdf": bool(r["owned_pdf"])}
@@ -939,12 +1181,16 @@ def work_detail(work_id: str):
 
 
 @app.get("/api/boxsets", tags=["Collection"], summary="List books eligible to act as a parent box set")
-def boxsets():
+def boxsets(request: Request = None):  # type: ignore[assignment]
     """Works that can hold other books (anything not itself inside a set)."""
+    vis_sql, vis_params = auth.work_visibility_sql(auth.resolve_request_auth(request), alias="w")
+    vis_and = f" AND {vis_sql}" if vis_sql else ""
     with db.connect(read_only=True) as conn:
         rows = conn.execute(
-            "SELECT id, title, edition, book_type, first_year FROM work WHERE parent_id IS NULL "
-            "ORDER BY (book_type != 'Boxed Set'), title"
+            f"SELECT w.id, w.title, w.edition, w.book_type, w.first_year FROM work w "
+            f"WHERE w.parent_id IS NULL{vis_and} "
+            "ORDER BY (w.book_type != 'Boxed Set'), w.title",
+            vis_params,
         ).fetchall()
     return [dict(r) for r in rows]
 
@@ -1367,7 +1613,7 @@ def delete_bookmark(bookmark_id: int):
 
 @app.get("/api/pdf-links/audit", tags=["Covers & PDFs"], summary="Check all linked PDFs for missing files and duplicate targets (editor only)")
 def audit_pdf_links(request: Request):
-    if not settings.can_edit(request):
+    if not auth.resolve_request_auth(request).can_edit:
         raise HTTPException(403, "You have read-only access to this collection.")
     with db.connect(read_only=True) as conn:
         rows = [
@@ -1421,7 +1667,7 @@ def audit_pdf_links(request: Request):
 
 @app.get("/api/pdf-library", tags=["Covers & PDFs"], summary="Browse folders and PDFs inside the configured PDF library (editor only)")
 def browse_pdf_library(request: Request, directory: str = ""):
-    if not settings.can_edit(request):
+    if not auth.resolve_request_auth(request).can_edit:
         raise HTTPException(403, "You have read-only access to this collection.")
     if not settings.PDF_ROOT:
         raise HTTPException(404, "No PDF library folder is configured")
@@ -1572,7 +1818,7 @@ def _same_file(index: tuple[int, int] | None, file_stat: os.stat_result | None) 
 
 
 def _require_pdf_import(request: Request) -> None:
-    if not settings.can_edit(request):
+    if not auth.resolve_request_auth(request).can_edit:
         raise HTTPException(403, "You have read-only access to this collection.")
     if not settings.PDF_ROOT:
         raise HTTPException(404, "No PDF library folder is configured")
@@ -1804,10 +2050,13 @@ def reset_cover(release_id: str):
 @app.get("/pdf/{release_id}", tags=["Covers & PDFs"], summary="Serve a release's linked PDF inline")
 @app.head("/pdf/{release_id}", include_in_schema=False)
 def serve_pdf(release_id: str, request: Request = None):  # type: ignore[assignment]
-    if request is not None and not settings.can_read_pdfs(request):
+    ctx = auth.resolve_request_auth(request)
+    if not ctx.can_read_pdfs:
         raise HTTPException(403, "Sign in to open linked PDFs.")
     with db.connect(read_only=True) as conn:
         rel = _get_release(conn, release_id)
+        if not auth.can_view_work(conn, ctx, rel["work_id"]):
+            raise HTTPException(404, "Release not found")
     path = rel["pdf_path"] and settings.local_path(rel["pdf_path"])
     if not path or path.suffix.lower() != ".pdf":
         raise HTTPException(404, "No PDF linked, or the linked file has moved")
@@ -1833,7 +2082,12 @@ def open_external(release_id: str):
 
 
 @app.get("/covers/{name}", tags=["Covers & PDFs"], summary="Serve a cached preview of a stored cover or brand logo")
-def serve_cover(name: str):
+def serve_cover(name: str, request: Request = None):  # type: ignore[assignment]
+    ctx = auth.resolve_request_auth(request)
+    if not ctx.unrestricted:
+        with db.connect(read_only=True) as conn:
+            if not auth.can_view_cover(conn, ctx, name):
+                raise HTTPException(404)
     p = covers.preview_file(name)
     if p is None:
         raise HTTPException(404)
