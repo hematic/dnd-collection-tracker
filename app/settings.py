@@ -167,6 +167,14 @@ def allowed_client(request: Request) -> bool:
     return host in TRUSTED_PROXIES or host in LOOPBACK
 
 
+def from_trusted_proxy(request: Request) -> bool:
+    """Return True only when TRUSTED_PROXIES is configured and the immediate peer IP matches."""
+    if not TRUSTED_PROXIES:
+        return False
+    host = request.client.host if request.client else ""
+    return host in TRUSTED_PROXIES
+
+
 def _inside(path: str | Path, roots: list[str], *, follow_symlinks: bool = True) -> Path | None:
     """``path`` with ".." (and, by default, symlinks) resolved, if that lies inside one of
     ``roots``. Without following symlinks, a library may link to files elsewhere on the

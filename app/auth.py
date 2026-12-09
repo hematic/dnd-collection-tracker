@@ -188,8 +188,16 @@ def _scope_fingerprint(groups: list[dict[str, Any]], *, can_read_pdfs: bool, unr
 
 
 def _resolve_proxy_identity(request: Request) -> tuple[str | None, str | None]:
-    """Read Reverse-Proxy identity headers only when proxy auth is trusted."""
-    if settings.oidc_enabled() and not settings.TRUSTED_PROXIES:
+    """Read reverse-proxy identity headers only in header-based proxy auth mode.
+
+    When built-in OIDC is enabled, ``DND_TRACKER_TRUSTED_PROXIES`` only controls
+    forwarded headers and client gating—never identity headers. When
+    ``DND_TRACKER_TRUSTED_PROXIES`` is configured without OIDC, identity headers
+    are accepted only from a verified trusted proxy peer (not loopback).
+    """
+    if settings.oidc_enabled():
+        return None, None
+    if settings.TRUSTED_PROXIES and not settings.from_trusted_proxy(request):
         return None, None
     remote_user = request.headers.get("remote-user", "").strip() or None
     remote_email = request.headers.get("remote-email", "").strip() or None
@@ -716,6 +724,11 @@ def discover_oidc(issuer: str | None = None) -> dict[str, Any]:
     for required in ("issuer", "authorization_endpoint", "token_endpoint"):
         if not doc.get(required):
             raise OIDCError(f"OIDC discovery document is missing {required!r}.")
+    discovered_issuer = str(doc["issuer"]).strip().rstrip("/")
+    if discovered_issuer != target:
+        raise OIDCError(
+            f"OIDC discovery issuer mismatch: expected {target!r}, got {discovered_issuer!r}."
+        )
     _validate_issuer_url(str(doc["authorization_endpoint"]))
     _validate_issuer_url(str(doc["token_endpoint"]))
     if doc.get("userinfo_endpoint"):
@@ -730,8 +743,7 @@ def redirect_uri(request: Request) -> str:
         return f"{settings.PUBLIC_URL}/auth/oidc/callback"
     scheme = request.url.scheme
     host = request.headers.get("host") or request.url.netloc
-    client_host = request.client.host if request.client else ""
-    if settings.TRUSTED_PROXIES and client_host in settings.TRUSTED_PROXIES:
+    if settings.from_trusted_proxy(request):
         fwd_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
         fwd_host = request.headers.get("x-forwarded-host", "").split(",")[0].strip()
         if fwd_proto in ("http", "https"):

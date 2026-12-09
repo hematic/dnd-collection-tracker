@@ -2,6 +2,12 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [4.0.3] - 2026-12-09
+
+### Changed
+- Hardened reverse-proxy and OIDC trust boundaries: ignore Remote-User/Remote-Email headers whenever built-in OIDC is enabled, require a verified trusted proxy peer (not loopback) for proxy identity and X-Forwarded-* headers, and parse X-Forwarded-For right-to-left for rate limiting.
+- Pinned OIDC discovery to verify the returned issuer matches DND_TRACKER_OIDC_ISSUER.
+
 ## [4.0.2] - 2026-12-08
 
 ### Changed

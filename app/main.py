@@ -94,7 +94,7 @@ def _is_cross_site(request: Request) -> bool:
     if origin:
         expected = (
             request.headers.get("x-forwarded-host", "").split(",")[0].strip()
-            if settings.TRUSTED_PROXIES
+            if settings.from_trusted_proxy(request)
             else ""
         ) or request.headers.get("host", "").strip()
         if not expected or urlsplit(origin).netloc.lower() != expected.lower():
@@ -153,10 +153,14 @@ _rate_limiter = _RateLimiter()
 
 
 def _client_key(request: Request) -> str:
-    if settings.TRUSTED_PROXIES:
-        xff = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-        if xff:
-            return xff
+    if settings.from_trusted_proxy(request):
+        raw_xff = request.headers.get("x-forwarded-for", "")
+        hops = [ip.strip() for ip in raw_xff.split(",") if ip.strip()]
+        if hops:
+            for ip in reversed(hops):
+                if ip not in settings.TRUSTED_PROXIES:
+                    return ip
+            return hops[-1]
     return request.client.host if request.client else "unknown"
 
 

@@ -47,7 +47,15 @@ class _ASGITestClient:
         self.app = app
         self.cookies: dict[str, str] = {}
 
-    def request(self, method: str, url: str, *, json_body=None, headers: dict[str, str] | None = None) -> _ASGIResponse:
+    def request(
+        self,
+        method: str,
+        url: str,
+        *,
+        json_body=None,
+        headers: dict[str, str] | None = None,
+        client_host: str = "127.0.0.1",
+    ) -> _ASGIResponse:
         parsed = urlparse(url)
         raw_headers: list[tuple[bytes, bytes]] = [(b"host", b"testserver")]
         body = b""
@@ -70,7 +78,7 @@ class _ASGITestClient:
             "raw_path": parsed.path.encode("latin-1"),
             "query_string": parsed.query.encode("latin-1"),
             "headers": raw_headers,
-            "client": ("127.0.0.1", 50000),
+            "client": (client_host, 50000),
             "server": ("testserver", 80),
         }
 
@@ -555,6 +563,110 @@ class AuthAndScopingTests(unittest.TestCase):
             self.assertEqual(self.client.get("/auth/login").status_code, 302)
             self.assertEqual(self.client.get("/auth/login").status_code, 302)
             self.assertEqual(self.client.get("/auth/login").status_code, 429)
+
+    def test_oidc_ignores_proxy_identity_headers_even_from_trusted_proxy(self):
+        with self._oidc_env(anonymous="none", default_user="none"), patch.object(
+            settings, "TRUSTED_PROXIES", {"10.0.0.5"}
+        ):
+            r = self.client.request(
+                "GET",
+                "/api/books",
+                headers={"remote-email": "admin@example.com", "remote-user": "admin@example.com"},
+                client_host="10.0.0.5",
+            )
+            self.assertEqual(r.status_code, 401)
+            me = self.client.request(
+                "GET",
+                "/auth/me",
+                headers={"remote-email": "admin@example.com"},
+                client_host="10.0.0.5",
+            ).json()
+            self.assertFalse(me["authenticated"])
+            self.assertFalse(me["can_edit"])
+
+    def test_proxy_auth_requires_verified_proxy_peer_and_rejects_loopback_spoofing(self):
+        with patch.multiple(
+            settings,
+            OIDC_ISSUER="",
+            ADMINS={"admin@example.com"},
+            TRUSTED_PROXIES={"10.0.0.5"},
+        ):
+            # Loopback is allowed for healthchecks, but must not be trusted for Remote-User.
+            loopback_me = self.client.request(
+                "GET",
+                "/auth/me",
+                headers={"remote-email": "admin@example.com"},
+                client_host="127.0.0.1",
+            ).json()
+            self.assertFalse(loopback_me["can_edit"])
+
+            # Verified trusted proxy IP is accepted.
+            proxy_me = self.client.request(
+                "GET",
+                "/auth/me",
+                headers={"remote-email": "admin@example.com"},
+                client_host="10.0.0.5",
+            ).json()
+            self.assertTrue(proxy_me["can_edit"])
+
+    def test_forwarded_headers_require_trusted_peer_and_parse_xff_right_to_left(self):
+        from starlette.requests import Request
+
+        def make_req(client_host: str, headers: list[tuple[bytes, bytes]]) -> Request:
+            return Request({
+                "type": "http",
+                "method": "POST",
+                "path": "/api/works/phb5e/tags",
+                "headers": headers,
+                "client": (client_host, 50000),
+            })
+
+        with patch.object(settings, "TRUSTED_PROXIES", {"10.0.0.5", "10.0.0.6"}):
+            # Untrusted loopback cannot spoof X-Forwarded-For or X-Forwarded-Host.
+            untrusted = make_req(
+                "127.0.0.1",
+                [
+                    (b"host", b"internal.local"),
+                    (b"origin", b"https://evil.example"),
+                    (b"x-forwarded-host", b"evil.example"),
+                    (b"x-forwarded-for", b"198.51.100.9"),
+                ],
+            )
+            self.assertEqual(main._client_key(untrusted), "127.0.0.1")
+            self.assertTrue(main._is_cross_site(untrusted))
+
+            # Trusted proxy: rightmost untrusted XFF hop wins over client-spoofed leftmost IP.
+            trusted = make_req(
+                "10.0.0.5",
+                [
+                    (b"host", b"internal.local"),
+                    (b"origin", b"https://dnd.example.com"),
+                    (b"x-forwarded-host", b"dnd.example.com"),
+                    (b"x-forwarded-for", b"1.2.3.4, 203.0.113.7, 10.0.0.6"),
+                ],
+            )
+            self.assertEqual(main._client_key(trusted), "203.0.113.7")
+            self.assertFalse(main._is_cross_site(trusted))
+
+    def test_discover_oidc_pins_issuer_to_configured_url(self):
+        auth.clear_oidc_cache()
+        mismatched = {
+            "issuer": "https://evil.example.com",
+            "authorization_endpoint": "https://id.example.com/authorize",
+            "token_endpoint": "https://id.example.com/token",
+        }
+        with patch.object(auth, "_http_json", return_value=mismatched):
+            with self.assertRaisesRegex(auth.OIDCError, "issuer mismatch"):
+                auth.discover_oidc("https://id.example.com")
+
+        matching = {
+            "issuer": "https://id.example.com/",
+            "authorization_endpoint": "https://id.example.com/authorize",
+            "token_endpoint": "https://id.example.com/token",
+        }
+        with patch.object(auth, "_http_json", return_value=matching):
+            doc = auth.discover_oidc("https://id.example.com")
+            self.assertEqual(doc["issuer"], "https://id.example.com/")
 
 
 if __name__ == "__main__":
