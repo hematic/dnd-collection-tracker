@@ -1,0 +1,84 @@
+# Public demo instance (https://dnd-demo.hematic.net), run beside production on the same host.
+# Read-only for visitors; admins sign in with built-in OIDC (Pocket ID).
+#
+# Everything that could collide with production differs: project name, container names, host
+# port, and the data-dir variable. DNDTEST_DATA_DIR is deliberately NOT called DND_DATA_DIR, so
+# copying production's environment can never point the demo at production's database.
+# Point DND_PDF_DIR at an empty folder so the demo can't expose a real PDF library.
+#
+# Komodo: Compose file path `compose.demo.yml`, Run Build off, variables in the Stack environment.
+name: dnd-tracker-test
+
+x-image: &tracker-image
+  image: ${DND_TRACKER_IMAGE:-hematic/dnd-collection-tracker:latest}
+  user: "${PUID:-1000}:${PGID:-1000}"
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:noexec,nosuid,nodev,size=64m
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  pids_limit: 128
+  init: true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+  volumes:
+    # Local disk, never a network share (SQLite). Create it and chown it to PUID:PGID first.
+    - ${DNDTEST_DATA_DIR:?set DNDTEST_DATA_DIR to an absolute path, e.g. /home/you/docker-containers/dnd-tracker-test}:/data
+    - ${DND_PDF_DIR:?set DND_PDF_DIR to an empty folder for the demo}:/pdfs:ro
+
+services:
+  dnd-tracker:
+    <<: *tracker-image
+    container_name: dnd-tracker-test
+    environment:
+      DND_TRACKER_ROLE: web
+      DND_TRACKER_DATA: /data
+      DND_TRACKER_PDF_ROOT: /pdfs
+      DND_TRACKER_PDF_MAP: ${DND_TRACKER_PDF_MAP:-}
+      DND_TRACKER_ADMINS: ${DND_TRACKER_ADMINS:-}
+      # The reverse proxy's IP. Also needed with OIDC: the app trusts X-Forwarded-Proto only
+      # from here, and without it would build an http:// callback URL behind a TLS proxy.
+      DND_TRACKER_TRUSTED_PROXIES: ${DND_TRACKER_TRUSTED_PROXIES:-${TRAEFIK_IP:-}}
+      DND_TRACKER_REQUIRE_TRUSTED_PROXIES: "true"
+      DND_TRACKER_PUBLIC_PDFS: ${DND_TRACKER_PUBLIC_PDFS:-true}
+      DND_TRACKER_ENABLE_API_DOCS: ${DND_TRACKER_ENABLE_API_DOCS:-true}
+      DND_TRACKER_RATE_LIMIT: ${DND_TRACKER_RATE_LIMIT:-60}
+      DND_TRACKER_OIDC_ISSUER: ${DND_TRACKER_OIDC_ISSUER:-}
+      DND_TRACKER_OIDC_CLIENT_ID: ${DND_TRACKER_OIDC_CLIENT_ID:-}
+      DND_TRACKER_OIDC_CLIENT_SECRET: ${DND_TRACKER_OIDC_CLIENT_SECRET:-}
+      DND_TRACKER_PUBLIC_URL: ${DND_TRACKER_PUBLIC_URL:-}
+      DND_TRACKER_OIDC_SCOPES: ${DND_TRACKER_OIDC_SCOPES:-openid profile email groups}
+      DND_TRACKER_OIDC_PROVIDER_NAME: ${DND_TRACKER_OIDC_PROVIDER_NAME:-SSO}
+      DND_TRACKER_OIDC_ADMIN_GROUPS: ${DND_TRACKER_OIDC_ADMIN_GROUPS:-}
+      # The demo is public: anonymous visitors browse read-only.
+      DND_TRACKER_ANONYMOUS_ACCESS: ${DND_TRACKER_ANONYMOUS_ACCESS:-readonly}
+      DND_TRACKER_DEFAULT_USER_ACCESS: ${DND_TRACKER_DEFAULT_USER_ACCESS:-readonly}
+      DND_TRACKER_SESSION_TTL_HOURS: ${DND_TRACKER_SESSION_TTL_HOURS:-168}
+      DND_TRACKER_COOKIE_SECURE: ${DND_TRACKER_COOKIE_SECURE:-auto}
+    cpu_shares: ${DND_TRACKER_CPU_SHARES:-1024}
+    mem_limit: ${DND_TRACKER_MEM_LIMIT:-512m}
+    ports:
+      - "${DNDTEST_PORT:-8766}:8000"
+
+  dnd-tracker-ocr:
+    <<: *tracker-image
+    container_name: dnd-tracker-test-ocr
+    command: ["python", "-m", "app.pdf_worker"]
+    environment:
+      DND_TRACKER_ROLE: worker
+      DND_TRACKER_DATA: /data
+      DND_TRACKER_PDF_ROOT: /pdfs
+      DND_TRACKER_PDF_MAP: ${DND_TRACKER_PDF_MAP:-}
+    # Lower than production's worker so demo indexing never starves the live app.
+    cpu_shares: ${DND_OCR_CPU_SHARES:-256}
+    mem_limit: ${DND_OCR_MEM_LIMIT:-1g}
+    depends_on:
+      dnd-tracker:
+        condition: service_healthy
+    stop_grace_period: 2m
