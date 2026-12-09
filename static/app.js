@@ -1305,7 +1305,15 @@ function renderAuthGate(authState) {
     if (el) el.hidden = true;
   }
   const gate = $('#auth-gate');
-  const authError = new URLSearchParams(location.search).get('auth_error');
+  const AUTH_ERROR_MESSAGES = {
+    access_denied: 'Sign-in was cancelled or denied.',
+    login_required: 'Please sign in to continue.',
+    consent_required: 'Additional consent is required by your identity provider.',
+    interaction_required: 'Please complete sign-in with your identity provider.',
+    provider_error: 'Sign-in failed. Please try again.',
+  };
+  const authErrorCode = new URLSearchParams(location.search).get('auth_error');
+  const authError = authErrorCode ? (AUTH_ERROR_MESSAGES[authErrorCode] || AUTH_ERROR_MESSAGES.provider_error) : null;
   const nextUrl = encodeURIComponent(location.pathname + location.hash);
   const provider = authState.oidc_provider_name || 'SSO';
   const title = authState.brand_title === null || authState.brand_title === undefined

@@ -334,6 +334,25 @@ def auth_login(request: Request, next: str | None = None):
     return RedirectResponse(target, status_code=302)
 
 
+_OIDC_ERROR_REDIRECTS = {
+    "access_denied": "/?auth_error=access_denied",
+    "login_required": "/?auth_error=login_required",
+    "consent_required": "/?auth_error=consent_required",
+    "interaction_required": "/?auth_error=interaction_required",
+}
+
+
+def _safe_local_redirect(raw: str | None) -> str:
+    """Validate that a redirect target is strictly a local relative path (no host/scheme)."""
+    if not raw:
+        return "/"
+    cleaned = raw.replace("\\", "").strip()
+    parsed = urlsplit(cleaned)
+    if parsed.scheme or parsed.netloc or not cleaned.startswith("/") or cleaned.startswith("//"):
+        return "/"
+    return cleaned
+
+
 @app.get("/auth/oidc/callback", tags=["Auth & Access"], summary="Complete OpenID Connect sign-in callback")
 def auth_oidc_callback(
     request: Request,
@@ -345,9 +364,10 @@ def auth_oidc_callback(
     if not settings.oidc_enabled():
         raise HTTPException(404, "OpenID Connect sign-in is not configured.")
     if error:
-        msg = (error_description or error).strip()[:200]
-        logger.warning("OIDC provider returned error: %s", msg)
-        return RedirectResponse(f"/?auth_error={msg}", status_code=302)
+        safe_log = re.sub(r"[\r\n]+", " ", (error_description or error).strip())[:200]
+        logger.warning("OIDC provider returned error: %s", safe_log)
+        target = _OIDC_ERROR_REDIRECTS.get(error.strip().lower(), "/?auth_error=provider_error")
+        return RedirectResponse(target, status_code=302)
     if not code or not state:
         raise HTTPException(400, "Missing OIDC authorization code or state.")
     try:
@@ -355,7 +375,7 @@ def auth_oidc_callback(
     except auth.OIDCError as exc:
         logger.warning("OIDC callback failed: %s", exc)
         raise HTTPException(400, str(exc)) from exc
-    resp = RedirectResponse(next_path, status_code=302)
+    resp = RedirectResponse(_safe_local_redirect(next_path), status_code=302)
     resp.set_cookie(
         key=auth.SESSION_COOKIE_NAME,
         value=raw_token,

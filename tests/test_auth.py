@@ -468,6 +468,15 @@ class AuthAndScopingTests(unittest.TestCase):
                 204,
             )
 
+    def test_oidc_error_callback_uses_static_redirect_codes(self):
+        with self._oidc_env(anonymous="none", default_user="none"):
+            r1 = self.client.get("/auth/oidc/callback?error=access_denied&error_description=https://evil.example")
+            self.assertEqual(r1.status_code, 302)
+            self.assertEqual(r1.headers["location"], "/?auth_error=access_denied")
+            r2 = self.client.get("/auth/oidc/callback?error=weird&error_description=bad%0d%0aheader")
+            self.assertEqual(r2.status_code, 302)
+            self.assertEqual(r2.headers["location"], "/?auth_error=provider_error")
+
 
 if __name__ == "__main__":
     unittest.main()

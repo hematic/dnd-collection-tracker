@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [4.0.1] - 2026-12-08
+
+### Changed
+- Hardened OIDC callback error redirects to use a fixed allowlist of static error codes (resolving the CodeQL URL redirection alert), sanitized provider error logs, and added explicit local-path validation on post-login redirects.
+
 ## [4.0.0] - 2026-12-08
 
 ### Changed
