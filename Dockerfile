@@ -31,9 +31,13 @@ WORKDIR /app
 # (which vendor urllib3 and setuptools that image scanners flag, e.g. CVE-2026-97689,
 # CVE-2025-47273). apt-get upgrade pulls in Debian security fixes published since the base
 # image was rebuilt. Kept before COPY steps so Python dependency or app edits reuse this OS layer.
+# That reuse also means a cached copy of this layer can predate a security fix: bump the date
+# to rebuild it when the image scan reports a package that Debian has already fixed.
+ARG OS_UPDATES_AS_OF=2026-12-11
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
-    rm -f /etc/apt/apt.conf.d/docker-clean \
+    : "OS packages as of ${OS_UPDATES_AS_OF}" \
+    && rm -f /etc/apt/apt.conf.d/docker-clean \
     && echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache \
     && apt-get update \
     && apt-get upgrade -y --no-install-recommends \
