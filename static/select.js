@@ -1,6 +1,6 @@
 // Select mode: pick several books (click / shift-click) and change one property on all of them.
 import { api } from './api.js';
-import { esc } from './shelf.js';
+import { displayedItems, esc } from './shelf.js';
 
 let ctx = null;                 // { meta, toast, reload }
 let on = false;
@@ -27,7 +27,7 @@ export function initSelect(context) {
   document.body.append(bar);
   bar.addEventListener('click', (e) => {
     const act = e.target.closest('[data-bulk]')?.dataset.bulk;
-    if (act === 'all') { items().forEach(el => picked.set(el.dataset.release, el.dataset.work)); paint(); }
+    if (act === 'all') { displayedItems().forEach(b => picked.set(b.id, b.work_id)); paint(); }
     if (act === 'clear') { picked.clear(); paint(); }
     if (act === 'edit') editDialog();
     if (act === 'done') setMode(false);
@@ -52,16 +52,12 @@ export function setMode(value) {
 export function clickItem(e, item) {
   const id = item.dataset.release;
   if (e.shiftKey && lastClicked) {
-    const byId = new Map();
-    for (const el of items()) {
-      if (!byId.has(el.dataset.release)) byId.set(el.dataset.release, el.dataset.work);
-    }
-    const ids = [...byId.keys()];
+    // The range runs over every book in the view, including rows scrolled out of the DOM.
+    const shown = displayedItems();
+    const ids = shown.map(b => b.id);
     const [a, b] = [ids.indexOf(lastClicked), ids.indexOf(id)].sort((x, y) => x - y);
     if (a >= 0) {
-      for (const rid of ids.slice(a, b + 1)) {
-        picked.set(rid, byId.get(rid));
-      }
+      for (const book of shown.slice(a, b + 1)) picked.set(book.id, book.work_id);
     }
   } else if (picked.has(id)) {
     picked.delete(id);
@@ -72,7 +68,7 @@ export function clickItem(e, item) {
   paint();
 }
 
-// Re-apply the selected look after every render.
+// Re-apply the selected look after every render and whenever scrolling brings rows into the DOM.
 export function paint() {
   items().forEach(el => el.classList.toggle('selected', on && picked.has(el.dataset.release)));
   const n = picked.size;

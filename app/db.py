@@ -63,6 +63,20 @@ USER_FIELDS = (
 
 _WRITE_LOCK = threading.Lock()
 _WRITE_VERSION = 0
+_VERSION_CACHE: tuple[str, str] | None = None  # (change detector, token)
+
+# Tables whose contents decide what the collection API returns and who may see it. Session
+# activity (last_seen_at) is left out so it doesn't count as a change.
+_VERSIONED_TABLES = {
+    "work": "UPDATE",
+    "release": "UPDATE",
+    "work_tag": "UPDATE",
+    "access_group": "UPDATE",
+    "access_group_work": "UPDATE",
+    "user_access_group": "UPDATE",
+    "app_user": "UPDATE",
+    "user_session": "UPDATE OF user_id, expires_at, validated_at",
+}
 
 
 def _bump_write_version() -> None:
@@ -71,8 +85,8 @@ def _bump_write_version() -> None:
         _WRITE_VERSION += 1
 
 
-def db_version_token() -> str:
-    """Cheap token that changes whenever this process or another process commits to the DB."""
+def _change_detector() -> str:
+    """Cheap signal that this process or another one may have committed something."""
     try:
         st = DB_PATH.stat()
         wal_path = Path(str(DB_PATH) + "-wal")
@@ -83,9 +97,31 @@ def db_version_token() -> str:
         else:
             wal_size = 0
             wal_mtime = 0
-        return f"{_WRITE_VERSION}:{st.st_mtime_ns}:{st.st_size}:{wal_mtime}:{wal_size}"
+        return f"{DB_PATH}:{st.st_ino}:{_WRITE_VERSION}:{st.st_mtime_ns}:{st.st_size}:{wal_mtime}:{wal_size}"
     except OSError:
-        return str(_WRITE_VERSION)
+        return f"{DB_PATH}:{_WRITE_VERSION}"
+
+
+def db_version_token() -> str:
+    """Token that changes only when collection or access data changes.
+
+    File stats say that *something* was written; the data_version counter, bumped by
+    triggers on the tables above, says whether it matters. OCR progress, the worker's
+    heartbeat and session activity therefore leave ETags and the auth cache valid.
+    """
+    global _VERSION_CACHE
+    detector = _change_detector()
+    cached = _VERSION_CACHE
+    if cached is not None and cached[0] == detector:
+        return cached[1]
+    try:
+        with connect(read_only=True) as conn:
+            version = conn.execute("SELECT version FROM data_version WHERE id = 1").fetchone()[0]
+        token = f"{DB_PATH}:{DB_PATH.stat().st_ino}:v{version}"
+    except (sqlite3.Error, OSError, TypeError):
+        token = detector  # database not initialized yet: fall back to "any write"
+    _VERSION_CACHE = (detector, token)
+    return token
 
 
 @contextmanager
@@ -151,7 +187,28 @@ def init_db() -> None:
             conn.execute("ALTER TABLE pdf_index ADD COLUMN ocr_pages INTEGER")
         if "force_reindex" not in pdf_index_cols:
             conn.execute("ALTER TABLE pdf_index ADD COLUMN force_reindex INTEGER NOT NULL DEFAULT 0")
+        session_cols = {r["name"] for r in conn.execute("PRAGMA table_info(user_session)")}
+        if "validated_at" not in session_cols:
+            conn.execute("ALTER TABLE user_session ADD COLUMN validated_at REAL")
+        if "refreshable" not in session_cols:
+            conn.execute("ALTER TABLE user_session ADD COLUMN refreshable INTEGER NOT NULL DEFAULT 0")
         _init_work_fts(conn)
+        _init_data_version(conn)
+
+
+def _init_data_version(conn: sqlite3.Connection) -> None:
+    """Create the content counter behind db_version_token() and the triggers that bump it."""
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS data_version ("
+        "id INTEGER PRIMARY KEY CHECK (id = 1), version INTEGER NOT NULL DEFAULT 0)"
+    )
+    conn.execute("INSERT OR IGNORE INTO data_version (id, version) VALUES (1, 0)")
+    for table, update_event in _VERSIONED_TABLES.items():
+        for name, event in (("insert", "INSERT"), ("delete", "DELETE"), ("update", update_event)):
+            conn.execute(
+                f"CREATE TRIGGER IF NOT EXISTS data_version_{table}_{name} AFTER {event} ON {table} "
+                "BEGIN UPDATE data_version SET version = version + 1 WHERE id = 1; END"
+            )
 
 
 def _init_work_fts(conn: sqlite3.Connection) -> None:
@@ -789,8 +846,8 @@ def _parse_price(raw: str | None) -> tuple[str, float] | None:
         return None
 
 
-def collection_stats(*, visibility: tuple[str, list] | None = None) -> dict:
-    """Compute collection completion and collector analytics directly in SQL."""
+def collection_stats(*, visibility: tuple[str, list] | None = None, collector: bool = True) -> dict:
+    """Compute collection completion and, with ``collector``, purchase analytics directly in SQL."""
     vis_sql, vis_params = visibility if (visibility and visibility[0]) else ("", [])
     vis_and = f" AND {vis_sql}" if vis_sql else ""
     with connect(read_only=True) as conn:
@@ -835,7 +892,7 @@ def collection_stats(*, visibility: tuple[str, list] | None = None) -> dict:
             WHERE w.book_type != 'DM Screen/Kit' AND r.owned_physical = 1{vis_and}
             """,
             vis_params,
-        ).fetchall()
+        ).fetchall() if collector else []
 
     total = len(work_rows)
     hc = 0
@@ -928,7 +985,7 @@ def collection_stats(*, visibility: tuple[str, list] | None = None) -> dict:
     )
     acq_out = [{"year": y, "count": acq_years[y]} for y in sorted(acq_years.keys(), reverse=True)]
 
-    return {
+    out = {
         "total": total,
         "owned_physical": hc,
         "owned_pdf": pdf,
@@ -937,12 +994,14 @@ def collection_stats(*, visibility: tuple[str, list] | None = None) -> dict:
         "by_edition": editions_out,
         "by_setting": settings_out,
         "by_series": series_out,
-        "collector": {
+    }
+    if collector:
+        out["collector"] = {
             "physical_copies": len(collector_rows),
             "spend_by_currency": dict(sorted(spend_totals.items())),
             "priced_copies": priced_copies,
             "unparsed_prices": unparsed_prices,
             "conditions": conditions_out,
             "acquisitions_by_year": acq_out,
-        },
-    }
+        }
+    return out

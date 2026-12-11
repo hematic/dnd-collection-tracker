@@ -184,10 +184,18 @@
         <input id="search" type="search" placeholder="Search title, code, module, ISBN, setting… (/)" autocomplete="off">
         <button id="toggle-filters" class="icon-btn" aria-label="Show filters" aria-expanded="false" aria-controls="filters" title="Filters">☰<span id="mobile-filter-count" class="mobile-filter-badge" hidden></span></button>
         <div class="collection-toolbar-end">
+          <!-- Shown on narrow screens, where the Filters panel (and its Sort section) is off-canvas. -->
+          <div class="toolbar-sort" role="group" aria-label="Sort">
+            <select id="sort-quick" aria-label="Sort by"></select>
+            <button id="sort-dir-quick" class="icon-btn" type="button" title="Toggle direction" aria-label="Toggle sort direction">↑</button>
+          </div>
           <div class="collection-actions">
-            <button id="select-mode" class="secondary" title="Select several books and change them all at once">Select</button>
-            <button id="add-set" class="secondary" title="Create a box set or collection and put books in it">+ New box set</button>
-            <button id="add-book" class="primary">+ Add book</button>
+            <button id="actions-toggle" class="secondary" type="button" aria-expanded="false" aria-controls="actions-menu">Actions ▾</button>
+            <div id="actions-menu" class="actions-menu">
+              <button id="select-mode" class="secondary" title="Select several books and change them all at once">Select</button>
+              <button id="add-set" class="secondary" title="Create a box set or collection and put books in it">+ New box set</button>
+              <button id="add-book" class="primary">+ Add book</button>
+            </div>
           </div>
           <div class="collection-status-view">
             <div id="summary" class="summary"></div>
@@ -317,7 +325,7 @@
   </div>
 
   <div id="drawer-backdrop" class="backdrop" hidden></div>
-  <aside id="drawer" class="drawer" hidden aria-modal="true" role="dialog"></aside>
+  <aside id="drawer" class="drawer" hidden aria-modal="true" role="dialog" aria-label="Book details" tabindex="-1"></aside>
 
   <dialog id="form-dialog"></dialog>
   <dialog id="confirm-dialog" aria-labelledby="confirm-title"></dialog>
@@ -413,7 +421,7 @@
     </div>
   </dialog>
   <button id="back-to-top" class="back-to-top secondary" type="button" aria-label="Back to top" title="Back to top" hidden>↑ Top</button>
-  <div id="toast" class="toast" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script type="module" src="app.js"></script>
 </body>

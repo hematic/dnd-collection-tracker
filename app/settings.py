@@ -58,13 +58,33 @@ DND_TRACKER_DEFAULT_USER_ACCESS
                       Default: "none" when OIDC is configured, "readonly" otherwise.
 DND_TRACKER_SESSION_TTL_HOURS
                       Lifetime of native OIDC login sessions in hours (default: 168 = 7 days).
+DND_TRACKER_SESSION_IDLE_HOURS
+                      Sign a native OIDC session out after this many hours without a request
+                      (default: 72). Set to 0 to keep sessions until DND_TRACKER_SESSION_TTL_HOURS.
+DND_TRACKER_SESSION_REVALIDATE_MINUTES
+                      How often a signed-in user's groups are re-checked with the identity provider,
+                      using its refresh token (default: 60). Applies when the provider issues refresh
+                      tokens (many need the "offline_access" scope). Set to 0 to disable.
+DND_TRACKER_OIDC_VERIFY_SIGNATURE
+                      "false" skips checking the ID token signature against the provider's published
+                      keys and relies on the TLS connection to the token endpoint instead. Default: true.
 DND_TRACKER_COOKIE_SECURE
                       "auto" (default), "true", or "false" for the Secure flag on session cookies.
+DND_TRACKER_ALLOWED_HOSTS
+                      Comma-separated extra host names the app may be opened under (a leading "."
+                      matches subdomains; "*" turns the check off). Without a login configured, the
+                      app only answers to localhost, IP addresses, single-label and private-suffix
+                      names (.local, .lan, .internal, .home.arpa), the DND_TRACKER_PUBLIC_URL host,
+                      and names listed here, so a web page that rebinds its DNS name to this machine
+                      is refused. With a login configured the check applies only once this is set,
+                      because a reverse proxy may rewrite the Host header.
 """
 from __future__ import annotations
 
+import ipaddress
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import Request
 
@@ -127,7 +147,15 @@ ANONYMOUS_ACCESS = _RAW_ANON or ("none" if OIDC_ISSUER else "readonly")
 _RAW_DEFAULT_USER = os.environ.get("DND_TRACKER_DEFAULT_USER_ACCESS", "").strip().lower()
 DEFAULT_USER_ACCESS = _RAW_DEFAULT_USER or ("none" if OIDC_ISSUER else "readonly")
 SESSION_TTL_HOURS = max(1, _env_int("DND_TRACKER_SESSION_TTL_HOURS", 168))
+SESSION_IDLE_HOURS = _env_int("DND_TRACKER_SESSION_IDLE_HOURS", 72)
+SESSION_REVALIDATE_MINUTES = _env_int("DND_TRACKER_SESSION_REVALIDATE_MINUTES", 60)
+OIDC_VERIFY_SIGNATURE = _env_bool("DND_TRACKER_OIDC_VERIFY_SIGNATURE", True)
 COOKIE_SECURE = os.environ.get("DND_TRACKER_COOKIE_SECURE", "auto").strip().lower()
+ALLOWED_HOSTS = {
+    h.strip().lower().rstrip(".") for h in os.environ.get("DND_TRACKER_ALLOWED_HOSTS", "").split(",") if h.strip()
+}
+# Names that public DNS cannot hand to an attacker, so they can't be used for DNS rebinding.
+_PRIVATE_HOST_SUFFIXES = (".localhost", ".local", ".lan", ".internal", ".home.arpa")
 
 
 def oidc_enabled() -> bool:
@@ -158,6 +186,37 @@ def check_startup() -> None:
             "(TRAEFIK_IP is also accepted). Without it, anyone who can reach the app's port "
             "could skip the login and claim to be an editor."
         )
+
+
+def _host_name(raw: str) -> str:
+    """The host part of a Host header value, without port, brackets or trailing dot."""
+    host = raw.strip().lower()
+    if host.startswith("["):
+        end = host.find("]")
+        return host[1:end] if end > 0 else ""
+    if host.count(":") == 1:
+        host = host.split(":", 1)[0]
+    return host.rstrip(".")
+
+
+def host_allowed(raw_host: str) -> bool:
+    """Whether the request's Host header names this app (see DND_TRACKER_ALLOWED_HOSTS)."""
+    if "*" in ALLOWED_HOSTS or (not ALLOWED_HOSTS and auth_enabled()):
+        return True
+    host = _host_name(raw_host)
+    if not host:
+        return not raw_host.strip()  # no Host header at all: not a browser, nothing to rebind
+    if host in ALLOWED_HOSTS or any(a.startswith(".") and host.endswith(a) for a in ALLOWED_HOSTS):
+        return True
+    if PUBLIC_URL and host == (urlsplit(PUBLIC_URL).hostname or "").lower():
+        return True
+    if host == "localhost" or host.endswith(_PRIVATE_HOST_SUFFIXES) or "." not in host:
+        return True
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return True
 
 
 def allowed_client(request: Request) -> bool:

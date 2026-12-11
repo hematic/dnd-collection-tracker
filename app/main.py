@@ -62,6 +62,7 @@ HTTP API for **D&D Collection Tracker**.
 ### Access & Authentication
 - **Local installs** (no `DND_TRACKER_ADMINS` set): all endpoints are open for reading and editing.
 - **Authenticated Docker deployments** (`DND_TRACKER_ADMINS` + `DND_TRACKER_TRUSTED_PROXIES`): the reverse proxy authenticates users and sends `Remote-User` / `Remote-Email`. Anyone can call read-only `GET` endpoints; only configured admins can call `POST`, `PATCH`, `DELETE`, and editor-only `GET` endpoints (`/api/backup.json`, `/api/pdf-library`, `/api/pdf-import/*`).
+- **Purchase details** (price paid, acquired from/date, condition, and a printing's notes) are returned to editors only; the insurance CSV is editor-only too.
 - **Cross-site protection:** Mutating requests with a cross-site `Sec-Fetch-Site` or mismatched `Origin` header are rejected (`403`). Non-browser scripts (`curl`, Python) work normally without browser `Origin` headers.
 
 ### Interactive Docs
@@ -79,9 +80,11 @@ app = FastAPI(
 )
 # Exclude PDFs from gzip: compressing large binary PDFs burns CPU on the event loop,
 # strips Content-Length, and disables browser HTTP byte-range streaming.
+# Level 6 rather than Starlette's 9: about half the CPU for a few percent more bytes.
 app.add_middleware(
     GZipMiddleware,
     minimum_size=1000,
+    compresslevel=6,
     exclude_content_types=(*DEFAULT_EXCLUDED_CONTENT_TYPES, "application/pdf"),
 )
 
@@ -177,6 +180,11 @@ def _is_protected_data_path(path: str) -> bool:
 def _guard_rejection(request: Request) -> JSONResponse | None:
     if not settings.allowed_client(request):
         return JSONResponse({"detail": "Open this app through its public address (behind the login)."}, status_code=403)
+    if not settings.host_allowed(request.headers.get("host", "")):
+        return JSONResponse(
+            {"detail": "This host name isn't allowed for the tracker. Add it to DND_TRACKER_ALLOWED_HOSTS."},
+            status_code=400,
+        )
     path = request.url.path
     if not settings.ENABLE_API_DOCS and path in _API_DOC_PATHS:
         return JSONResponse({"detail": "Not found"}, status_code=404)
@@ -205,7 +213,7 @@ def _guard_rejection(request: Request) -> JSONResponse | None:
     if is_protected:
         if ctx.login_required:
             return JSONResponse(
-                {"detail": "Sign in required.", "login_required": True},
+                {"detail": "Sign in required.", "login_required": True, "session_stale": ctx.session_stale},
                 status_code=401,
             )
         if not ctx.has_access:
@@ -332,8 +340,33 @@ def _require_admin(request: Request) -> auth.AuthContext:
     return ctx
 
 
+def _set_refresh_cookie(response: Response, request: Request, token: str) -> None:
+    response.set_cookie(
+        key=auth.REFRESH_COOKIE_NAME,
+        value=token,
+        max_age=settings.SESSION_TTL_HOURS * 3600,
+        httponly=True,
+        samesite="lax",
+        secure=auth.cookie_secure(request),
+        path=auth.REFRESH_COOKIE_PATH,
+    )
+
+
+def _clear_session_cookies(response: Response) -> None:
+    response.delete_cookie(key=auth.SESSION_COOKIE_NAME, path="/", samesite="lax")
+    response.delete_cookie(key=auth.REFRESH_COOKIE_NAME, path=auth.REFRESH_COOKIE_PATH, samesite="lax")
+
+
 @app.get("/auth/me", tags=["Auth & Access"], summary="Get current authentication state and branding")
-def auth_me(request: Request):
+def auth_me(request: Request, response: Response):
+    """Also where a signed-in user's groups are re-checked with the identity provider when due."""
+    outcome, new_refresh = auth.revalidate_session(
+        request.cookies.get(auth.SESSION_COOKIE_NAME), request.cookies.get(auth.REFRESH_COOKIE_NAME)
+    )
+    if new_refresh:
+        _set_refresh_cookie(response, request, new_refresh)
+    elif outcome == "ended":
+        _clear_session_cookies(response)
     ctx = auth.resolve_request_auth(request)
     branding = _public_branding()
     return {**ctx.to_public_dict(), **branding}
@@ -401,7 +434,7 @@ def auth_oidc_callback(
     if not code or not state:
         raise HTTPException(400, "Missing OIDC authorization code or state.")
     try:
-        raw_token, next_path, _ = auth.complete_oidc_callback(request, code, state)
+        raw_token, next_path, info = auth.complete_oidc_callback(request, code, state)
     except auth.AccountDisabledError:
         resp = RedirectResponse("/?auth_error=account_disabled", status_code=302)
         resp.delete_cookie(key=auth.OIDC_STATE_COOKIE_NAME, path="/auth/oidc/callback", samesite="lax")
@@ -420,6 +453,10 @@ def auth_oidc_callback(
         secure=auth.cookie_secure(request),
         path="/",
     )
+    if info.get("refresh_token"):
+        _set_refresh_cookie(resp, request, info["refresh_token"])
+    else:
+        resp.delete_cookie(key=auth.REFRESH_COOKIE_NAME, path=auth.REFRESH_COOKIE_PATH, samesite="lax")
     return resp
 
 
@@ -427,7 +464,7 @@ def auth_oidc_callback(
 def auth_logout(request: Request):
     auth.logout_session(request.cookies.get(auth.SESSION_COOKIE_NAME))
     resp = Response(status_code=204)
-    resp.delete_cookie(key=auth.SESSION_COOKIE_NAME, path="/", samesite="lax")
+    _clear_session_cookies(resp)
     return resp
 
 
@@ -700,20 +737,29 @@ def _etag_matches(request: Request | None, etag: str) -> bool:
 @app.get("/api/stats", tags=["Collection"], summary="Get collection completion and collector analytics")
 def stats(request: Request, response: Response):
     ctx = auth.resolve_request_auth(request)
-    etag = _weak_etag("stats", db.db_version_token(), ctx.scope_fingerprint)
+    etag = _weak_etag("stats", db.db_version_token(), ctx.scope_fingerprint, str(int(ctx.can_edit)))
     if _etag_matches(request, etag):
         return Response(status_code=304, headers={"ETag": etag, "Cache-Control": "private, no-cache"})
     response.headers["ETag"] = etag
-    return db.collection_stats(visibility=auth.work_visibility_sql(ctx, alias="w"))
+    # Spend, condition and acquisition rollups are purchase details: editors only.
+    return db.collection_stats(visibility=auth.work_visibility_sql(ctx, alias="w"), collector=ctx.can_edit)
 
 
-@app.get("/api/books", tags=["Collection"], summary="List, filter, search, and sort books or releases")
-def books(
-    request: Request = None,  # type: ignore[assignment]
-    response: Response = None,  # type: ignore[assignment]
+# What the shelf, grid and table views render. ?full=true returns every release and work column.
+_BOOK_LIST_FIELDS = (
+    "id", "work_id", "title", "edition", "book_type", "release_kind", "label", "display_year",
+    "product_code", "module", "level_min", "level_max", "page_count", "setting", "parent_id",
+    "parent_title", "content_count", "release_count", "own_hc", "own_pdf", "has_pdf",
+    "pdf_release_id", "cover_url",
+)
+# Purchase details and private notes on a printing: editors only.
+_COLLECTOR_FIELDS = ("copy_condition", "price_paid", "acquired_from", "acquired_date", "notes")
+
+
+def _book_filters(
     edition: str | None = None,
     type: str | None = None,
-    publisher: list[str] | None = Query(None),
+    publisher: Annotated[list[str] | None, Query()] = None,
     kinds: str | None = None,
     hide_kinds: str | None = None,
     year_min: int | None = None,
@@ -735,46 +781,77 @@ def books(
     setting: Annotated[list[str] | None, Query()] = None,
     series: Annotated[list[str] | None, Query()] = None,
     tag: Annotated[list[str] | None, Query()] = None,
-):
-    ctx = auth.resolve_request_auth(request)
-    etag = None
-    if request is not None and response is not None and request.url.path == "/api/books":
-        etag = _weak_etag("books", db.db_version_token(), ctx.scope_fingerprint, str(request.url.query))
-        if _etag_matches(request, etag):
-            return Response(status_code=304, headers={"ETag": etag, "Cache-Control": "private, no-cache"})
+) -> dict:
+    """The collection view's query parameters, as arguments for db.list_books."""
+    return {
+        "editions": _split(edition),
+        "types": _split(type),
+        "publishers": publisher,
+        "settings": setting,
+        "series": series,
+        "tags": tag,
+        "kinds": _split(kinds),
+        "hide_kinds": _split(hide_kinds),
+        "year_min": year_min,
+        "year_max": year_max,
+        "level_min": level_min,
+        "level_max": level_max,
+        "pages_min": pages_min,
+        "pages_max": pages_max,
+        "owned": owned,
+        "not_physically_owned": not_physically_owned,
+        "has_pdf": has_pdf,
+        "no_pdf": no_pdf,
+        "pdf_for_sale": pdf_for_sale,
+        "q": q,
+        "sort": sort,
+        "desc": desc,
+        "all_releases": all_releases,
+        "show_contents": contents,
+    }
+
+
+BookFilters = Annotated[dict, Depends(_book_filters)]
+
+
+def _visible_books(ctx: auth.AuthContext, filters: dict) -> list[dict]:
     rows = db.list_books(
-        editions=_split(edition),
-        types=_split(type),
-        publishers=publisher,
-        settings=setting,
-        series=series,
-        tags=tag,
-        kinds=_split(kinds),
-        hide_kinds=_split(hide_kinds),
-        year_min=year_min,
-        year_max=year_max,
-        level_min=level_min,
-        level_max=level_max,
-        pages_min=pages_min,
-        pages_max=pages_max,
-        owned=owned,
-        not_physically_owned=not_physically_owned,
-        has_pdf=has_pdf,
-        no_pdf=no_pdf,
-        pdf_for_sale=pdf_for_sale,
-        q=q,
-        sort=sort,
-        desc=desc,
-        all_releases=all_releases,
-        show_contents=contents,
+        **filters,
         visibility=auth.work_visibility_sql(ctx, alias="w"),
         child_visibility=auth.work_visibility_sql(ctx, alias="c"),
     )
     for r in rows:
         r["cover_url"] = _cover_url(r.get("cover_path"))
-    if etag is not None and response is not None:
-        response.headers["ETag"] = etag
+        if not ctx.can_edit:
+            for key in _COLLECTOR_FIELDS:
+                r[key] = None
     return rows
+
+
+def books(request: Request = None, **params) -> list[dict]:  # type: ignore[assignment]
+    """Every column of the rows GET /api/books lists for these query parameters."""
+    return _visible_books(auth.resolve_request_auth(request), _book_filters(**params))
+
+
+@app.get("/api/books", tags=["Collection"], summary="List, filter, search, and sort books or releases")
+def list_collection(request: Request, filters: BookFilters, full: bool = False):
+    """Rows carry the fields the collection views render; add ``full=true`` for every column."""
+    ctx = auth.resolve_request_auth(request)
+    etag = _weak_etag(
+        "books", db.db_version_token(), ctx.scope_fingerprint, str(int(ctx.can_edit)), str(request.url.query)
+    )
+    headers = {"ETag": etag, "Cache-Control": "private, no-cache"}
+    if _etag_matches(request, etag):
+        return Response(status_code=304, headers=headers)
+    rows = _visible_books(ctx, filters)
+    if not full:
+        rows = [{key: row[key] for key in _BOOK_LIST_FIELDS} for row in rows]
+    # Serialized here: FastAPI's generic encoder takes longer than the query on a full catalog.
+    return Response(
+        json.dumps(rows, ensure_ascii=False, separators=(",", ":")),
+        media_type="application/json",
+        headers=headers,
+    )
 
 
 def _hide_index_errors(rows: list[dict], request: Request) -> list[dict]:
@@ -790,7 +867,7 @@ def pdf_index_status(request: Request):
     ctx = auth.resolve_request_auth(request)
     if not ctx.can_read_pdfs:
         raise HTTPException(403, "You do not have permission to search or open PDFs.")
-    status = pdf_indexer.status()
+    status = pdf_indexer.status(visibility=auth.work_visibility_sql(ctx, alias="w"))
     status["failures"] = _hide_index_errors(status["failures"], request)
     return status
 
@@ -1025,24 +1102,33 @@ def export_csv(scope: str, edition: str | None = None, request: Request = None):
     if edition is not None and edition not in db.EDITIONS:
         raise HTTPException(422, f"Unknown edition: {edition}")
 
-    vis = auth.work_visibility_sql(auth.resolve_request_auth(request), alias="w")
+    ctx = auth.resolve_request_auth(request)
+    if scope == "insurance" and not ctx.can_edit:
+        raise HTTPException(403, "The insurance inventory is available to editors only.")
+    vis = auth.work_visibility_sql(ctx, alias="w")
     if scope == "insurance":
         rows = db.export_insurance_releases(edition=edition, visibility=vis)
     else:
         physical_owned = {"all": None, "missing": False, "owned": True}[scope]
         rows = db.export_books(edition=edition, physical_owned=physical_owned, visibility=vis)
     filename = f"dnd-collection-{scope}{'-' + _slug(edition) if edition else ''}.csv"
-    return _inventory_csv(rows, filename)
+    return _inventory_csv(rows, filename, collector=ctx.can_edit)
+
+
+def _export_view_rows(request: Request, filters: BookFilters) -> list[dict]:
+    return _visible_books(auth.resolve_request_auth(request), filters)
 
 
 @app.get("/api/export-view.csv", tags=["Export & Backup"], summary="Export the current filtered and sorted collection view as CSV")
-def export_view_csv(rows: list[dict] = Depends(books)):
+def export_view_csv(request: Request = None, rows: list[dict] = Depends(_export_view_rows)):  # type: ignore[assignment]
     """Download the same filtered, sorted releases returned by the collection API."""
     inventory = [
         {**row, "release_year": row["year"], "physically_owned": row["own_hc"], "release_notes": row.get("notes")}
         for row in rows
     ]
-    return _inventory_csv(inventory, "dnd-collection-filtered.csv")
+    return _inventory_csv(
+        inventory, "dnd-collection-filtered.csv", collector=auth.resolve_request_auth(request).can_edit
+    )
 
 
 def _format_levels(level_min: int | None, level_max: int | None) -> str:
@@ -1053,14 +1139,16 @@ def _format_levels(level_min: int | None, level_max: int | None) -> str:
     return str(level_min) if level_min == level_max else f"{level_min}-{level_max}"
 
 
-def _inventory_csv(rows: list[dict], filename: str) -> Response:
+def _inventory_csv(rows: list[dict], filename: str, *, collector: bool = True) -> Response:
+    """``collector`` adds the purchase-detail columns, which only editors may download."""
     output = StringIO(newline="")
     writer = csv.writer(output, lineterminator="\r\n")
+    collector_header = ["Copy condition", "Price paid", "Acquired from", "Acquired date", "Release notes"]
     writer.writerow([
         "Title", "Edition", "Book type", "First published", "Release year",
         "Release kind", "Publisher", "Product code", "Module", "Levels", "Series", "Series #",
         "Pages", "ISBN", "Setting", "Part of box set", "Physical copy owned",
-        "Copy condition", "Price paid", "Acquired from", "Acquired date", "Release notes",
+        *(collector_header if collector else []),
     ])
     for row in rows:
         values = [
@@ -1070,9 +1158,12 @@ def _inventory_csv(rows: list[dict], filename: str) -> Response:
             row.get("series"), row.get("series_order"), row.get("page_count"),
             row["isbn"], row["setting"], row["parent_title"],
             "Yes" if row["physically_owned"] else "No",
-            row.get("copy_condition"), row.get("price_paid"),
-            row.get("acquired_from"), row.get("acquired_date"), row.get("release_notes"),
         ]
+        if collector:
+            values += [
+                row.get("copy_condition"), row.get("price_paid"),
+                row.get("acquired_from"), row.get("acquired_date"), row.get("release_notes"),
+            ]
         writer.writerow([_csv_cell(value) for value in values])
 
     return _csv_response(output, filename)
@@ -1136,6 +1227,8 @@ def get_work(work_id: str, request: Request):
     if not ctx.can_edit:
         for r in out["releases"]:
             r["pdf_path"] = None  # read-only visitors don't need file-server paths
+            for key in _COLLECTOR_FIELDS:
+                r[key] = None
     return out
 
 

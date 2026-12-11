@@ -658,19 +658,19 @@ class DatabaseOptimizationTests(unittest.TestCase):
             return main.JSONResponse({"ok": True})
 
         cross_fetch = asyncio.run(main._read_only_guard(
-            make_request("POST", {"Host": "dnd.example", "Sec-Fetch-Site": "cross-site"}), ok
+            make_request("POST", {"Host": "dnd.local", "Sec-Fetch-Site": "cross-site"}), ok
         ))
         self.assertEqual(cross_fetch.status_code, 403)
 
         cross_origin = asyncio.run(main._read_only_guard(
-            make_request("POST", {"Host": "dnd.example", "Origin": "https://evil.example"}), ok
+            make_request("POST", {"Host": "dnd.local", "Origin": "https://evil.example"}), ok
         ))
         self.assertEqual(cross_origin.status_code, 403)
 
         same_origin = asyncio.run(main._read_only_guard(
             make_request("POST", {
-                "Host": "dnd.example",
-                "Origin": "https://dnd.example",
+                "Host": "dnd.local",
+                "Origin": "https://dnd.local",
                 "Sec-Fetch-Site": "same-origin",
             }), ok
         ))

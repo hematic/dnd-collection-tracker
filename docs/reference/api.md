@@ -20,6 +20,8 @@ The tracker exposes its full HTTP API as an auto-generated OpenAPI 3.1 schema, w
   - Scoped readers only see books matching their assigned or OIDC-mapped Access Groups across `/api/books`, `/api/works/{work_id}`, `/api/stats`, `/api/meta`, `/api/search/pdf*`, `/api/export*`, `/pdf/{release_id}`, and `/covers/{name}`.
 - **Reverse-proxy deployments** (`DND_TRACKER_ADMINS` + `DND_TRACKER_TRUSTED_PROXIES`):
   - Your reverse proxy handles login and sends `Remote-User` or `Remote-Email` to the app.
+- **Purchase details are editor-only:** `price_paid`, `acquired_from`, `acquired_date`, `copy_condition`, and a printing's `notes` are `null` for everyone else in `/api/works/{work_id}` and `/api/books?full=true`. `/api/stats` omits its `collector` block, the CSV exports omit the purchase columns, and `/api/export.csv?scope=insurance` returns `403`.
+- **Host names:** an install without a login answers only to `localhost`, IP addresses, private network names, and names in `DND_TRACKER_ALLOWED_HOSTS` (`400` otherwise).
 - **Editor-only & CSRF protection:**
   - All `POST`, `PATCH`, and `DELETE` endpoints (except `POST /auth/logout`)—plus editor-only `GET` endpoints (`/api/admin/access`, `/api/backup.json`, `/api/pdf-library`, `/api/pdf-links/audit`, `/api/pdf-import/*`)—require an admin identity (otherwise `403`).
   - Mutating requests with a cross-site `Sec-Fetch-Site` or mismatched `Origin` header are rejected (`403`). Non-browser scripts (`curl`, Python) work normally.
@@ -34,6 +36,10 @@ The tracker exposes its full HTTP API as an auto-generated OpenAPI 3.1 schema, w
 - **PDF Library Import** *(editor)* — `/api/pdf-import/scan`, `/api/pdf-import`, `/api/pdf-import/files`, `/api/pdf-import/link`, `/api/pdf-import/preview`, `/api/pdf-import/file`
 - **Export & Backup** — `GET /api/export.csv`, `GET /api/export-view.csv`, `GET /api/backup.json` *(editor)*, `POST /api/backup/import` *(editor)*
 - **Branding** *(editor)* — `PATCH /api/branding`, `POST/DELETE /api/branding/logo`
+
+## Collection rows
+
+`GET /api/books` returns the fields the collection views render: `id` (the release), `work_id`, `title`, `edition`, `book_type`, `release_kind`, `label`, `display_year`, `product_code`, `module`, `level_min`, `level_max`, `page_count`, `setting`, `parent_id`, `parent_title`, `content_count`, `release_count`, `own_hc`, `own_pdf`, `has_pdf`, `pdf_release_id`, and `cover_url`. Add `full=true` for every release and work column (publisher, ISBN, series, ownership flags, and, for editors, purchase details).
 
 ## Quick examples
 

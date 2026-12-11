@@ -1,16 +1,27 @@
 // Detail drawer (work + all its releases) and the add/edit forms.
 import { api } from './api.js';
 import { confirmDialog } from './dialog.js';
-import { coverHTML, esc, formatLevels } from './shelf.js';
+import { coverHTML, displayedItems, esc, formatLevels, revealItem } from './shelf.js';
 
 let ctx = null; // { meta, onChange, toast }
 
 const drawer = () => document.getElementById('drawer');
 const backdrop = () => document.getElementById('drawer-backdrop');
 
+// Everything behind the open drawer: made inert so Tab and screen readers stay inside it.
+const behindDrawer = () => document.querySelectorAll('.topbar, .layout, #back-to-top');
+
+function focusDrawer() {
+  if (!drawer().hidden && !document.querySelector('dialog[open]') && !drawer().contains(document.activeElement)) {
+    drawer().focus();
+  }
+}
+
 export function initDetail(context) {
   ctx = context;
   backdrop().addEventListener('click', closeDrawer);
+  // A dialog opened from the drawer hands focus back to a button that a re-render has replaced.
+  document.addEventListener('close', () => setTimeout(focusDrawer, 0), true);
   document.addEventListener('keydown', (e) => {
     if (drawer().hidden || document.querySelector('dialog[open]')) return;
     if (e.key === 'Escape') return closeDrawer();
@@ -29,29 +40,29 @@ let lastTrigger = null;
 
 export function closeDrawer() {
   drawerSeq++;
+  const wasOpen = !drawer().hidden;
   drawer().hidden = true;
   backdrop().hidden = true;
+  behindDrawer().forEach(el => { el.inert = false; });
   ctx?.onDrawerChange?.(null);
-  if (lastTrigger?.isConnected) lastTrigger.focus();
+  // Back to where the reader was: the book last shown if it is on the shelf, else the opener.
+  const shown = wasOpen && shelfKey ? revealItem(shelfKey) : null;
+  if (shown) shown.focus({ preventScroll: true });
+  else if (lastTrigger?.isConnected) lastTrigger.focus();
   lastTrigger = null;
 }
 
-function shelfItems() {
-  return [...document.querySelectorAll('#content .book[data-release], #content tr[data-release]')]
-    .filter(el => !el.closest('.collapsed'));
-}
-
 function shelfNeighbours() {
-  const items = shelfItems();
-  const i = items.findIndex(el => el.dataset.release === shelfKey);
+  const items = displayedItems();
+  const i = items.findIndex(b => b.id === shelfKey);
   return i < 0 ? {} : { prev: items[i - 1], next: items[i + 1], index: i, total: items.length };
 }
 
 function stepShelf(dir) {
   const target = shelfNeighbours()[dir < 0 ? 'prev' : 'next'];
   if (!target) return;
-  target.scrollIntoView({ block: 'nearest' });
-  openDrawer(target.dataset.work, target.dataset.release, { fromShelf: true });
+  revealItem(target.id)?.scrollIntoView({ block: 'nearest' });
+  openDrawer(target.work_id, target.id, { fromShelf: true });
 }
 
 export async function openDrawer(workId, focusReleaseId, { fromShelf = false } = {}) {
@@ -67,6 +78,18 @@ export async function openDrawer(workId, focusReleaseId, { fromShelf = false } =
   } catch (e) {
     if (seq === drawerSeq) ctx.toast(e.message, true);
   }
+}
+
+// A selector for the drawer control that has keyboard focus, so a re-render (stepping with
+// ‹ ›, ticking a box, saving a field) can hand focus back to its replacement.
+function focusedControl(el) {
+  const active = document.activeElement;
+  if (!active || !el.contains(active)) return null;
+  const release = active.closest('[data-release]');
+  const scope = release ? `[data-release="${CSS.escape(release.dataset.release)}"] ` : '';
+  if (active.dataset.flag) return `${scope}[data-flag="${active.dataset.flag}"]`;
+  if (!active.dataset.act) return null;
+  return `${scope}[data-act="${active.dataset.act}"]${active.dataset.dir ? `[data-dir="${active.dataset.dir}"]` : ''}`;
 }
 
 function options(list, selected) {
@@ -103,9 +126,10 @@ function releaseHTML(r, work, focus) {
       ${collectorParts.length ? `<div class="collector-meta rmeta">${collectorParts.map(esc).join(' · ')}</div>` : ''}
       ${r.owned_physical ? `<div class="collector-form" hidden data-collector-form>
         <input type="text" name="copy_condition" list="condition-presets" maxlength="60" placeholder="Condition (e.g. Fine)" aria-label="Copy condition" value="${esc(r.copy_condition || '')}">
-        <input type="text" name="price_paid" maxlength="40" placeholder="Price paid (e.g. $25)" aria-label="Price paid" value="${esc(r.price_paid || '')}">
+        ${moneyField('price_paid', r.price_paid)}
         <input type="text" name="acquired_from" maxlength="120" placeholder="Acquired from (e.g. LGS, eBay)" aria-label="Acquired from" value="${esc(r.acquired_from || '')}">
-        <input type="text" name="acquired_date" maxlength="40" placeholder="Date (e.g. 2026-05)" aria-label="Acquired date" value="${esc(r.acquired_date || '')}">
+        ${dateField('acquired_date', r.acquired_date)}
+        <textarea name="notes" rows="1" maxlength="20000" placeholder="Notes (shipping, seller, signed…)" aria-label="Release notes">${esc(r.notes || '')}</textarea>
         <button type="button" class="secondary" data-act="save-collector">Save</button>
       </div>` : ''}
       ${r.pdf_path ? `<div class="pdf-path" title="Linked PDF">📄 ${esc(libraryPath ? r.pdf_path.slice('library:'.length) : r.pdf_path)}</div>` : ''}
@@ -180,7 +204,8 @@ function renderDrawer(work, focusReleaseId) {
   const filterBtn = (key, value) => `<button type="button" class="meta-filter" data-act="filter" data-filter-key="${esc(key)}" data-filter-val="${esc(value)}" title="Show all ${esc(value)} books">Filter</button>`;
   const el = drawer();
   const { prev, next, index, total } = shelfNeighbours();
-  const navTitle = (item) => item.querySelector('.caption .t, td')?.textContent.trim() || '';
+  const navTitle = (item) => item.title || '';
+  const refocus = focusedControl(el);
   const nav = prev || next ? `
     <div class="drawer-nav">
       <span class="drawer-pos" aria-label="Book ${index + 1} of ${total}">${index + 1} / ${total}</span>
@@ -250,12 +275,18 @@ function renderDrawer(work, focusReleaseId) {
   `;
   el.hidden = false;
   backdrop().hidden = false;
+  el.setAttribute('aria-label', `Details: ${work.title}`);
+  behindDrawer().forEach(node => { node.inert = true; });
   el.scrollTop = 0;
   ctx?.onDrawerChange?.(work.id);
   document.getElementById('focus-release')?.scrollIntoView({ block: 'nearest' });
+  const again = refocus && el.querySelector(`${refocus}:not([disabled])`);
+  if (again) again.focus({ preventScroll: true });
+  else focusDrawer();
 
   el.onclick = (e) => handleClick(e, work);
   el.onchange = (e) => handleChange(e, work);
+  el.oninput = (e) => syncComposed(e.target);
   el.onkeydown = (e) => {
     if (e.key === 'Enter' && e.target.matches('[data-pdf-form] input')) {
       e.target.closest('[data-pdf-form]').querySelector('[data-act="save-pdf"]').click();
@@ -373,6 +404,7 @@ async function handleClick(e, work) {
           price_paid: form.querySelector('input[name="price_paid"]').value.trim() || null,
           acquired_from: form.querySelector('input[name="acquired_from"]').value.trim() || null,
           acquired_date: form.querySelector('input[name="acquired_date"]').value.trim() || null,
+          notes: form.querySelector('textarea[name="notes"]').value.trim() || null,
         };
         return refresh(work, await api.updateRelease(rid, body), 'Collector notes saved', { shelf: false, meta: false });
       }
@@ -607,6 +639,67 @@ function pickLibraryPdf(work, release, trigger) {
 }
 
 const CONDITION_PRESETS = ['Mint', 'Near Mint', 'Fine', 'Very Good', 'Good', 'Fair', 'Poor'];
+const CURRENCIES = ['$', '€', '£', '¥', 'CA$', 'A$', 'NZ$'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// The same shapes the server totals in Collection Stats: an optional currency and a plain amount.
+const PRICE_RE = /^\s*(CA\$|US\$|A\$|NZ\$|USD|CAD|AUD|EUR|GBP|JPY|[$€£¥])?\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?\s*(USD|CAD|AUD|EUR|GBP|JPY|[$€£¥])?\s*$/i;
+const DATE_RE = /^(\d{4})(?:-(0[1-9]|1[0-2]))?$/;
+
+function lastCurrency() {
+  try { return localStorage.getItem('collectorCurrency') || '$'; } catch { return '$'; }
+}
+
+// Price and date are stored as text, but entered through a currency + amount and a year +
+// month so they always count in the stats. The hidden input carries what is saved; a value
+// these controls can't express (an older free-text entry) stays as it is until it is replaced.
+function moneyField(name, value, attrs = '') {
+  const raw = (value || '').trim();
+  const parsed = PRICE_RE.exec(raw);
+  const currency = parsed ? (parsed[1] || parsed[4] || '$').toUpperCase() : lastCurrency();
+  const amount = parsed ? parsed[2].replace(/,/g, '') + (parsed[3] ? `.${parsed[3]}` : '') : '';
+  const choices = CURRENCIES.includes(currency) ? CURRENCIES : [...CURRENCIES, currency];
+  return `<span class="compose" data-compose="money">
+      <select data-part="currency" aria-label="Currency" ${attrs}>${choices.map(c => `<option ${c === currency ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <input data-part="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Price paid" aria-label="Price paid" value="${esc(amount)}" ${attrs}>
+      <input type="hidden" name="${name}" value="${esc(raw)}" data-composed ${attrs}>
+      ${raw && !parsed ? `<small class="compose-note">Saved as “${esc(raw)}”, which isn't counted in spend totals. Enter an amount to replace it.</small>` : ''}
+    </span>`;
+}
+
+function dateField(name, value, attrs = '') {
+  const raw = (value || '').trim();
+  const parsed = DATE_RE.exec(raw);
+  const [, year = '', month = ''] = parsed || [];
+  return `<span class="compose" data-compose="date">
+      <input data-part="year" type="number" min="1970" max="2100" step="1" inputmode="numeric" placeholder="Year acquired" aria-label="Year acquired" value="${esc(year)}" ${attrs}>
+      <select data-part="month" aria-label="Month acquired" ${attrs}><option value="">Month</option>${MONTHS.map((m, i) => {
+        const mm = String(i + 1).padStart(2, '0');
+        return `<option value="${mm}" ${mm === month ? 'selected' : ''}>${m}</option>`;
+      }).join('')}</select>
+      <input type="hidden" name="${name}" value="${esc(raw)}" data-composed ${attrs}>
+      ${raw && !parsed ? `<small class="compose-note">Saved as “${esc(raw)}”. Pick a year to replace it.</small>` : ''}
+    </span>`;
+}
+
+// Keep a composed field's hidden input in step with its visible parts.
+function syncComposed(target) {
+  const group = target?.closest?.('[data-compose]');
+  if (!group) return;
+  const part = (name) => group.querySelector(`[data-part="${name}"]`).value.trim();
+  const main = group.dataset.compose === 'money' ? 'amount' : 'year';
+  // Touching only the currency or month leaves a saved free-text value alone.
+  if (!part(main) && target.dataset.part !== main) return;
+  let composed = '';
+  if (main === 'amount' && part('amount')) {
+    const currency = part('currency');
+    composed = /^[A-Z]+$/i.test(currency) ? `${currency} ${part('amount')}` : `${currency}${part('amount')}`;
+    try { localStorage.setItem('collectorCurrency', currency); } catch { /* ignore */ }
+  } else if (main === 'year' && part('year')) {
+    composed = part('month') ? `${part('year')}-${part('month')}` : part('year');
+  }
+  group.querySelector('[data-composed]').value = composed;
+  group.querySelector('.compose-note')?.remove();
+}
 
 function showForm(title, fieldsHTML, onSubmit) {
   const dlg = document.getElementById('form-dialog');
@@ -631,6 +724,7 @@ function showForm(title, fieldsHTML, onSubmit) {
     toggle.addEventListener('change', sync);
     sync();
   });
+  form.oninput = (e) => syncComposed(e.target);
   form.onsubmit = async (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
@@ -677,9 +771,9 @@ function collectorFields(r, prefix = '') {
     <div class="collector-fields-group" data-collector-group="${prefix}owned_physical" ${owned ? '' : 'hidden'}>
       <div class="form-subhead">Purchase &amp; condition details</div>
       ${field('Condition', `${prefix}copy_condition`, v.copy_condition, `list="form-condition-presets" maxlength="60" placeholder="e.g. Fine" ${disabled}`)}
-      ${field('Price paid', `${prefix}price_paid`, v.price_paid, `maxlength="40" placeholder="e.g. $25" ${disabled}`)}
+      <label>Price paid${moneyField(`${prefix}price_paid`, v.price_paid, disabled)}</label>
       ${field('Acquired from', `${prefix}acquired_from`, v.acquired_from, `maxlength="120" placeholder="e.g. LGS, eBay" ${disabled}`)}
-      ${field('Acquired date', `${prefix}acquired_date`, v.acquired_date, `maxlength="40" placeholder="e.g. 2026-05" ${disabled}`)}
+      <label>Acquired${dateField(`${prefix}acquired_date`, v.acquired_date, disabled)}</label>
       <datalist id="form-condition-presets">${CONDITION_PRESETS.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist>
     </div>`;
 }

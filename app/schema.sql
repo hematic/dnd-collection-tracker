@@ -225,7 +225,9 @@ CREATE TABLE IF NOT EXISTS user_session (
     user_id       TEXT NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,
     created_at    REAL NOT NULL,
     expires_at    REAL NOT NULL,
-    last_seen_at  REAL NOT NULL
+    last_seen_at  REAL NOT NULL,        -- refreshed while the session is used; drives the idle timeout
+    validated_at  REAL,                 -- when the identity provider last confirmed this user's groups
+    refreshable   INTEGER NOT NULL DEFAULT 0  -- 1 = the browser holds a refresh token for re-checks
 );
 
 CREATE INDEX IF NOT EXISTS idx_user_session_user ON user_session(user_id);

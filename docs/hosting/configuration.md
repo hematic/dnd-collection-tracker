@@ -31,6 +31,7 @@ These are read by [`docker-compose.yml`](../../docker-compose.yml). [`.env.examp
 |---|---|---|
 | `DND_LOCAL_PDF_DIR` | `./pdfs` | Host folder with your PDF library, mounted read-only at `/pdfs`. |
 | `DND_LOCAL_PORT` | `8765` | Port on `127.0.0.1` where the app is published. |
+| `DND_TRACKER_ALLOWED_HOSTS` | *(blank)* | Extra host names the app answers to. Only needed if you open it under a public DNS name, for example through a tunnel. See [App settings](#app-settings). |
 | `DND_TRACKER_IMAGE` | `hematic/dnd-collection-tracker:latest` | Image for both services. |
 
 ## App settings
@@ -58,7 +59,11 @@ The app itself reads these. The Compose files set the first three for you. Set t
 | `DND_TRACKER_ANONYMOUS_ACCESS` | `none` (with OIDC) / `readonly` (without) | `none` requires login for all collection, search, PDF, and cover routes; `readonly` allows public read-only browsing (optionally scoped by an Access Group marked as guest default) with a **Sign in** button for admins and elevated readers. |
 | `DND_TRACKER_DEFAULT_USER_ACCESS` | `none` (with OIDC) / `readonly` (without) | What an authenticated non-admin user with no matching Access Group gets: `none` (pending admin approval) or `readonly` (full read-only library). |
 | `DND_TRACKER_SESSION_TTL_HOURS` | `168` | Lifetime of native OIDC session cookies in hours (default 7 days). |
-| `DND_TRACKER_COOKIE_SECURE` | `auto` | `auto` (sets `Secure` on HTTPS), `true`, or `false` for the `dnd_session` cookie. |
+| `DND_TRACKER_SESSION_IDLE_HOURS` | `72` | Signs an OIDC session out after this many hours without a request. `0` keeps sessions until `DND_TRACKER_SESSION_TTL_HOURS`. |
+| `DND_TRACKER_SESSION_REVALIDATE_MINUTES` | `60` | How often a signed-in user's groups are re-checked with the identity provider, so removing someone from a group takes effect without waiting for them to sign in again. It uses the provider's refresh token, kept in an `HttpOnly` cookie in the user's browser; if the provider issues none (many need `offline_access` in `DND_TRACKER_OIDC_SCOPES`), groups are read at sign-in only. A user the provider refuses is signed out. `0` disables the re-check. |
+| `DND_TRACKER_OIDC_VERIFY_SIGNATURE` | `true` | Checks the ID token's signature against the keys your provider publishes (`jwks_uri`). Supported algorithms: RS256/384/512, PS256/384/512, ES256/384/512, and HS256/384/512 with the client secret. Set to `false` to rely on the TLS connection to the provider instead, for example if it signs with EdDSA. |
+| `DND_TRACKER_COOKIE_SECURE` | `auto` | `auto` (sets `Secure` on HTTPS), `true`, or `false` for the session cookies. |
+| `DND_TRACKER_ALLOWED_HOSTS` | *(unset)* | Comma-separated extra host names the app may be opened under; a leading `.` matches subdomains and `*` turns the check off. Without a login configured, the app answers only to `localhost`, IP addresses, single-label names (`nas`), private suffixes (`.local`, `.lan`, `.internal`, `.home.arpa`), the `DND_TRACKER_PUBLIC_URL` host, and names listed here; anything else gets `400`. This stops a web page from pointing its own DNS name at your machine to read or change the collection. With a login configured the check applies only once this is set, because a reverse proxy may rewrite the `Host` header. |
 | `DND_TRACKER_PDF_MAP` | *(unset)* | As above. |
 | `DND_TRACKER_DB` | `tracker.db` in the data folder | Database file path. Mainly for testing. |
 

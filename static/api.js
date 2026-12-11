@@ -1,5 +1,5 @@
 // Thin fetch wrapper around the tracker's JSON API.
-async function request(method, url, body, isForm = false) {
+async function request(method, url, body, isForm = false, retried = false) {
   const opts = { method, headers: { 'X-Requested-With': 'fetch' } };
   if (body !== undefined) {
     if (isForm) opts.body = body;
@@ -8,10 +8,16 @@ async function request(method, url, body, isForm = false) {
   const res = await fetch(url, opts);
   if (!res.ok) {
     let msg = `${res.status} ${res.statusText}`;
+    let stale = false;
     try {
       const j = await res.json();
       if (j.detail) msg = typeof j.detail === 'string' ? j.detail : j.detail.map(d => d.msg).join('; ');
+      stale = res.status === 401 && j.session_stale === true;
     } catch { /* not JSON */ }
+    // The session is fine but its groups are overdue for a check: /auth/me does that, then retry once.
+    if (stale && !retried && (await fetch('/auth/me', { headers: opts.headers })).ok) {
+      return request(method, url, body, isForm, true);
+    }
     throw new Error(msg);
   }
   return res.status === 204 ? null : res.json();

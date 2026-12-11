@@ -412,3 +412,128 @@ test('collectorFields in book and release forms follow Own print copy state', as
   assert.equal(submitted[1].first_release_copy_condition, null);
 });
 
+
+test('windowed shelves keep only the rows near the viewport in the DOM', () => {
+  const shelfSource = readFileSync(join(__dirname, '../static/shelf.js'), 'utf8')
+    .replace(/^export \{ esc \};$/m, '').replace(/^export /gm, '');
+  const observed = [];
+  let notify = null;
+  const document = { documentElement: {}, activeElement: null };
+  const { renderShelves } = new Script(shelfSource + '\n({ renderShelves });').runInNewContext({
+    getComputedStyle: () => ({ getPropertyValue: () => '128' }),
+    document,
+    IntersectionObserver: class {
+      constructor(callback) { notify = callback; }
+      observe(el) { observed.push(el); }
+      disconnect() { observed.length = 0; }
+    },
+  });
+  // A stand-in for one placeholder element, as the page would find it by its data-chunk id.
+  const placeholder = (id) => {
+    const properties = new Map();
+    return {
+      dataset: { chunk: id }, isConnected: true, innerHTML: '', offsetHeight: 0, properties,
+      contains: () => false,
+      style: { setProperty: (k, v) => properties.set(k, v), removeProperty: k => properties.delete(k) },
+    };
+  };
+  const host = {
+    clientWidth: 1000, innerHTML: '',
+    querySelectorAll: () => [...host.innerHTML.matchAll(/data-chunk="(\d+)"/g)].map(m => placeholder(m[1])),
+  };
+  const books = Array.from({ length: 300 }, (_, i) => ({
+    id: `r-${i}`, work_id: `w-${i}`, title: `Book ${i}`, edition: i < 200 ? '5e (2014)' : 'AD&D 1e',
+    book_type: 'Sourcebook', release_kind: 'Original',
+  }));
+  let mounts = 0;
+  renderShelves(host, books, {
+    editions: ['AD&D 1e', '5e (2014)'], showAll: false, grouped: true,
+    collapsed: new Set(['AD&D 1e']), onChunk: () => { mounts++; },
+  });
+  // (1000 - 28 + 14) / (128 + 14) = 6 covers per shelf row.
+  const cards = html => (html.match(/class="book"/g) || []).length;
+  assert.equal(observed.length, Math.ceil(200 / 6));   // the collapsed shelf has no rows at all
+  assert.equal(cards(host.innerHTML), 4 * 6);          // only the first rows are filled up front
+
+  const far = observed[20];
+  notify([{ target: far, isIntersecting: true }]);
+  assert.equal(cards(far.innerHTML), 6);
+  assert.match(far.innerHTML, /data-release="r-120"/);
+  assert.equal(mounts, 1);
+  notify([{ target: far, isIntersecting: true }]);      // already there: nothing to do
+  assert.equal(mounts, 1);
+
+  // Scrolled away again: emptied, but it keeps the height it had beyond the CSS estimate.
+  Object.defineProperty(far, 'offsetHeight', { get: () => (far.innerHTML ? 362 : 320) });
+  notify([{ target: far, isIntersecting: false }]);
+  assert.equal(far.innerHTML, '');
+  assert.equal(far.dataset.mounted, undefined);
+  assert.equal(far.properties.get('--chunk-extra'), '42px');
+
+  // The row holding keyboard focus stays, so focus isn't dropped while scrolling.
+  const focused = observed[21];
+  notify([{ target: focused, isIntersecting: true }]);
+  focused.contains = () => true;
+  notify([{ target: focused, isIntersecting: false }]);
+  assert.equal(cards(focused.innerHTML), 6);
+});
+
+test('price and date are composed from structured inputs without losing older free text', () => {
+  const detailSource = readFileSync(join(__dirname, '../static/detail.js'), 'utf8');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const stored = new Map();
+  const { moneyField, dateField, syncComposed } = new Script(
+    detailSource.slice(detailSource.indexOf('const CONDITION_PRESETS ='), detailSource.indexOf('function showForm('))
+      + '\n({ moneyField, dateField, syncComposed });',
+  ).runInNewContext({ esc, localStorage: { getItem: k => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, v) } });
+
+  // Values the stats can total are split into their parts.
+  const parsed = moneyField('price_paid', 'CA$1,250.50');
+  assert.match(parsed, /<option selected>CA\$<\/option>/);
+  assert.match(parsed, /data-part="amount"[^>]*value="1250.50"/);
+  assert.doesNotMatch(parsed, /compose-note/);
+  assert.match(moneyField('price_paid', '25 EUR'), /<option selected>EUR<\/option>/);
+  const month = dateField('acquired_date', '2026-05');
+  assert.match(month, /data-part="year"[^>]*value="2026"/);
+  assert.match(month, /<option value="05" selected>May<\/option>/);
+
+  // Older free text is kept in the saved value and explained, not silently dropped.
+  const legacy = moneyField('price_paid', '$25 + shipping');
+  assert.match(legacy, /name="price_paid" value="\$25 \+ shipping"/);
+  assert.match(legacy, /compose-note/);
+  assert.match(dateField('acquired_date', 'Gen Con 2019'), /name="acquired_date" value="Gen Con 2019"[\s\S]*compose-note/);
+
+  const group = (kind, parts, saved) => {
+    const hidden = { value: saved };
+    let note = { removed: false, remove() { this.removed = true; } };
+    const el = {
+      dataset: { compose: kind }, hidden, note,
+      querySelector: sel => sel === '[data-composed]' ? hidden
+        : sel === '.compose-note' ? note
+          : { value: parts[sel.match(/data-part="(\w+)"/)[1]] },
+    };
+    return { el, part: name => ({ dataset: { part: name }, closest: () => el }) };
+  };
+  const money = group('money', { currency: '€', amount: '' }, '$25 + shipping');
+  syncComposed(money.part('currency'));               // only the currency changed
+  assert.equal(money.el.hidden.value, '$25 + shipping');
+  assert.equal(money.el.note.removed, false);
+  const priced = group('money', { currency: '€', amount: '30.5' }, '$25 + shipping');
+  syncComposed(priced.part('amount'));
+  assert.equal(priced.el.hidden.value, '€30.5');
+  assert.equal(priced.el.note.removed, true);
+  assert.equal(stored.get('collectorCurrency'), '€');   // offered first next time
+  const coded = group('money', { currency: 'USD', amount: '25' }, '');
+  syncComposed(coded.part('amount'));
+  assert.equal(coded.el.hidden.value, 'USD 25');
+  const cleared = group('money', { currency: '$', amount: '' }, '$40');
+  syncComposed(cleared.part('amount'));                // emptying the amount clears the price
+  assert.equal(cleared.el.hidden.value, '');
+
+  const yearOnly = group('date', { year: '2024', month: '' }, 'May 2024');
+  syncComposed(yearOnly.part('year'));
+  assert.equal(yearOnly.el.hidden.value, '2024');
+  const yearMonth = group('date', { year: '2024', month: '05' }, '');
+  syncComposed(yearMonth.part('month'));
+  assert.equal(yearMonth.el.hidden.value, '2024-05');
+});

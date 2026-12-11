@@ -2,6 +2,15 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [4.1.0] - 2026-12-11
+
+### Changed
+- Purchase details are now for editors only: price paid, acquired from, acquired date, copy condition, and a printing's notes are no longer returned to read-only or anonymous visitors by /api/works, /api/books, or the CSV exports; /api/stats omits its collector analytics for them and the insurance CSV returns 403. PDF indexing status also names only the books a scoped reader can see.
+- Installs without a login now refuse requests whose Host header is a public DNS name other than DND_TRACKER_PUBLIC_URL or the new DND_TRACKER_ALLOWED_HOSTS (localhost, IP addresses, single-label names, and .local/.lan/.internal/.home.arpa names keep working), so a web page that points its own domain at your machine cannot read or edit the collection. With a login configured the check applies once DND_TRACKER_ALLOWED_HOSTS is set. Upgrade note: if you open an unauthenticated install under a public name (a tunnel, for example), add that name to DND_TRACKER_ALLOWED_HOSTS.
+- Tightened OIDC sessions: the ID token signature is verified against the provider's published keys (RS/PS/ES 256-512, or HS with the client secret; DND_TRACKER_OIDC_VERIFY_SIGNATURE=false opts out), sessions are signed out after DND_TRACKER_SESSION_IDLE_HOURS (default 72) without activity, and a signed-in user's groups are re-checked with the provider every DND_TRACKER_SESSION_REVALIDATE_MINUTES (default 60) using its refresh token, ending the session if the provider refuses. Upgrade notes: sessions idle for more than three days are signed out once, and group re-checks need a provider that issues refresh tokens (often the offline_access scope).
+- Performance: ETags and the auth cache are now keyed on a counter that only collection and access changes bump, so the OCR worker's heartbeat and indexing progress no longer invalidate them every few seconds; /api/books returns only the fields the collection views render (add full=true for every column), is serialized directly, and gzip uses level 6, roughly halving its response time and trimming the payload by about 40%; shelves, grid, and table keep only the rows near the viewport in the DOM, cutting the default view from about 25,000 nodes to about 2,000.
+- UI: on phones the collection toolbar scrolls away instead of staying pinned, Select / New box set / Add book fold into an Actions menu, and Sort is available without opening Filters; the details drawer now takes keyboard focus, keeps Tab inside it, has an accessible name, and returns focus to the book on close, and toasts are announced by screen readers; price paid is entered as a currency and an amount and the acquired date as a year and month, with a notes field for anything else, so entries always count in spend totals (older free-text values are kept until replaced).
+
 ## [4.0.3] - 2026-12-09
 
 ### Changed

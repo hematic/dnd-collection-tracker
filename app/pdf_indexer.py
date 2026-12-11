@@ -111,7 +111,10 @@ def clear_release_index(conn: sqlite3.Connection, release_id: str) -> None:
     conn.execute("DELETE FROM pdf_index WHERE release_id = ?", (release_id,))
 
 
-def status() -> dict:
+def status(*, visibility: tuple[str, list] | None = None) -> dict:
+    """Queue totals cover every linked PDF; the titles named (current, failures) honour ``visibility``."""
+    vis_sql, vis_params = visibility if (visibility and visibility[0]) else ("", [])
+    vis_and = f"AND {vis_sql} " if vis_sql else ""
     with db.connect(read_only=True) as conn:
         conn.execute("BEGIN")
         control = conn.execute(
@@ -138,14 +141,16 @@ def status() -> dict:
         current = conn.execute(
             "SELECT w.title, r.id AS release_id, i.indexed_pages, i.page_count, i.ocr_pages "
             "FROM pdf_index i JOIN release r ON r.id = i.release_id "
-            "JOIN work w ON w.id = r.work_id WHERE r.pdf_path IS NOT NULL AND i.status = 'processing' "
-            "ORDER BY i.updated_at DESC LIMIT 1"
+            f"JOIN work w ON w.id = r.work_id WHERE r.pdf_path IS NOT NULL AND i.status = 'processing' {vis_and}"
+            "ORDER BY i.updated_at DESC LIMIT 1",
+            vis_params,
         ).fetchone()
         failures = [
             dict(row) for row in conn.execute(
                 "SELECT w.title, r.id AS release_id, i.error FROM pdf_index i "
                 "JOIN release r ON r.id = i.release_id JOIN work w ON w.id = r.work_id "
-                "WHERE r.pdf_path IS NOT NULL AND i.status = 'error' ORDER BY w.title LIMIT 50"
+                f"WHERE r.pdf_path IS NOT NULL AND i.status = 'error' {vis_and}ORDER BY w.title LIMIT 50",
+                vis_params,
             )
         ]
     return {

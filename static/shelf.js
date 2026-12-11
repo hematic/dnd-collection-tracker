@@ -105,6 +105,112 @@ function shelfTag(b) {
     </div>`;
 }
 
+// ---------------------------------------------------------------- windowing
+// Only chunks near the viewport (a shelf row, a grid card, a block of table rows) hold DOM.
+// The rest are placeholders kept at their last measured height, so a full catalog costs a
+// few hundred nodes instead of tens of thousands. Without IntersectionObserver the
+// progressive renderers further down are used instead.
+const WINDOW_MARGIN = '1200px 0px';
+const chunkById = new Map();      // data-chunk id -> { items, html, blank }
+const chunkOfRelease = new Map(); // release id -> data-chunk id
+let chunkSeq = 0;
+let observer = null;
+let afterMount = null;
+
+function canWindow(el) {
+  return typeof IntersectionObserver === 'function' && typeof el.querySelectorAll === 'function';
+}
+
+function resetWindow(onMount) {
+  observer?.disconnect();
+  observer = null;
+  chunkById.clear();
+  chunkOfRelease.clear();
+  afterMount = onMount || null;
+}
+
+// A placeholder element for `items`. Eager chunks are filled at once so the first paint has content.
+function chunkHTML(tag, cls, items, html, eager, blank = () => '') {
+  const id = String(++chunkSeq);
+  chunkById.set(id, { items, html, blank });
+  for (const b of items) chunkOfRelease.set(b.id, id);
+  return `<${tag} class="${cls}" data-chunk="${id}"${eager ? ' data-mounted="1"' : ''}>${eager ? html(items) : blank()}</${tag}>`;
+}
+
+function mountChunk(el) {
+  const chunk = chunkById.get(el.dataset.chunk);
+  if (!chunk || el.dataset.mounted) return false;
+  el.innerHTML = chunk.html(chunk.items);
+  el.dataset.mounted = '1';
+  return true;
+}
+
+function unmountChunks(els) {
+  // Measure every chunk, then empty them, then measure again: two layouts however many leave.
+  const full = els.map(el => el.offsetHeight);
+  els.forEach((el, i) => {
+    el.style.removeProperty('--chunk-extra');
+    el.innerHTML = chunkById.get(el.dataset.chunk)?.blank(full[i]) ?? '';
+    delete el.dataset.mounted;
+  });
+  // What the CSS estimate misses (a two-line title, say) is kept so nothing below moves.
+  const empty = els.map(el => el.offsetHeight);
+  els.forEach((el, i) => {
+    if (full[i] !== empty[i]) el.style.setProperty('--chunk-extra', `${full[i] - empty[i]}px`);
+  });
+}
+
+function onChunksIntersect(entries) {
+  const leaving = [];
+  let mounted = false;
+  for (const { target, isIntersecting } of entries) {
+    if (!target.isConnected) continue;
+    if (isIntersecting) mounted = mountChunk(target) || mounted;
+    else if (target.dataset.mounted && !target.contains(document.activeElement)) leaving.push(target);
+  }
+  if (leaving.length) unmountChunks(leaving);
+  if (mounted) afterMount?.();
+}
+
+function observeChunks(host, root = null) {
+  observer ||= new IntersectionObserver(onChunksIntersect, { root, rootMargin: WINDOW_MARGIN });
+  host.querySelectorAll('[data-chunk]').forEach(el => observer.observe(el));
+}
+
+// The books on screen in display order, whether or not their chunk currently holds DOM.
+// Collapsed shelves have no chunks, so their books are left out.
+export function displayedItems() {
+  const chunks = [...document.querySelectorAll('#content [data-chunk]')];
+  if (chunks.length) return chunks.flatMap(el => chunkById.get(el.dataset.chunk)?.items || []);
+  return [...document.querySelectorAll('#content .book[data-release], #content tr[data-release]')]
+    .filter(el => !el.closest('.collapsed'))
+    .map(el => ({
+      id: el.dataset.release,
+      work_id: el.dataset.work,
+      title: el.querySelector('.caption .t, td')?.textContent.trim() || '',
+    }));
+}
+
+// The element for a release, filling its chunk first when that is currently a placeholder.
+export function revealItem(releaseId) {
+  const chunk = document.querySelector(`#content [data-chunk="${chunkOfRelease.get(releaseId)}"]`);
+  if (chunk && mountChunk(chunk)) afterMount?.();
+  return document.querySelector(`#content .book[data-release="${CSS.escape(releaseId)}"], #content tr[data-release="${CSS.escape(releaseId)}"]`);
+}
+
+const EAGER_SHELF_UNITS = 4;
+const EAGER_GRID_CARDS = 60;
+const TABLE_CHUNK_ROWS = 40;
+const TABLE_ROW_HEIGHT = 38; // keep in sync with the table row height in styles.css
+
+function shelfUnits(list, perRow, showAll, eager) {
+  let html = '';
+  for (let i = 0; i < list.length; i += perRow) {
+    html += chunkHTML('div', 'shelf-unit', list.slice(i, i + perRow), row => shelfUnitInner(row, showAll), eager.left-- > 0);
+  }
+  return html;
+}
+
 let renderSeq = 0;
 
 function canChunk(el) {
@@ -118,27 +224,43 @@ function scheduleChunks(token, step) {
   });
 }
 
-function shelfRows(list, perRow, showAll) {
-  let html = '';
-  for (let i = 0; i < list.length; i += perRow) {
-    const row = list.slice(i, i + perRow);
-    html += `<div class="shelf-unit">
+function shelfUnitInner(row, showAll) {
+  return `
       <div class="shelf-body"><div class="shelf-row">${row.map(b => bookCard(b, showAll)).join('')}</div></div>
       <div class="shelf-plank"></div>
       <div class="shelf-tags">${row.map(shelfTag).join('')}</div>
-    </div>`;
+    `;
+}
+
+function shelfRows(list, perRow, showAll) {
+  let html = '';
+  for (let i = 0; i < list.length; i += perRow) {
+    html += `<div class="shelf-unit">${shelfUnitInner(list.slice(i, i + perRow), showAll)}</div>`;
   }
   return html;
 }
 
+// Fill one (just expanded) shelf without re-rendering the others.
 export function renderShelfRows(el, list, { showAll }) {
   const host = el.closest('#content') || el;
+  if (canWindow(el)) {
+    el.innerHTML = shelfUnits(list, booksPerRow(host), showAll, { left: EAGER_SHELF_UNITS });
+    observeChunks(el);
+    return;
+  }
   el.innerHTML = shelfRows(list, booksPerRow(host), showAll);
 }
 
 export function renderShelves(el, books, { editions, showAll, grouped, collapsed, onChunk }) {
   const token = ++renderSeq;
   const perRow = booksPerRow(el);
+  const windowed = canWindow(el);
+  if (windowed) resetWindow(onChunk);
+  if (windowed && !grouped) {
+    el.innerHTML = `<section class="shelf">${shelfUnits(books, perRow, showAll, { left: EAGER_SHELF_UNITS })}</section>`;
+    observeChunks(el);
+    return;
+  }
   if (!grouped) {
     const INITIAL_UNITS = 4;
     const CHUNK_UNITS = 6;
@@ -174,7 +296,7 @@ export function renderShelves(el, books, { editions, showAll, grouped, collapsed
       <button type="button" class="link jump-toggle" data-collapse-all="${allCollapsed ? 'expand' : 'collapse'}">${allCollapsed ? 'Expand all' : 'Collapse all'}</button>
     </nav>` : '';
 
-  const sectionMarkup = (ed, list, renderRowsNow) => {
+  const sectionMarkup = (ed, list, rows) => {
     const color = EDITION_COLORS[ed] || '#555';
     const hc = list.filter(b => b.own_hc).length;
     const pdf = list.filter(b => b.own_pdf).length;
@@ -187,12 +309,20 @@ export function renderShelves(el, books, { editions, showAll, grouped, collapsed
           ${hc || pdf ? ` · ${hc} HC · ${pdf} PDF` : ''}</span>
         <button data-collapse="${esc(ed)}" aria-expanded="${!isCollapsed}">${isCollapsed ? 'Show ▸' : 'Hide ▾'}</button>
       </div>
-      <div class="shelf-rows">${isCollapsed || !renderRowsNow ? '' : shelfRows(list, perRow, showAll)}</div>
+      <div class="shelf-rows">${isCollapsed ? '' : rows()}</div>
     </section>`;
   };
+  const allRows = (list) => () => shelfRows(list, perRow, showAll);
+
+  if (windowed) {
+    const eager = { left: EAGER_SHELF_UNITS };
+    el.innerHTML = jumpBar + sections.map(([ed, list]) => sectionMarkup(ed, list, () => shelfUnits(list, perRow, showAll, eager))).join('');
+    observeChunks(el);
+    return;
+  }
 
   if (!canChunk(el) || books.length <= 160) {
-    el.innerHTML = jumpBar + sections.map(([ed, list]) => sectionMarkup(ed, list, true)).join('');
+    el.innerHTML = jumpBar + sections.map(([ed, list]) => sectionMarkup(ed, list, allRows(list))).join('');
     return;
   }
 
@@ -204,7 +334,7 @@ export function renderShelves(el, books, { editions, showAll, grouped, collapsed
     const renderNow = !isCollapsed && immediateExpanded < 2;
     if (renderNow) immediateExpanded++;
     else if (!isCollapsed) deferred.push([idx, list]);
-    return sectionMarkup(ed, list, renderNow);
+    return sectionMarkup(ed, list, renderNow ? allRows(list) : () => '');
   }).join('');
 
   if (deferred.length) {
@@ -225,6 +355,14 @@ export function renderShelves(el, books, { editions, showAll, grouped, collapsed
 
 export function renderGrid(el, books, { showAll, onChunk } = {}) {
   const token = ++renderSeq;
+  if (canWindow(el)) {
+    resetWindow(onChunk);
+    // One chunk per card: the CSS grid still decides the columns, so resizing needs no re-render.
+    el.innerHTML = `<div class="grid">${books.map((b, i) =>
+      chunkHTML('div', 'grid-cell', [b], ([book]) => bookCard(book, showAll), i < EAGER_GRID_CARDS)).join('')}</div>`;
+    observeChunks(el);
+    return;
+  }
   const INITIAL = 100;
   const CHUNK = 120;
   if (!canChunk(el) || books.length <= INITIAL) {
@@ -263,11 +401,41 @@ function tableRow(b) {
     `<td class="${key === 'title' ? 'title' : ''}">${raw ? fn(b) : esc(fn(b))}</td>`).join('')}</tr>`;
 }
 
+// A zero-height row holding each column's longest values, so the columns keep one width
+// while blocks of rows come and go. The title column wraps and takes whatever is left.
+function sizerRow(books) {
+  const cells = COLS.map(([key, , fn, raw]) => {
+    if (key === 'title') return '<td></td>';
+    const widest = new Map();
+    for (const b of books) {
+      const value = String(fn(b));
+      if (value) widest.set(value, raw ? value.replace(/<[^>]*>/g, '').length : value.length);
+    }
+    const longest = [...widest].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return `<td>${longest.map(([value]) => `<div>${raw ? value : esc(value)}</div>`).join('')}</td>`;
+  });
+  return `<tbody class="sizer" aria-hidden="true"><tr>${cells.join('')}</tr></tbody>`;
+}
+
 export function renderTable(el, books, { sort, desc, onChunk }) {
   const token = ++renderSeq;
   const INITIAL = 120;
   const CHUNK = 160;
   const head = `<thead><tr>${COLS.map(([key, label]) => `<th ${key ? `data-sort="${key}"` : ''}>${label}${key === sort ? (desc ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead>`;
+  if (canWindow(el)) {
+    resetWindow(onChunk);
+    let bodies = '';
+    for (let i = 0; i < books.length; i += TABLE_CHUNK_ROWS) {
+      const rows = books.slice(i, i + TABLE_CHUNK_ROWS);
+      const spacer = (height = rows.length * TABLE_ROW_HEIGHT) =>
+        `<tr class="chunk-spacer" aria-hidden="true"><td colspan="${COLS.length}" style="height:${height}px"></td></tr>`;
+      bodies += chunkHTML('tbody', 'rows', rows, list => list.map(tableRow).join(''), i === 0, spacer);
+    }
+    el.innerHTML = `<div class="table-wrap"><table class="books">${head}${sizerRow(books)}${bodies}</table></div>`;
+    // The table scrolls inside its own box, so that box is what chunks are measured against.
+    observeChunks(el, el.firstElementChild);
+    return;
+  }
   if (!canChunk(el) || books.length <= INITIAL) {
     el.innerHTML = `<div class="table-wrap"><table class="books">${head}<tbody>${books.map(tableRow).join('')}</tbody></table></div>`;
     return;

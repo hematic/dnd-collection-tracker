@@ -21,25 +21,41 @@ from typing import Any, Literal
 
 from fastapi import Request
 
-from . import db, settings
+from . import db, jws, settings
 
 logger = logging.getLogger(__name__)
 
 SESSION_COOKIE_NAME = "dnd_session"
 OIDC_STATE_COOKIE_NAME = "dnd_oidc_state"
+# The provider's refresh token, kept in the user's own browser (HttpOnly, /auth/ only) so
+# the database never holds provider credentials. It is only used to re-check group membership.
+REFRESH_COOKIE_NAME = "dnd_refresh"
+REFRESH_COOKIE_PATH = "/auth/"
+_MAX_REFRESH_COOKIE_BYTES = 3500
 _OIDC_STATE_TTL_SECONDS = 600
 _OIDC_DISCOVERY_TTL_SECONDS = 3600
+_SESSION_TOUCH_SECONDS = 300.0  # how often an active session's last_seen_at is written
 _AUTH_CACHE_TTL_SECONDS = 30.0
 _AUTH_CACHE_MAX_ENTRIES = 256
 
 _DISCOVERY_LOCK = threading.Lock()
 _DISCOVERY_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
+_JWKS_CACHE: dict[str, tuple[float, list[dict[str, Any]]]] = {}
+# One re-check at a time: providers that rotate refresh tokens reject a token used twice.
+_REVALIDATE_LOCK = threading.Lock()
+_REVALIDATE_TIMEOUT_SECONDS = 5.0  # /auth/me waits on this, so keep an unreachable provider cheap
+_REVALIDATE_RETRY_SECONDS = 60.0
+_REVALIDATE_FAILED_AT: dict[str, float] = {}  # session token hash -> monotonic time of the last failed attempt
 _AUTH_CACHE_LOCK = threading.Lock()
 _AUTH_CACHE: dict[tuple, tuple[float, AuthContext]] = {}
 
 
 class OIDCError(RuntimeError):
     """Raised when an OIDC discovery, callback, or token validation step fails."""
+
+    def __init__(self, message: str, *, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status  # HTTP status when the provider answered with an error
 
 
 class AccountDisabledError(OIDCError):
@@ -63,6 +79,8 @@ class AuthContext:
     groups: tuple[dict[str, Any], ...] = field(default_factory=tuple)
     oidc_groups: tuple[str, ...] = field(default_factory=tuple)
     scope_fingerprint: str = "all"
+    # The session is valid but its groups are overdue for a re-check; GET /auth/me performs it.
+    session_stale: bool = False
 
     @property
     def access_pending(self) -> bool:
@@ -87,12 +105,20 @@ class AuthContext:
             "oidc_provider_name": settings.OIDC_PROVIDER_NAME,
             "anonymous_access": settings.ANONYMOUS_ACCESS,
             "auth_enabled": settings.auth_enabled(),
+            # How often the browser should poll /auth/me so group re-checks happen on time.
+            "session_check_seconds": (
+                max(60, settings.SESSION_REVALIDATE_MINUTES * 30)
+                if self.authenticated and self.auth_source == "oidc" and settings.SESSION_REVALIDATE_MINUTES > 0
+                else 0
+            ),
         }
 
 
 def clear_oidc_cache() -> None:
     with _DISCOVERY_LOCK:
         _DISCOVERY_CACHE.clear()
+        _JWKS_CACHE.clear()
+    _REVALIDATE_FAILED_AT.clear()
     with _AUTH_CACHE_LOCK:
         _AUTH_CACHE.clear()
 
@@ -259,6 +285,27 @@ def resolve_request_auth(request: Request | None) -> AuthContext:
     return ctx
 
 
+def _stale_at(validated_at: float | None, refreshable: int | None) -> float | None:
+    """When a session's groups become too old to trust, or None if it is never re-checked.
+
+    /auth/me re-checks once a session is one interval old; requests are refused after two,
+    which leaves a browser that polls /auth/me a full interval to get it done.
+    """
+    interval = settings.SESSION_REVALIDATE_MINUTES * 60
+    if not refreshable or interval <= 0 or validated_at is None:
+        return None
+    return float(validated_at) + 2 * interval
+
+
+def _touch_session(token_hash: str, now: float) -> None:
+    try:
+        with db.connect() as conn:
+            conn.execute("PRAGMA busy_timeout = 250")
+            conn.execute("UPDATE user_session SET last_seen_at = ? WHERE token_hash = ?", (now, token_hash))
+    except sqlite3.OperationalError:
+        pass  # a busy database only delays the idle clock; the next request tries again
+
+
 def _compute_request_auth(
     token_hash: str, proxy_user: str | None, proxy_email: str | None
 ) -> tuple[AuthContext, float]:
@@ -290,22 +337,38 @@ def _compute_request_auth(
     session_ttl = _AUTH_CACHE_TTL_SECONDS
     matched_groups: list[dict[str, Any]] = []
     guest_groups: list[dict[str, Any]] = []
+    idle_seconds = settings.SESSION_IDLE_HOURS * 3600
+    session_stale = False
+    touch_session = False
 
     # Single read-only SQLite connection resolves session/proxy user and any applicable groups.
     try:
         with db.connect(read_only=True) as conn:
             if token_hash:
                 row = conn.execute(
-                    "SELECT u.*, s.expires_at AS _session_expires_at FROM user_session s "
-                    "JOIN app_user u ON u.id = s.user_id "
-                    "WHERE s.token_hash = ? AND s.expires_at > ?",
-                    (token_hash, now),
+                    "SELECT u.*, s.expires_at AS _session_expires_at, s.last_seen_at AS _session_seen_at, "
+                    "s.validated_at AS _session_validated_at, s.refreshable AS _session_refreshable "
+                    "FROM user_session s JOIN app_user u ON u.id = s.user_id "
+                    "WHERE s.token_hash = ? AND s.expires_at > ? AND s.last_seen_at > ?",
+                    (token_hash, now, now - idle_seconds if idle_seconds > 0 else 0.0),
                 ).fetchone()
-                if row is not None:
+                stale_at = (
+                    _stale_at(row["_session_validated_at"], row["_session_refreshable"])
+                    if row is not None else None
+                )
+                if stale_at is not None and stale_at <= now:
+                    session_stale = True
+                elif row is not None:
                     user_row = row
                     auth_source = row["auth_source"]
                     oidc_groups = _parse_json_list(row["oidc_groups_json"])
-                    session_ttl = max(0.0, float(row["_session_expires_at"]) - now)
+                    deadlines = [float(row["_session_expires_at"])]
+                    if stale_at is not None:
+                        deadlines.append(stale_at)
+                    if idle_seconds > 0:
+                        deadlines.append(float(row["_session_seen_at"]) + idle_seconds)
+                    session_ttl = max(0.0, min(deadlines) - now)
+                    touch_session = now - float(row["_session_seen_at"]) > _SESSION_TOUCH_SECONDS
 
             if user_row is None and (proxy_user or proxy_email):
                 auth_source = "proxy"
@@ -353,6 +416,31 @@ def _compute_request_auth(
         user_row = None
         matched_groups = []
         guest_groups = []
+        touch_session = False
+
+    if touch_session:
+        _touch_session(token_hash, now)
+    if session_stale:
+        # Refuse rather than fall back to guest access: the browser re-checks via /auth/me and retries.
+        return (
+            AuthContext(
+                authenticated=False,
+                auth_source=None,
+                user_id=None,
+                user=None,
+                email=None,
+                username=None,
+                role="none",
+                can_edit=False,
+                can_read_pdfs=False,
+                unrestricted=False,
+                has_access=False,
+                login_required=True,
+                scope_fingerprint="none",
+                session_stale=True,
+            ),
+            _AUTH_CACHE_TTL_SECONDS,
+        )
 
     # Authenticated user path (OIDC session or trusted reverse-proxy identity)
     if user_row is not None or auth_source == "proxy":
@@ -698,7 +786,7 @@ def _http_json(
             detail = exc.read(4096).decode("utf-8", errors="replace")
         except Exception:  # noqa: BLE001
             pass
-        raise OIDCError(f"OIDC provider returned HTTP {exc.code}: {detail[:200]}") from exc
+        raise OIDCError(f"OIDC provider returned HTTP {exc.code}: {detail[:200]}", status=exc.code) from exc
     except urllib.error.URLError as exc:
         raise OIDCError(f"Could not reach OIDC provider: {exc.reason}") from exc
     try:
@@ -852,6 +940,57 @@ def _validate_id_token_claims(
         raise OIDCError("ID token missing subject.")
 
 
+def _signing_keys(doc: dict[str, Any], *, refresh: bool = False) -> list[dict[str, Any]]:
+    uri = str(doc.get("jwks_uri") or "")
+    if not uri:
+        raise OIDCError("OIDC discovery document has no jwks_uri, so the ID token signature can't be checked.")
+    _validate_issuer_url(uri)
+    now = time.monotonic()
+    with _DISCOVERY_LOCK:
+        cached = _JWKS_CACHE.get(uri)
+        if cached is not None and not refresh and now - cached[0] < _OIDC_DISCOVERY_TTL_SECONDS:
+            return cached[1]
+    keys = _http_json(uri).get("keys")
+    if not isinstance(keys, list):
+        raise OIDCError("OIDC provider returned an invalid signing key set.")
+    with _DISCOVERY_LOCK:
+        _JWKS_CACHE[uri] = (now, keys)
+    return keys
+
+
+def _verify_id_token_signature(token: str, doc: dict[str, Any]) -> None:
+    try:
+        if not jws.needs_keys(token):
+            jws.verify(token, [], hmac_secret=settings.OIDC_CLIENT_SECRET)
+            return
+        try:
+            jws.verify(token, _signing_keys(doc))
+        except jws.KeyNotFound:
+            jws.verify(token, _signing_keys(doc, refresh=True))  # the provider may have rotated its keys
+    except jws.UnsupportedAlgorithm as exc:
+        raise OIDCError(
+            f"{exc} Set DND_TRACKER_OIDC_VERIFY_SIGNATURE=false to rely on the TLS connection "
+            "to your provider instead."
+        ) from exc
+    except jws.SignatureError as exc:
+        raise OIDCError(f"ID token signature check failed: {exc}") from exc
+
+
+def _can_revalidate(
+    doc: dict[str, Any], refresh_token: Any, userinfo: dict[str, Any], claims: dict[str, Any]
+) -> bool:
+    """Whether later group re-checks are possible: a refresh token that fits in a cookie, and
+    a UserInfo endpoint that is this provider's source of groups (some only put them in the ID token)."""
+    return bool(
+        settings.SESSION_REVALIDATE_MINUTES > 0
+        and isinstance(refresh_token, str)
+        and 0 < len(refresh_token) <= _MAX_REFRESH_COOKIE_BYTES
+        and doc.get("userinfo_endpoint")
+        and userinfo
+        and ("groups" in userinfo or not _extract_groups(claims))
+    )
+
+
 def _extract_groups(claims: dict[str, Any]) -> list[str]:
     raw = claims.get("groups")
     if isinstance(raw, list):
@@ -894,6 +1033,8 @@ def complete_oidc_callback(request: Request, code: str, state: str) -> tuple[str
     if not id_token:
         raise OIDCError("OIDC provider did not return an ID token.")
 
+    if settings.OIDC_VERIFY_SIGNATURE:
+        _verify_id_token_signature(str(id_token), doc)
     claims = _decode_jwt_payload(str(id_token))
     _validate_id_token_claims(
         claims,
@@ -937,6 +1078,8 @@ def complete_oidc_callback(request: Request, code: str, state: str) -> tuple[str
     groups = list(dict.fromkeys([*_extract_groups(claims), *_extract_groups(userinfo)]))
 
     user_id = f"oidc:{sub}"
+    refresh_token = token_resp.get("refresh_token")
+    refreshable = _can_revalidate(doc, refresh_token, userinfo, claims)
     raw_session_token = secrets.token_urlsafe(32)
     token_hash = _hash_token(raw_session_token)
     ttl = settings.SESSION_TTL_HOURS * 3600
@@ -962,9 +1105,10 @@ def complete_oidc_callback(request: Request, code: str, state: str) -> tuple[str
                 (username, email, display_name, json.dumps(groups), now_iso, now_iso, user_id),
             )
         conn.execute(
-            "INSERT INTO user_session (token_hash, user_id, created_at, expires_at, last_seen_at) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (token_hash, user_id, now, now + ttl, now),
+            "INSERT INTO user_session "
+            "(token_hash, user_id, created_at, expires_at, last_seen_at, validated_at, refreshable) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (token_hash, user_id, now, now + ttl, now, now, int(refreshable)),
         )
 
     return raw_session_token, row["next_path"], {
@@ -973,7 +1117,110 @@ def complete_oidc_callback(request: Request, code: str, state: str) -> tuple[str
         "email": email,
         "display_name": display_name,
         "groups": groups,
+        "refresh_token": refresh_token if refreshable else None,
     }
+
+
+def revalidate_session(raw_session_token: str | None, refresh_token: str | None) -> tuple[str, str | None]:
+    """Re-check a signed-in user's groups with the identity provider when they are due.
+
+    Returns ``(outcome, new_refresh_token)``. Outcomes: "skipped" (not due, not possible, or
+    the provider could not be reached), "refreshed", and "ended" (the provider no longer
+    vouches for this user, so the session was deleted). Makes network calls: call it from a
+    worker thread, never from the event loop.
+    """
+    interval = settings.SESSION_REVALIDATE_MINUTES * 60
+    if not raw_session_token or not settings.oidc_enabled() or interval <= 0:
+        return "skipped", None
+    token_hash = _hash_token(raw_session_token.strip())
+
+    def _end_session() -> tuple[str, None]:
+        with db.connect() as conn:
+            conn.execute("DELETE FROM user_session WHERE token_hash = ?", (token_hash,))
+        return "ended", None
+
+    with _REVALIDATE_LOCK:
+        now = time.time()
+        with db.connect(read_only=True) as conn:
+            session = conn.execute(
+                "SELECT s.validated_at, s.refreshable, u.id AS user_id, u.external_sub, u.username, "
+                "u.email, u.display_name, u.oidc_groups_json "
+                "FROM user_session s JOIN app_user u ON u.id = s.user_id "
+                "WHERE s.token_hash = ? AND s.expires_at > ? AND u.auth_source = 'oidc'",
+                (token_hash, now),
+            ).fetchone()
+        if (
+            session is None
+            or not session["refreshable"]
+            or session["validated_at"] is None
+            or now - float(session["validated_at"]) < interval
+            or not refresh_token
+            or time.monotonic() - _REVALIDATE_FAILED_AT.get(token_hash, float("-inf")) < _REVALIDATE_RETRY_SECONDS
+        ):
+            return "skipped", None
+
+        try:
+            doc = discover_oidc()
+            form = {
+                "grant_type": "refresh_token",
+                "refresh_token": refresh_token,
+                "client_id": settings.OIDC_CLIENT_ID,
+            }
+            if settings.OIDC_CLIENT_SECRET:
+                form["client_secret"] = settings.OIDC_CLIENT_SECRET
+            tokens = _http_json(
+                doc["token_endpoint"], method="POST", form_data=form, timeout=_REVALIDATE_TIMEOUT_SECONDS
+            )
+            access_token = tokens.get("access_token")
+            if not access_token or not doc.get("userinfo_endpoint"):
+                raise OIDCError("OIDC provider did not return an access token.")
+            userinfo = _http_json(
+                str(doc["userinfo_endpoint"]),
+                headers={"Authorization": f"Bearer {access_token}"},
+                timeout=_REVALIDATE_TIMEOUT_SECONDS,
+            )
+        except OIDCError as exc:
+            if exc.status in (400, 401, 403):
+                # invalid_grant and friends: the user was disabled or removed, or the grant was revoked.
+                logger.info("Ending session for %s: provider refused the re-check (%s)", session["user_id"], exc)
+                return _end_session()
+            logger.warning("Could not re-check session for %s: %s", session["user_id"], exc)
+            if len(_REVALIDATE_FAILED_AT) > 1024:
+                _REVALIDATE_FAILED_AT.clear()
+            _REVALIDATE_FAILED_AT[token_hash] = time.monotonic()
+            return "skipped", None
+
+        if str(userinfo.get("sub") or "") != str(session["external_sub"] or ""):
+            logger.warning("Ending session for %s: provider returned a different subject", session["user_id"])
+            return _end_session()
+
+        groups = _extract_groups(userinfo)
+        email = str(userinfo.get("email") or "").strip() or session["email"]
+        username = (
+            str(userinfo.get("preferred_username") or userinfo.get("nickname") or "").strip()
+            or session["username"]
+        )
+        display_name = str(userinfo.get("name") or "").strip() or session["display_name"]
+        changed = (
+            groups != _parse_json_list(session["oidc_groups_json"])
+            or (email, username, display_name) != (session["email"], session["username"], session["display_name"])
+        )
+        with db.connect() as conn:
+            if changed:
+                conn.execute(
+                    "UPDATE app_user SET username = ?, email = ?, display_name = ?, oidc_groups_json = ?, "
+                    "updated_at = ? WHERE id = ?",
+                    (username, email, display_name, json.dumps(groups), _now_iso(), session["user_id"]),
+                )
+            conn.execute(
+                "UPDATE user_session SET validated_at = ? WHERE token_hash = ?", (time.time(), token_hash)
+            )
+        with _AUTH_CACHE_LOCK:
+            _AUTH_CACHE.clear()
+        new_refresh = tokens.get("refresh_token")
+        if not isinstance(new_refresh, str) or not 0 < len(new_refresh) <= _MAX_REFRESH_COOKIE_BYTES:
+            new_refresh = None
+        return "refreshed", new_refresh
 
 
 def logout_session(raw_token: str | None) -> None:

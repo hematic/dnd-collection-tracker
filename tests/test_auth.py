@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
+import hmac
 import json
 import tempfile
 import time
@@ -13,6 +15,8 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
 from app import auth, covers, db, main, settings
+
+JWS_VECTORS = json.loads(Path(__file__).with_name("jws_vectors.json").read_text(encoding="utf-8"))
 
 
 class _ASGIResponse:
@@ -66,6 +70,8 @@ class _ASGITestClient:
             cookie_hdr = "; ".join(f"{k}={v}" for k, v in self.cookies.items())
             raw_headers.append((b"cookie", cookie_hdr.encode("latin-1")))
         for k, v in (headers or {}).items():
+            if k.lower() == "host":
+                raw_headers = [h for h in raw_headers if h[0] != b"host"]
             raw_headers.append((k.lower().encode("latin-1"), v.encode("latin-1")))
 
         scope = {
@@ -121,10 +127,15 @@ class _ASGITestClient:
         return self.request("DELETE", url, headers=headers)
 
 
-def _fake_jwt(payload: dict) -> str:
-    hdr = base64.urlsafe_b64encode(json.dumps({"alg": "RS256", "typ": "JWT"}).encode()).rstrip(b"=").decode()
+CLIENT_SECRET = "secret-123"
+
+
+def _fake_jwt(payload: dict, *, secret: str = CLIENT_SECRET) -> str:
+    """An ID token signed the way a provider configured for HS256 signs it: with the client secret."""
+    hdr = base64.urlsafe_b64encode(json.dumps({"alg": "HS256", "typ": "JWT"}).encode()).rstrip(b"=").decode()
     body = base64.urlsafe_b64encode(json.dumps(payload).encode()).rstrip(b"=").decode()
-    return f"{hdr}.{body}.fakesig"
+    sig = hmac.new(secret.encode(), f"{hdr}.{body}".encode(), hashlib.sha256).digest()
+    return f"{hdr}.{body}.{base64.urlsafe_b64encode(sig).rstrip(b'=').decode()}"
 
 
 class AuthAndScopingTests(unittest.TestCase):
@@ -213,7 +224,7 @@ class AuthAndScopingTests(unittest.TestCase):
             settings,
             OIDC_ISSUER="https://id.example.com",
             OIDC_CLIENT_ID="dnd-tracker",
-            OIDC_CLIENT_SECRET="secret-123",
+            OIDC_CLIENT_SECRET=CLIENT_SECRET,
             PUBLIC_URL="https://dnd.example.com",
             OIDC_PROVIDER_NAME="Pocket ID",
             ADMINS=admins if admins is not None else {"admin@example.com"},
@@ -224,8 +235,14 @@ class AuthAndScopingTests(unittest.TestCase):
             COOKIE_SECURE="false",
         )
 
-    def _login_as(self, *, sub: str, email: str, username: str, groups: list[str] | None = None) -> str:
-        """Drive /auth/login -> /auth/oidc/callback with mocked OIDC endpoints and return session cookie."""
+    def _login_as(
+        self, *, sub: str, email: str, username: str, groups: list[str] | None = None,
+        refresh_token: str | None = None, signing_secret: str = CLIENT_SECRET, expect_rejected: bool = False,
+    ):
+        """Drive /auth/login -> /auth/oidc/callback with mocked OIDC endpoints and return session cookie.
+
+        With ``refresh_token`` the provider issues one and the client keeps the cookie it is given.
+        With ``expect_rejected`` the callback must fail, and its response is returned instead."""
         discovery = {
             "issuer": "https://id.example.com",
             "authorization_endpoint": "https://id.example.com/authorize",
@@ -253,11 +270,12 @@ class AuthAndScopingTests(unittest.TestCase):
                 "nonce": nonce,
                 "exp": int(time.time()) + 300,
                 "groups": groups or [],
-            })
+            }, secret=signing_secret)
 
             def fake_http_json(url, **kwargs):
                 if url == discovery["token_endpoint"]:
-                    return {"id_token": id_token, "access_token": "tok-xyz"}
+                    issued = {"id_token": id_token, "access_token": "tok-xyz"}
+                    return {**issued, "refresh_token": refresh_token} if refresh_token else issued
                 if url == discovery["userinfo_endpoint"]:
                     return {"sub": sub, "email": email, "preferred_username": username, "name": username.title(), "groups": groups or []}
                 raise AssertionError(f"Unexpected URL: {url}")
@@ -267,10 +285,19 @@ class AuthAndScopingTests(unittest.TestCase):
                     f"/auth/oidc/callback?code=authcode-1&state={state}",
                     follow_redirects=False,
                 )
+            if expect_rejected:
+                self.assertEqual(cb.status_code, 400)
+                self.assertNotIn(auth.SESSION_COOKIE_NAME, cb.cookies)
+                return cb
             self.assertEqual(cb.status_code, 302)
             self.assertEqual(cb.headers["location"], "/#view=grid")
             cookie = cb.cookies.get(auth.SESSION_COOKIE_NAME)
             self.assertTrue(cookie)
+            self.assertEqual(cb.cookies.get(auth.REFRESH_COOKIE_NAME) or None, refresh_token)
+            if refresh_token:
+                self.client.cookies[auth.REFRESH_COOKIE_NAME] = refresh_token
+            else:
+                self.client.cookies.pop(auth.REFRESH_COOKIE_NAME, None)
             # Replaying the same state must fail (single-use).
             with patch.object(auth, "_http_json", side_effect=fake_http_json):
                 replay = self.client.get(
@@ -550,6 +577,241 @@ class AuthAndScopingTests(unittest.TestCase):
             self.assertEqual(cb.status_code, 302)
             self.assertEqual(cb.headers["location"], "/?auth_error=account_disabled")
             self.assertNotIn(auth.SESSION_COOKIE_NAME, cb.cookies)
+
+    # ---- Purchase details, host names, ID token signatures, session lifetime ----
+
+    def test_purchase_details_are_for_editors_only(self):
+        private = ("price_paid", "acquired_from", "acquired_date", "copy_condition", "notes")
+        with db.connect() as conn:
+            conn.execute(
+                "UPDATE release SET price_paid = '$1,250', acquired_from = 'J. Doe', acquired_date = '2026-05', "
+                "copy_condition = 'Near Mint', notes = 'kept in the safe' WHERE id = 'phb5e--orig'"
+            )
+        main._rate_limiter.clear()
+        with patch.multiple(
+            settings, OIDC_ISSUER="", ADMINS={"admin"}, TRUSTED_PROXIES=set(),
+            ANONYMOUS_ACCESS="readonly", DEFAULT_USER_ACCESS="readonly",
+        ):
+            for headers, editor in ((None, False), ({"Remote-User": "admin"}, True)):
+                with self.subTest(editor=editor):
+                    release = self.client.get("/api/works/phb5e", headers=headers).json()["releases"][0]
+                    listed = next(
+                        r for r in self.client.get("/api/books?full=true", headers=headers).json()
+                        if r["id"] == "phb5e--orig"
+                    )
+                    for row in (release, listed):
+                        self.assertEqual([row[key] is not None for key in private], [editor] * len(private))
+                    self.assertEqual("collector" in self.client.get("/api/stats", headers=headers).json(), editor)
+                    insurance = self.client.get("/api/export.csv?scope=insurance", headers=headers)
+                    self.assertEqual(insurance.status_code, 200 if editor else 403)
+                    for url in ("/api/export.csv?scope=all", "/api/export-view.csv"):
+                        text = self.client.get(url, headers=headers).text
+                        self.assertIn("Player's Handbook (5e)", text)
+                        self.assertEqual("Price paid" in text, editor)
+                        self.assertEqual("$1,250" in text, editor)
+            # The default listing carries only what the collection views render.
+            row = self.client.get("/api/books", headers={"Remote-User": "admin"}).json()[0]
+            self.assertEqual(set(row), set(main._BOOK_LIST_FIELDS))
+            self.assertFalse(set(private) & set(row))
+
+    def test_index_status_names_only_books_a_scoped_reader_can_see(self):
+        with db.connect() as conn:
+            conn.execute("UPDATE pdf_index SET status = 'error', error = 'unreadable'")
+        with self._oidc_env(anonymous="readonly", default_user="none"):
+            auth.save_access_group({
+                "name": "Guests", "is_guest_default": True, "role": "reader",
+                "can_read_pdfs": True, "book_types": ["Core Rulebook"],
+            })
+            status = self.client.get("/api/pdf-index").json()
+            self.assertEqual(status["error"], 2)
+            self.assertEqual([f["title"] for f in status["failures"]], ["Player's Handbook (5e)"])
+
+    def test_foreign_host_names_are_refused_without_a_login(self):
+        rebinding = {"Host": "attacker.example:8000", "Origin": "http://attacker.example:8000",
+                     "Sec-Fetch-Site": "same-origin"}
+        with patch.multiple(settings, OIDC_ISSUER="", ADMINS=set(), TRUSTED_PROXIES=set(),
+                            ALLOWED_HOSTS=set(), PUBLIC_URL=""):
+            for method, url in (("GET", "/api/books"), ("GET", "/api/backup.json"), ("GET", "/"),
+                                ("PATCH", "/api/works/phb5e")):
+                with self.subTest(method=method, url=url):
+                    refused = self.client.request(method, url, json_body={"notes": "x"} if method == "PATCH" else None,
+                                                  headers=rebinding)
+                    self.assertEqual(refused.status_code, 400)
+                    self.assertIn("DND_TRACKER_ALLOWED_HOSTS", refused.json()["detail"])
+            for host in ("localhost:8000", "127.0.0.1:8000", "[::1]:8000", "192.168.1.20:8765", "nas:8765", "nas.local"):
+                with self.subTest(host=host):
+                    self.assertEqual(self.client.get("/api/books", headers={"Host": host}).status_code, 200)
+            with patch.object(settings, "ALLOWED_HOSTS", {"dnd.example.com", ".ts.net"}):
+                for host, status in (("dnd.example.com", 200), ("box.tail1234.ts.net", 200), ("attacker.example", 400)):
+                    self.assertEqual(self.client.get("/api/books", headers={"Host": host}).status_code, status)
+            with patch.object(settings, "PUBLIC_URL", "https://dnd.example.com"):
+                self.assertEqual(self.client.get("/api/books", headers={"Host": "dnd.example.com"}).status_code, 200)
+        # Behind a login a proxy may rewrite Host, so the check is opt-in there.
+        with patch.multiple(settings, OIDC_ISSUER="", ADMINS={"admin"}, TRUSTED_PROXIES=set(),
+                            ANONYMOUS_ACCESS="readonly", ALLOWED_HOSTS=set()):
+            self.assertEqual(self.client.get("/api/books", headers={"Host": "anything.example"}).status_code, 200)
+            with patch.object(settings, "ALLOWED_HOSTS", {"dnd.example.com"}):
+                self.assertEqual(self.client.get("/api/books", headers={"Host": "anything.example"}).status_code, 400)
+
+    def test_id_token_signature_must_verify(self):
+        with self._oidc_env():
+            rejected = self._login_as(
+                sub="sub-forged", email="admin@example.com", username="admin",
+                signing_secret="not-the-client-secret", expect_rejected=True,
+            )
+            self.assertIn("signature", rejected.json()["detail"])
+            with db.connect(read_only=True) as conn:
+                self.assertIsNone(conn.execute("SELECT 1 FROM app_user WHERE id = 'oidc:sub-forged'").fetchone())
+
+        doc = {"jwks_uri": "https://id.example.com/jwks"}
+        vector = JWS_VECTORS["ES256"]
+        key_sets = [{"keys": []}, {"keys": [vector["jwk"]]}]
+        with patch.object(auth, "_http_json", side_effect=key_sets) as fetch:
+            auth._verify_id_token_signature(vector["token"], doc)  # refetches once: the key was rotated in
+            auth._verify_id_token_signature(vector["token"], doc)  # then served from the cache
+            self.assertEqual(fetch.call_count, 2)
+            head, body, sig = vector["token"].split(".")
+            with self.assertRaisesRegex(auth.OIDCError, "signature"):
+                auth._verify_id_token_signature(f"{head}.{body[:-2]}AA.{sig}", doc)
+        unsigned = base64.urlsafe_b64encode(b'{"alg":"none"}').rstrip(b"=").decode() + "." + body + "."
+        with self.assertRaisesRegex(auth.OIDCError, "DND_TRACKER_OIDC_VERIFY_SIGNATURE"):
+            auth._verify_id_token_signature(unsigned, doc)
+        with self.assertRaisesRegex(auth.OIDCError, "jwks_uri"):
+            auth._verify_id_token_signature(vector["token"], {})
+
+    def _set_session_times(self, cookie: str, **columns: float) -> None:
+        """Move a session's timestamps back by the given number of seconds, as if time had passed."""
+        with db.connect() as conn:
+            for column, seconds in columns.items():
+                conn.execute(
+                    f"UPDATE user_session SET {column} = {column} - ? WHERE token_hash = ?",
+                    (seconds, auth._hash_token(cookie)),
+                )
+        auth.clear_oidc_cache()
+
+    def test_idle_sessions_are_signed_out_and_active_ones_stay(self):
+        with self._oidc_env(anonymous="none", default_user="readonly"), patch.object(settings, "SESSION_IDLE_HOURS", 1):
+            cookie = self._login_as(sub="sub-idle", email="idle@example.com", username="idle")
+            self.client.cookies[auth.SESSION_COOKIE_NAME] = cookie
+            # Ten quiet minutes: still signed in, and the request restarts the idle clock.
+            self._set_session_times(cookie, last_seen_at=600)
+            self.assertEqual(self.client.get("/api/books").status_code, 200)
+            with db.connect(read_only=True) as conn:
+                last_seen = conn.execute("SELECT last_seen_at FROM user_session").fetchone()[0]
+            self.assertGreater(last_seen, time.time() - 5)
+            # Two quiet hours: signed out.
+            self._set_session_times(cookie, last_seen_at=7200)
+            self.assertEqual(self.client.get("/api/books").status_code, 401)
+            with patch.object(settings, "SESSION_IDLE_HOURS", 0):
+                auth.clear_oidc_cache()
+                self.assertEqual(self.client.get("/api/books").status_code, 200)
+
+    def test_groups_are_rechecked_with_the_provider(self):
+        discovery = {
+            "issuer": "https://id.example.com",
+            "authorization_endpoint": "https://id.example.com/authorize",
+            "token_endpoint": "https://id.example.com/api/oidc/token",
+            "userinfo_endpoint": "https://id.example.com/api/oidc/userinfo",
+        }
+        calls: list[tuple[str, dict | None]] = []
+        provider_groups = ["pocket-admins"]
+
+        def provider(url, **kwargs):
+            calls.append((url, kwargs.get("form_data")))
+            if url == discovery["token_endpoint"]:
+                return {"access_token": "at-2", "refresh_token": "rt-2"}
+            return {"sub": "sub-admin", "email": "dm@example.com", "preferred_username": "dm", "groups": provider_groups}
+
+        def auth_me(side_effect=provider):
+            with patch.object(auth, "discover_oidc", return_value=discovery), \
+                    patch.object(auth, "_http_json", side_effect=side_effect):
+                return self.client.get("/auth/me")
+
+        def sign_in(**kwargs) -> str:
+            self.client.cookies.clear()
+            cookie = self._login_as(
+                sub="sub-admin", email="dm@example.com", username="dm", groups=["pocket-admins"], **kwargs
+            )
+            self.client.cookies[auth.SESSION_COOKIE_NAME] = cookie
+            return cookie
+
+        with self._oidc_env(anonymous="none", default_user="none", admin_groups={"pocket-admins"}):
+            cookie = sign_in(refresh_token="rt-1")
+            me = auth_me()
+            self.assertTrue(me.json()["can_edit"])
+            self.assertEqual(me.json()["session_check_seconds"], 1800)
+            self.assertEqual(calls, [])  # checked at sign-in, so nothing to ask yet
+
+            # An hour on, the provider says the admin group is gone: the next /auth/me picks that up.
+            provider_groups.clear()
+            self._set_session_times(cookie, validated_at=3700)
+            me = auth_me()
+            self.assertEqual(calls[0], (discovery["token_endpoint"], {
+                "grant_type": "refresh_token", "refresh_token": "rt-1",
+                "client_id": "dnd-tracker", "client_secret": CLIENT_SECRET,
+            }))
+            self.assertEqual(me.cookies[auth.REFRESH_COOKIE_NAME], "rt-2")  # rotated token is kept
+            self.assertFalse(me.json()["can_edit"])
+            self.assertTrue(me.json()["access_pending"])
+            self.assertEqual(self.client.get("/api/admin/access").status_code, 403)
+
+            # A client that never calls /auth/me can't hold on to old privileges either.
+            provider_groups.append("pocket-admins")
+            cookie = sign_in(refresh_token="rt-1")
+            self._set_session_times(cookie, validated_at=2 * 3600 + 60)
+            overdue = self.client.get("/api/books")
+            self.assertEqual(overdue.status_code, 401)
+            self.assertTrue(overdue.json()["session_stale"])
+            self.assertTrue(auth_me().json()["can_edit"])
+            self.assertEqual(self.client.get("/api/books").status_code, 200)
+
+            # The provider is unreachable: keep the session and try again later.
+            self._set_session_times(cookie, validated_at=3700)
+            self.assertTrue(auth_me(auth.OIDCError("Could not reach OIDC provider: timed out")).json()["authenticated"])
+            calls.clear()
+            self.assertTrue(auth_me().json()["authenticated"])
+            self.assertEqual(calls, [])  # no second attempt within the minute
+            auth._REVALIDATE_FAILED_AT.clear()
+
+            # The provider refuses the refresh token (user disabled or removed): the session ends.
+            ended = auth_me(auth.OIDCError("OIDC provider returned HTTP 400: invalid_grant", status=400))
+            self.assertTrue(ended.json()["login_required"])
+            self.assertEqual(ended.cookies[auth.SESSION_COOKIE_NAME], "")
+            self.assertEqual(ended.cookies[auth.REFRESH_COOKIE_NAME], "")
+            with db.connect(read_only=True) as conn:
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM user_session").fetchone()[0], 1)  # the first sign-in
+
+            # Without a refresh token there is nothing to re-check with, so the session runs to its normal expiry.
+            calls.clear()
+            cookie = sign_in()
+            self._set_session_times(cookie, validated_at=5 * 3600)
+            self.assertEqual(self.client.get("/api/books").status_code, 200)
+            self.assertTrue(auth_me().json()["can_edit"])
+            self.assertEqual(calls, [])
+
+    def test_version_token_changes_only_with_collection_or_access_data(self):
+        with self._oidc_env(anonymous="none", default_user="readonly"):
+            cookie = self._login_as(sub="sub-v", email="v@example.com", username="v")
+            token = db.db_version_token()
+            with db.connect() as conn:
+                # The OCR worker's heartbeat and progress, and a session being used.
+                conn.execute("UPDATE pdf_index_control SET worker_heartbeat = ? WHERE id = 1", (time.time(),))
+                conn.execute("UPDATE pdf_index SET indexed_pages = indexed_pages + 1")
+                conn.execute("UPDATE user_session SET last_seen_at = last_seen_at + 1")
+            self.assertEqual(db.db_version_token(), token)
+            for change in (
+                "UPDATE release SET owned_pdf = 1 WHERE id = 'xge5e--orig'",
+                "INSERT INTO work_tag (work_id, tag) VALUES ('xge5e', 'new')",
+                "UPDATE user_session SET validated_at = validated_at + 1",
+                "DELETE FROM user_session",
+            ):
+                with self.subTest(change=change):
+                    with db.connect() as conn:
+                        conn.execute(change)
+                    changed = db.db_version_token()
+                    self.assertNotEqual(changed, token)
+                    token = changed
+            self.assertTrue(cookie)
 
     def test_auth_login_is_rate_limited(self):
         discovery = {

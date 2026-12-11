@@ -121,6 +121,9 @@ function buildChecklists() {
   buildCatalogChecklists();
   $('#export-edition').innerHTML = '<option value="">All editions</option>' +
     meta.editions.map(e => `<option value="${e}">${e}</option>`).join('');
+  // Purchase details are for editors, so readers aren't offered the insurance inventory.
+  if (!meta.can_edit) $('#export-scope option[value="insurance"]')?.remove();
+  $('#sort-quick').innerHTML = $('#sort').innerHTML;
   $('#pdf-search-editions').innerHTML =
     '<button class="secondary" type="button" data-all-editions aria-pressed="true">All editions</button>' +
     meta.editions.map(e => `<button class="secondary" type="button" data-edition="${esc(e)}" aria-pressed="true">${esc(e)}</button>`).join('');
@@ -272,7 +275,9 @@ function renderActiveFilters() {
 function syncControls() {
   $$('.view-switch button').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
   $('#sort').value = state.sort;
+  $('#sort-quick').value = state.sort;
   $('#sort-dir').textContent = state.desc ? '↓' : '↑';
+  $('#sort-dir-quick').textContent = $('#sort-dir').textContent;
   $('#group-shelves').checked = state.grouped;
   $('#group-shelves').closest('label').hidden = state.view !== 'shelf';
   $('#all-releases').checked = state.all;
@@ -501,8 +506,9 @@ function bindControls() {
     try { localStorage.setItem(THEME_KEY, theme); } catch { /* theme still applies for this page */ }
     syncThemeButton();
   });
-  $('#sort').addEventListener('change', (e) => update({ sort: e.target.value }));
-  $('#sort-dir').addEventListener('click', () => update({ desc: !state.desc }));
+  for (const id of ['#sort', '#sort-quick']) $(id).addEventListener('change', (e) => update({ sort: e.target.value }));
+  for (const id of ['#sort-dir', '#sort-dir-quick']) $(id).addEventListener('click', () => update({ desc: !state.desc }));
+  bindActionsMenu();
   $('#group-shelves').addEventListener('change', (e) => update({ grouped: e.target.checked }, false));
   $('#all-releases').addEventListener('change', (e) => update({ all: e.target.checked }));
   $('#show-contents').addEventListener('change', (e) => update({ contents: e.target.checked }));
@@ -681,6 +687,22 @@ function bindControls() {
   });
   $('#add-book').addEventListener('click', () => workForm(null));
   $('#add-set').addEventListener('click', () => workForm(null, { book_type: 'Boxed Set', edition: state.edition[0] }));
+}
+
+// On narrow screens Select / New box set / Add book fold into one "Actions" menu.
+function bindActionsMenu() {
+  const toggle = $('#actions-toggle');
+  const menu = $('#actions-menu');
+  const setOpen = (open) => {
+    menu.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', () => setOpen(!menu.classList.contains('open')));
+  menu.addEventListener('click', () => setOpen(false));
+  document.addEventListener('click', (e) => { if (!e.target.closest('.collection-actions')) setOpen(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('open')) { setOpen(false); toggle.focus(); }
+  });
 }
 
 function bindHelp() {
@@ -1275,14 +1297,37 @@ function bindContent() {
 let toastTimer;
 export function toast(msg, isError = false) {
   const el = $('#toast');
-  el.textContent = msg;
+  // Announced by screen readers: errors interrupt, confirmations wait their turn.
+  el.setAttribute('role', isError ? 'alert' : 'status');
+  el.setAttribute('aria-live', isError ? 'assertive' : 'polite');
   el.className = 'toast' + (isError ? ' error' : '');
   el.hidden = false;
+  el.textContent = msg;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, isError ? 6000 : 2500);
 }
 
 // ---------------------------------------------------------------- boot
+
+// While signed in through OIDC, ask the server now and then who we are. That is when it
+// re-checks group membership with the identity provider; if access changed, start over.
+function watchSession(authState) {
+  if (!authState.session_check_seconds) return;
+  const access = (a) => [a.authenticated, a.can_edit, a.can_read_pdfs, a.has_access, a.login_required].join();
+  const before = access(authState);
+  let checking = false;
+  const check = async () => {
+    if (checking || document.hidden) return;
+    checking = true;
+    try {
+      if (access(await api.authMe()) !== before) location.reload();
+    } catch { /* offline or restarting: the next check will do */ } finally {
+      checking = false;
+    }
+  };
+  setInterval(check, authState.session_check_seconds * 1000);
+  document.addEventListener('visibilitychange', check);
+}
 
 function renderAuthGate(authState) {
   meta = {
@@ -1373,6 +1418,7 @@ function renderAuthGate(authState) {
   state = readHash();
   syncBranding();
   syncThemeButton();
+  watchSession(authState);
   if (meta.can_read_pdfs === false) {
     const pdfTab = $('#open-pdf-search');
     if (pdfTab) pdfTab.hidden = true;

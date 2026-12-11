@@ -29,6 +29,8 @@ services:
       DND_TRACKER_ROLE: web
       DND_TRACKER_DATA: /data
       DND_TRACKER_PDF_ROOT: /pdfs
+      # Only needed when you open the app under a public DNS name (for example through a tunnel).
+      DND_TRACKER_ALLOWED_HOSTS: ${DND_TRACKER_ALLOWED_HOSTS:-}
     mem_limit: 512m
     ports:
       - "127.0.0.1:${DND_LOCAL_PORT:-8765}:8000"
