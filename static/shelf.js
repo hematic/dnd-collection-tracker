@@ -387,7 +387,13 @@ const COLS = [
   ['edition', 'Edition', b => b.edition],
   ['type', 'Type', b => b.book_type],
   ['year', 'Year', b => b.display_year ?? ''],
-  [null, 'Release', b => `<span class="kind-chip">${esc(b.release_kind)}</span>${b.label ? ' ' + esc(b.label) : ''}`, true],
+  [
+    null,
+    'Release',
+    b => `<span class="kind-chip">${esc(b.release_kind)}</span>${b.label ? ' ' + esc(b.label) : ''}`,
+    true,
+    b => `${b.release_kind ?? ''}${b.label ? ' ' + b.label : ''}`,
+  ],
   ['code', 'Code', b => b.product_code || ''],
   ['module', 'Module', b => b.module || ''],
   ['level', 'Levels', b => formatLevels(b)],
@@ -404,12 +410,12 @@ function tableRow(b) {
 // A zero-height row holding each column's longest values, so the columns keep one width
 // while blocks of rows come and go. The title column wraps and takes whatever is left.
 function sizerRow(books) {
-  const cells = COLS.map(([key, , fn, raw]) => {
+  const cells = COLS.map(([key, , fn, raw, textFn]) => {
     if (key === 'title') return '<td></td>';
     const widest = new Map();
     for (const b of books) {
       const value = String(fn(b));
-      if (value) widest.set(value, raw ? value.replace(/<[^>]*>/g, '').length : value.length);
+      if (value) widest.set(value, textFn ? String(textFn(b)).length : value.length);
     }
     const longest = [...widest].sort((a, b) => b[1] - a[1]).slice(0, 3);
     return `<td>${longest.map(([value]) => `<div>${raw ? value : esc(value)}</div>`).join('')}</td>`;

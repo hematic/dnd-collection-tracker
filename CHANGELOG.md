@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [4.1.1] - 2026-12-15
+
+### Changed
+- Resolved CodeQL security alerts by replacing untyped **filters unpacking into db.list_books with a typed _BookFilterParams dataclass and explicit keyword arguments, and measuring Release column sizer widths from plain text instead of an HTML-stripping regex.
+
 ## [4.1.0] - 2026-12-11
 
 ### Changed

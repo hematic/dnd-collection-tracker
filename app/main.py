@@ -13,6 +13,7 @@ import stat
 import time
 from collections import defaultdict, deque
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import date
 from email.utils import parsedate
 from io import StringIO
@@ -756,6 +757,34 @@ _BOOK_LIST_FIELDS = (
 _COLLECTOR_FIELDS = ("copy_condition", "price_paid", "acquired_from", "acquired_date", "notes")
 
 
+@dataclass(frozen=True)
+class _BookFilterParams:
+    editions: list[str] | None = None
+    types: list[str] | None = None
+    publishers: list[str] | None = None
+    settings: list[str] | None = None
+    series: list[str] | None = None
+    tags: list[str] | None = None
+    kinds: list[str] | None = None
+    hide_kinds: list[str] | None = None
+    year_min: int | None = None
+    year_max: int | None = None
+    level_min: int | None = None
+    level_max: int | None = None
+    pages_min: int | None = None
+    pages_max: int | None = None
+    owned: bool = False
+    not_physically_owned: bool = False
+    has_pdf: bool = False
+    no_pdf: bool = False
+    pdf_for_sale: bool = False
+    q: str | None = None
+    sort: str = "year"
+    desc: bool = False
+    all_releases: bool = False
+    show_contents: bool = False
+
+
 def _book_filters(
     edition: str | None = None,
     type: str | None = None,
@@ -781,42 +810,65 @@ def _book_filters(
     setting: Annotated[list[str] | None, Query()] = None,
     series: Annotated[list[str] | None, Query()] = None,
     tag: Annotated[list[str] | None, Query()] = None,
-) -> dict:
+) -> _BookFilterParams:
     """The collection view's query parameters, as arguments for db.list_books."""
-    return {
-        "editions": _split(edition),
-        "types": _split(type),
-        "publishers": publisher,
-        "settings": setting,
-        "series": series,
-        "tags": tag,
-        "kinds": _split(kinds),
-        "hide_kinds": _split(hide_kinds),
-        "year_min": year_min,
-        "year_max": year_max,
-        "level_min": level_min,
-        "level_max": level_max,
-        "pages_min": pages_min,
-        "pages_max": pages_max,
-        "owned": owned,
-        "not_physically_owned": not_physically_owned,
-        "has_pdf": has_pdf,
-        "no_pdf": no_pdf,
-        "pdf_for_sale": pdf_for_sale,
-        "q": q,
-        "sort": sort,
-        "desc": desc,
-        "all_releases": all_releases,
-        "show_contents": contents,
-    }
+    return _BookFilterParams(
+        editions=_split(edition),
+        types=_split(type),
+        publishers=publisher,
+        settings=setting,
+        series=series,
+        tags=tag,
+        kinds=_split(kinds),
+        hide_kinds=_split(hide_kinds),
+        year_min=year_min,
+        year_max=year_max,
+        level_min=level_min,
+        level_max=level_max,
+        pages_min=pages_min,
+        pages_max=pages_max,
+        owned=owned,
+        not_physically_owned=not_physically_owned,
+        has_pdf=has_pdf,
+        no_pdf=no_pdf,
+        pdf_for_sale=pdf_for_sale,
+        q=q,
+        sort=sort,
+        desc=desc,
+        all_releases=all_releases,
+        show_contents=contents,
+    )
 
 
-BookFilters = Annotated[dict, Depends(_book_filters)]
+BookFilters = Annotated[_BookFilterParams, Depends(_book_filters)]
 
 
-def _visible_books(ctx: auth.AuthContext, filters: dict) -> list[dict]:
+def _visible_books(ctx: auth.AuthContext, filters: _BookFilterParams) -> list[dict]:
     rows = db.list_books(
-        **filters,
+        editions=filters.editions,
+        types=filters.types,
+        publishers=filters.publishers,
+        settings=filters.settings,
+        series=filters.series,
+        tags=filters.tags,
+        kinds=filters.kinds,
+        hide_kinds=filters.hide_kinds,
+        year_min=filters.year_min,
+        year_max=filters.year_max,
+        level_min=filters.level_min,
+        level_max=filters.level_max,
+        pages_min=filters.pages_min,
+        pages_max=filters.pages_max,
+        owned=filters.owned,
+        not_physically_owned=filters.not_physically_owned,
+        has_pdf=filters.has_pdf,
+        no_pdf=filters.no_pdf,
+        pdf_for_sale=filters.pdf_for_sale,
+        q=filters.q,
+        sort=filters.sort,
+        desc=filters.desc,
+        all_releases=filters.all_releases,
+        show_contents=filters.show_contents,
         visibility=auth.work_visibility_sql(ctx, alias="w"),
         child_visibility=auth.work_visibility_sql(ctx, alias="c"),
     )
