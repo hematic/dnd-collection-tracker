@@ -2,6 +2,11 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [4.1.2] - 2026-12-15
+
+### Changed
+- Docker image: the OS package layer is rebuilt so it includes Debian's shadow (login/passwd) fix for CVE-2026-150246.
+
 ## [4.1.1] - 2026-12-15
 
 ### Changed
