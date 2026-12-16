@@ -33,7 +33,7 @@ WORKDIR /app
 # image was rebuilt. Kept before COPY steps so Python dependency or app edits reuse this OS layer.
 # That reuse also means a cached copy of this layer can predate a security fix: bump the date
 # to rebuild it when the image scan reports a package that Debian has already fixed.
-ARG OS_UPDATES_AS_OF=2026-12-11
+ARG OS_UPDATES_AS_OF=2026-12-15
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     : "OS packages as of ${OS_UPDATES_AS_OF}" \
