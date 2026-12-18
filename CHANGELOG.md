@@ -2,6 +2,12 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
+## [Unreleased]
+
+### Added
+- `GET /api/summary`: headline collection and PDF-indexing numbers (books owned in print and as PDF, pages indexed, OCR worker status) for dashboard widgets such as Homepage's `customapi`.
+- `/api/pdf-index` now reports `indexed_pages`, the total pages with searchable text.
+
 ## [4.1.2] - 2026-12-15
 
 ### Changed
