@@ -134,6 +134,10 @@ def status(*, visibility: tuple[str, list] | None = None) -> dict:
             "FROM pdf_index i JOIN release r ON r.id = i.release_id "
             "WHERE r.pdf_path IS NOT NULL AND i.ocr_pages > 0"
         ).fetchone()
+        indexed_pages = conn.execute(
+            "SELECT COALESCE(SUM(i.indexed_pages), 0) FROM pdf_index i "
+            "JOIN release r ON r.id = i.release_id WHERE r.pdf_path IS NOT NULL"
+        ).fetchone()[0]
         ocr_unrecorded = conn.execute(
             "SELECT COUNT(*) FROM release r LEFT JOIN pdf_index i ON i.release_id = r.id "
             "WHERE r.pdf_path IS NOT NULL AND i.ocr_pages IS NULL"
@@ -160,6 +164,7 @@ def status(*, visibility: tuple[str, list] | None = None) -> dict:
         "done": counts.get("done", 0),
         "error": counts.get("error", 0),
         "not_indexed": max(0, linked - sum(counts.values())),
+        "indexed_pages": indexed_pages,
         "ocr_books": ocr["books"],
         "ocr_pages": ocr["pages"],
         "ocr_unrecorded": ocr_unrecorded,

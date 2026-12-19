@@ -17,7 +17,7 @@ The tracker exposes its full HTTP API as an auto-generated OpenAPI 3.1 schema, w
 - **Built-in OIDC deployments** (`DND_TRACKER_OIDC_ISSUER` + `DND_TRACKER_OIDC_CLIENT_ID`):
   - Users sign in via `/auth/login` → `/auth/oidc/callback` (Authorization Code + PKCE) and receive an `HttpOnly` `dnd_session` cookie.
   - When `DND_TRACKER_ANONYMOUS_ACCESS=none` (default with OIDC), unauthenticated calls to `/api/*`, `/pdf/*`, and book `/covers/*` return `401`. When set to `readonly`, anonymous visitors can browse read-only (optionally scoped by a guest-default Access Group).
-  - Scoped readers only see books matching their assigned or OIDC-mapped Access Groups across `/api/books`, `/api/works/{work_id}`, `/api/stats`, `/api/meta`, `/api/search/pdf*`, `/api/export*`, `/pdf/{release_id}`, and `/covers/{name}`.
+  - Scoped readers only see books matching their assigned or OIDC-mapped Access Groups across `/api/books`, `/api/works/{work_id}`, `/api/stats`, `/api/summary`, `/api/meta`, `/api/search/pdf*`, `/api/export*`, `/pdf/{release_id}`, and `/covers/{name}`.
 - **Reverse-proxy deployments** (`DND_TRACKER_ADMINS` + `DND_TRACKER_TRUSTED_PROXIES`):
   - Your reverse proxy handles login and sends `Remote-User` or `Remote-Email` to the app.
 - **Purchase details are editor-only:** `price_paid`, `acquired_from`, `acquired_date`, `copy_condition`, and a printing's `notes` are `null` for everyone else in `/api/works/{work_id}` and `/api/books?full=true`. `/api/stats` omits its `collector` block, the CSV exports omit the purchase columns, and `/api/export.csv?scope=insurance` returns `403`.
@@ -29,13 +29,29 @@ The tracker exposes its full HTTP API as an auto-generated OpenAPI 3.1 schema, w
 ## Endpoint groups
 
 - **Auth & Access** — `GET /auth/me`, `GET /auth/login`, `GET /auth/oidc/callback`, `POST /auth/logout`; *(admin)* `GET /api/admin/access`, `POST/PATCH/DELETE /api/admin/groups`, `PATCH/DELETE /api/admin/users/{user_id}`, `POST /api/admin/users/{user_id}/revoke-sessions`
-- **Collection** — `/api/meta`, `/api/stats`, `/api/books`, `/api/works/{work_id}`, `/api/boxsets`
+- **Collection** — `/api/meta`, `/api/stats`, `/api/summary`, `/api/books`, `/api/works/{work_id}`, `/api/boxsets`
 - **Books & Releases** *(editor)* — `POST/PATCH/DELETE /api/works`, `POST/DELETE /api/works/{work_id}/tags`, `POST /api/bulk`, `POST/PATCH/DELETE /api/releases`
 - **Covers & PDFs** — `/pdf/{release_id}`, `/covers/{name}`, `PATCH /api/releases/{release_id}/pdf`, `POST/DELETE /api/releases/{release_id}/cover`, `POST /api/releases/{release_id}/bookmarks`, `DELETE /api/bookmarks/{bookmark_id}`, `GET /api/pdf-library`, `GET /api/pdf-links/audit` *(editor)*
 - **PDF Search & Indexing** — `GET /api/search/pdf`, `GET /api/search/pdf.csv`, `GET/POST /api/pdf-index`, `GET /api/pdf-index/books`, `POST /api/pdf-index/{release_id}/retry`
 - **PDF Library Import** *(editor)* — `/api/pdf-import/scan`, `/api/pdf-import`, `/api/pdf-import/files`, `/api/pdf-import/link`, `/api/pdf-import/preview`, `/api/pdf-import/file`
 - **Export & Backup** — `GET /api/export.csv`, `GET /api/export-view.csv`, `GET /api/backup.json` *(editor)*, `POST /api/backup/import` *(editor)*
 - **Branding** *(editor)* — `PATCH /api/branding`, `POST/DELETE /api/branding/logo`
+
+## Dashboard summary
+
+`GET /api/summary` returns a small, uncached JSON object for dashboards: `books`, `owned_print`, `owned_pdf` and `owned_any`, plus `pdfs_linked`, `pdfs_indexed`, `pages_indexed`, `ocr_pages` and `worker` (`idle`, `indexing`, `paused` or `offline`) for readers who may open PDFs. A [Homepage](https://gethomepage.dev) `customapi` widget can read it directly:
+
+```yaml
+widget:
+  type: customapi
+  url: https://dnd.example.com/api/summary
+  refreshInterval: 300000
+  mappings:
+    - { field: owned_print, label: In print, format: number }
+    - { field: owned_pdf, label: PDFs, format: number }
+    - { field: pages_indexed, label: Pages indexed, format: number }
+    - { field: worker, label: OCR worker, format: text }
+```
 
 ## Collection rows
 

@@ -746,6 +746,38 @@ def stats(request: Request, response: Response):
     return db.collection_stats(visibility=auth.work_visibility_sql(ctx, alias="w"), collector=ctx.can_edit)
 
 
+@app.get("/api/summary", tags=["Collection"], summary="Get a compact collection and indexing summary for dashboards")
+def summary(request: Request):
+    """Headline numbers for dashboard widgets such as Homepage's customapi: one small, uncached response."""
+    ctx = auth.resolve_request_auth(request)
+    visibility = auth.work_visibility_sql(ctx, alias="w")
+    stats = db.collection_stats(visibility=visibility, collector=False)
+    result = {
+        "books": stats["total"],
+        "owned_print": stats["owned_physical"],
+        "owned_pdf": stats["owned_pdf"],
+        "owned_any": stats["owned_any"],
+    }
+    if ctx.can_read_pdfs:
+        index = pdf_indexer.status(visibility=visibility)
+        if index["paused"]:
+            worker = "paused"
+        elif not index["worker_online"]:
+            worker = "offline"
+        elif index["processing"] or index["queued"]:
+            worker = "indexing"
+        else:
+            worker = "idle"
+        result.update(
+            pdfs_linked=index["linked"],
+            pdfs_indexed=index["done"],
+            pages_indexed=index["indexed_pages"],
+            ocr_pages=index["ocr_pages"],
+            worker=worker,
+        )
+    return result
+
+
 # What the shelf, grid and table views render. ?full=true returns every release and work column.
 _BOOK_LIST_FIELDS = (
     "id", "work_id", "title", "edition", "book_type", "release_kind", "label", "display_year",

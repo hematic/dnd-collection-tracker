@@ -1023,6 +1023,58 @@ class DatabaseOptimizationTests(unittest.TestCase):
         self.assertEqual(not_mod_status, 304)
         self.assertEqual(not_mod_body, b"")
 
+    def test_summary_endpoint_reports_ownership_index_and_worker(self):
+        with db.connect() as conn:
+            conn.execute(
+                "UPDATE release SET owned_physical = 1, pdf_path = ? WHERE id = 'release'",
+                (str(self.pdf_path),),
+            )
+            conn.execute(
+                "INSERT INTO pdf_index (release_id, status, page_count, indexed_pages, ocr_pages) "
+                "VALUES ('release', 'done', 7, 7, 3)"
+            )
+            conn.execute(
+                "INSERT INTO work (id, title, edition, book_type) VALUES ('other', 'Other', 'AD&D 1e', 'Adventure')"
+            )
+            conn.execute("INSERT INTO release (id, work_id) VALUES ('other-r', 'other')")
+
+        async def get(path):
+            scope = {
+                "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
+                "method": "GET", "scheme": "http", "path": path, "raw_path": path.encode(),
+                "query_string": b"", "headers": [],
+                "client": ("127.0.0.1", 12345), "server": ("testserver", 80),
+            }
+            messages = []
+            requested = False
+
+            async def receive():
+                nonlocal requested
+                if not requested:
+                    requested = True
+                    return {"type": "http.request", "body": b"", "more_body": False}
+                await asyncio.Event().wait()
+
+            async def send(message):
+                messages.append(message)
+
+            await asyncio.wait_for(main.app(scope, receive, send), timeout=5)
+            start = next(m for m in messages if m["type"] == "http.response.start")
+            body = b"".join(m.get("body", b"") for m in messages if m["type"] == "http.response.body")
+            return start["status"], json.loads(body)
+
+        status, body = asyncio.run(get("/api/summary"))
+        self.assertEqual(status, 200)
+        self.assertEqual(body["books"], 2)
+        self.assertEqual(body["owned_print"], 1)
+        self.assertEqual(body["owned_pdf"], 1)
+        self.assertEqual(body["pdfs_linked"], 1)
+        self.assertEqual(body["pdfs_indexed"], 1)
+        self.assertEqual(body["pages_indexed"], 7)
+        self.assertEqual(body["ocr_pages"], 3)
+        self.assertIn(body["worker"], ("paused", "offline"))
+        self.assertEqual(pdf_indexer.status()["indexed_pages"], 7)
+
     def test_stats_endpoint_collector_analytics_and_etag(self):
         with db.connect() as conn:
             conn.execute(
