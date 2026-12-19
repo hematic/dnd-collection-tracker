@@ -2,7 +2,7 @@
 
 User-visible changes are recorded here using MAJOR.MINOR.PATCH version numbers.
 
-## [Unreleased]
+## [4.2.0] - 2026-12-19
 
 ### Added
 - `GET /api/summary`: headline collection and PDF-indexing numbers (books owned in print and as PDF, pages indexed, OCR worker status) for dashboard widgets such as Homepage's `customapi`.
